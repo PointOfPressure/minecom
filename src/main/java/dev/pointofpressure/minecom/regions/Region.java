@@ -6,11 +6,11 @@ import net.minestom.server.instance.Instance;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * A region — the unit of runtime ownership in the P2 multi-core design
+ * A region, the unit of runtime ownership in the P2 multi-core design
  * (docs/MULTICORE.md §1). It owns a contiguous set of chunks and everything
  * anchored to them (blocks, block entities, entities, scheduled ticks), and it
  * ticks on exactly one thread via its {@link RegionExecutor}. Within a region
- * there is zero concurrency — the same single-threaded world the codebase
+ * there is zero concurrency, the same single-threaded world the codebase
  * assumes today, just one of N.
  *
  * <p>In M1 there is a single region owning the whole instance (region=world),
@@ -46,7 +46,7 @@ public final class Region {
         return executor;
     }
 
-    /** This region's inbox — where other regions post messages (M3+). */
+    /** This region's inbox, where other regions post messages (M3+). */
     public RegionQueue inbox() {
         return inbox;
     }
@@ -70,7 +70,7 @@ public final class Region {
      * owned state. Called by {@link Regions#tickBarrier()} through
      * {@link #executor}. In M1 the message layer has no producers and gameplay
      * ticks elsewhere, so this only drains an (always-empty) inbox and advances
-     * the tick counter — provably zero behavior change (MULTICORE.md §5.2).
+     * the tick counter, provably zero behavior change (MULTICORE.md §5.2).
      */
     void runTick() {
         executor.execute(() -> {
@@ -87,7 +87,7 @@ public final class Region {
     /**
      * Apply a single inbound message to this region's state. M3 dispatches on
      * the concrete message type (EntityHandoff, ItemTransfer, …). Unreachable
-     * in M1 — nothing enqueues — so it fails loudly if the message layer is
+     * in M1, nothing enqueues, so it fails loudly if the message layer is
      * exercised before M3 wires real handlers.
      */
     private static void applyMessage(RegionMessage message) {

@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentMap;
  * observability (see {@link #timingsReport()} / the {@code /tickprofile}
  * command). The task still runs at the same point in the server tick that the
  * individual tasks did (it is scheduled on the same global scheduler manager),
- * so nothing changes relative to Minestom's own instance/entity ticking — only
+ * so nothing changes relative to Minestom's own instance/entity ticking, only
  * the order <em>among</em> these systems is now fixed and deterministic.
  *
  * <p><b>Phase order mirrors vanilla's {@code ServerLevel.tick} /
@@ -38,8 +38,8 @@ import java.util.concurrent.ConcurrentMap;
  *   vanilla anchor                     phase constant        minecom systems
  *   ---------------------------------  --------------------  --------------------------------
  *   worldBorder.tick()                 WORLD_BORDER          (none yet)
- *   advanceWeatherCycle / tickTime     WEATHER_TIME          (none yet — WeatherCycle is own cadence)
- *   tickBlocksAndFluids scheduled      SCHEDULED_TICKS       (none yet — Fluids/Farming own cadence)
+ *   advanceWeatherCycle / tickTime     WEATHER_TIME          (none yet, WeatherCycle is own cadence)
+ *   tickBlocksAndFluids scheduled      SCHEDULED_TICKS       (none yet, Fluids/Farming own cadence)
  *   randomTick                         RANDOM_TICKS          RandomTicks, FireSpread
  *   runBlockEvents                     BLOCK_EVENTS          (none yet)
  *   neighbour-update propagation       REDSTONE              Redstone
@@ -54,13 +54,13 @@ import java.util.concurrent.ConcurrentMap;
  * </pre>
  *
  * <p>Each phase body is wrapped so a throw in one system is logged and the
- * remaining systems still tick this tick — matching the isolation the old
+ * remaining systems still tick this tick, matching the isolation the old
  * N-independent-tasks arrangement had (one failing task never froze the
  * others). This is a deliberate, documented choice (AUDIT.md), not a silent
  * catch: the exception is logged at ERROR.
  *
  * <p>Per-entity ({@code mob.scheduler()}) and per-instance
- * ({@code instance.scheduler()}) tick tasks are intentionally NOT folded in —
+ * ({@code instance.scheduler()}) tick tasks are intentionally NOT folded in -
  * they live and die with their entity/instance and tick at a different point
  * in the server tick; consolidating them would change timing semantics.
  */
@@ -87,15 +87,15 @@ public final class TickPipeline {
     // thread: mutated only under REGISTERED's monitor; the sorted snapshot is
     // published to `active` (volatile) so the tick thread reads it lock-free.
     // Registration is usually all-before-start (Bootstrap wiring), but some
-    // subsystems register lazily after start() — e.g. VillagerConversion, which
+    // subsystems register lazily after start(), e.g. VillagerConversion, which
     // flat-world playtests start at scenario time (see PlayTest.scenario
-    // VillagerConversion) — so post-start registration is supported: the system
+    // VillagerConversion), so post-start registration is supported: the system
     // is inserted in phase order and picked up on the next tick.
     private static final List<System> REGISTERED = new ArrayList<>();
     private static volatile System[] active = new System[0];
 
     // thread: written on the tick thread each tick, read on any thread by the
-    // /tickprofile command and the bench harness — hence concurrent.
+    // /tickprofile command and the bench harness, hence concurrent.
     private static final ConcurrentMap<String, Long> LAST_NANOS = new ConcurrentHashMap<>();
     private static volatile long lastTotalNanos = 0L;
 

@@ -240,7 +240,7 @@ public final class VStructureManager {
     /**
      * Diagnostic test hook for any generic jigsaw {@link Type} (village/pillager_outpost/
      * trail_ruins/ancient_city/trial_chambers): {@code {isStructureChunk, assemblySucceeded,
-     * pieceCount}} for the given set name at the given chunk (no radius scan — checks that exact
+     * pieceCount}} for the given set name at the given chunk (no radius scan, checks that exact
      * chunk only, matching how real vanilla's own placement grid anchors one candidate per
      * region).
      */
@@ -279,18 +279,18 @@ public final class VStructureManager {
      * corner-scan solid-ground Y refinement (`findSuitableY`'s post-search downward scan for
      * 3-of-4 solid corners) IS ported ({@link #refineRuinedPortalY}), gated on a raw per-point
      * terrain-substance accessor (`substanceAt`) that's null for the SelfTest-only constructor
-     * overloads — approximated as "substance == STONE" rather than real per-blockstate opacity
+     * overloads, approximated as "substance == STONE" rather than real per-blockstate opacity
      * (this project's raw density query has no carving/surface-rule granularity). Mirror IS
-     * applied ({@code Mirror.FRONT_BACK}, the only value real vanilla ever draws here — X
+     * applied ({@code Mirror.FRONT_BACK}, the only value real vanilla ever draws here, X
      * negation before rotation, see {@link VTemplate#transformMirrored}, {@link
-     * #pivotBoundingBoxMirrored}, {@link #mirrorFrontBack}) — both position and blockstate
+     * #pivotBoundingBoxMirrored}, {@link #mirrorFrontBack}), both position and blockstate
      * (facing/multiface-booleans/rotation-property, NOT stairs "shape", a documented scope
      * cut). Multiple flavors sharing one placement grid is a
      * further known approximation: real vanilla's `StructureSet` picks exactly ONE of the 7
      * flavors per candidate chunk via its own weighted draw before that flavor's own biome
      * check ever runs; this project instead lets every wired flavor independently attempt
      * every candidate chunk and relies on each flavor's biome list being (by design)
-     * essentially non-overlapping with the others to avoid double-placing — acceptable given
+     * essentially non-overlapping with the others to avoid double-placing, acceptable given
      * no two currently-wired flavors' biome lists intersect.
      * <p>
      * Decoration is ported: the RuleProcessor trio (gold_block->air 30%, lava->magma/
@@ -298,33 +298,33 @@ public final class VStructureManager {
      * ("mossiness" erosion look), and BlackstoneReplaceProcessor (nether flavor) all run per
      * placed block, each with its own fresh position-seeded RNG matching real vanilla's
      * per-processor {@code settings.getRandom(pos)}/{@code RandomSource.create(Mth.getSeed
-     * (pos))} semantics (independent streams, no cross-processor RNG sharing — confirmed from
+     * (pos))} semantics (independent streams, no cross-processor RNG sharing, confirmed from
      * decompile). airPocket is applied (governs whether template AIR blocks are placed or
      * skipped) and "cold" is resolved via the same `coldEnoughToSnow` check used elsewhere in
      * this project (`VSurface`), gated on `canBeCold` per Setup. ProtectedBlockProcessor
      * (skip placement where existing terrain is bedrock/spawner/chest/end_portal_frame/
-     * reinforced_deepslate/trial_spawner/vault — real `BlockTags.FEATURES_CANNOT_REPLACE`, a
+     * reinforced_deepslate/trial_spawner/vault, real `BlockTags.FEATURES_CANNOT_REPLACE`, a
      * flat 7-entry tag) is ported for the overworld flavors via {@code canvas.get} (available
-     * here, unlike {@code NetherGen}'s write-only {@code UnitModifier} — the nether flavor
+     * here, unlike {@code NetherGen}'s write-only {@code UnitModifier}, the nether flavor
      * still skips this check for that reason, matching the same documented Canvas-read
      * limitation already noted for bastion). LavaSubmergedBlockProcessor is also ported (see
      * {@link #isRPNonFull}: real per-blockstate collision-shape data isn't modeled, but the
      * "is this shape non-full" test collapses to a simple name check since stairs/slabs/walls/
      * iron_bars are the only non-full outputs this structure's material palette can ever
-     * produce) — a position that was LAVA before this structure placed anything stays LAVA if
+     * produce), a position that was LAVA before this structure placed anything stays LAVA if
      * the decorated output there is non-full, same overworld-only Canvas-read caveat as
      * ProtectedBlockProcessor. postProcess's spreadNetherrack/addNetherrackDripColumns
      * (environmental blending into surrounding terrain) and the vines/overgrown-leaves
      * bounding-box scan are both ported too (see {@link #spreadRuinedPortalNetherrack} and
-     * {@link #addRuinedPortalVinesAndLeaves}) — real vanilla's per-shape collision-face test
+     * {@link #addRuinedPortalVinesAndLeaves}), real vanilla's per-shape collision-face test
      * for vine attachment is approximated as a name/property check over the closed material
      * palette this structure can ever produce (see {@link #isRPFaceFullHorizontal}), since
      * this project doesn't model generic per-blockstate collision shapes. All overworld-flavor
      * gaps are now Canvas-read-limitation-only (nether flavor still lacks every terrain-reading
-     * feature — Protected/LavaSubmerged/spreadNetherrack/vines — since {@code NetherGen}'s
+     * feature, Protected/LavaSubmerged/spreadNetherrack/vines, since {@code NetherGen}'s
      * {@code UnitModifier} is write-only). BlockAgeProcessor's stairs-facing/half orientation
      * when moss-replacing a full stone block is drawn (RNG stream position preserved) but not
-     * applied to the output state — a cosmetic-only deviation.
+     * applied to the output state, a cosmetic-only deviation.
      */
     private record RPPiece(VTemplate template, int baseX, int originY, int baseZ,
                             VTemplate.Rot rotation, int pivotX, int pivotZ, int[] bb,
@@ -378,7 +378,7 @@ public final class VStructureManager {
                         if (!piece.airPocket && name.equals("minecraft:air")) continue;
                         Block preExisting = canvasGet(canvas, wx, wy, wz);
                         if (RP_PROTECTED_BLOCKS.contains(preExisting.name())) continue;
-                        // BlockState.mirror() is applied BEFORE rotate() in real vanilla — same order here.
+                        // BlockState.mirror() is applied BEFORE rotate() in real vanilla, same order here.
                         Block block = piece.mirrored ? mirrorFrontBack(b.state) : b.state;
                         block = VBlockRotate.rotate(block, piece.rotation);
                         block = applyRuinedPortalRuleProcessor(block, piece.placement, piece.cold,
@@ -403,11 +403,11 @@ public final class VStructureManager {
      * hardcoded 14-entry probability-by-Manhattan-distance table) around the piece's bounding-box
      * center, each hit followed by a short downward "drip column" and (if `overgrown`) a chance of
      * jungle leaves above. Real vanilla threads ONE shared `RandomSource` through this whole
-     * per-piece postProcess call in a fixed iteration order — this project instead uses
+     * per-piece postProcess call in a fixed iteration order, this project instead uses
      * independent position-seeded RNG per decision (the same simplification already applied to
      * every other per-block ruined-portal processor this session), which is REQUIRED here (not
      * just a style choice) since this project's per-chunk clipped placement can invoke this same
-     * piece's spread pass from multiple different chunk renders — a shared advancing stream would
+     * piece's spread pass from multiple different chunk renders, a shared advancing stream would
      * make the result depend on chunk-generation order, which position-seeding avoids by
      * construction. `distanceAdjustment` (real vanilla: one draw per postProcess call) is instead
      * derived once per PIECE via a piece-identity seed, so every chunk render agrees on it.
@@ -480,12 +480,12 @@ public final class VStructureManager {
     /**
      * RuinedPortalPiece's `vines`/`overgrown` postProcess loop: iterates the WHOLE piece
      * bounding box (real vanilla: `BlockPos.betweenClosedStream(getBoundingBox())`, not just
-     * placed template blocks — a template-air position skipped by `airPocket=false` could hold
+     * placed template blocks, a template-air position skipped by `airPocket=false` could hold
      * pre-existing terrain that's still a valid vine/leaves candidate), calling `maybeAddVines`
      * and/or `maybeAddLeavesAbove` per position depending on which flags are set. Runs AFTER
      * {@link #spreadRuinedPortalNetherrack} (matches real postProcess call order), so this is
      * also a SECOND, independent leaves check beyond the one already fired inline during the
-     * spread pass — real vanilla genuinely does check leaves twice (once per freshly-spread
+     * spread pass, real vanilla genuinely does check leaves twice (once per freshly-spread
      * netherrack block during spreadNetherrack itself, once again here for every bbox position),
      * reimplemented faithfully rather than deduplicated.
      */
@@ -552,7 +552,7 @@ public final class VStructureManager {
     /**
      * {@code Canvas.get} legitimately returns {@code null} for a position that's air/unset
      * (both {@code VanillaGen}'s real Canvas implementations store air as a null array/map
-     * entry rather than an explicit {@code Block.AIR} reference, as a memory optimization) —
+     * entry rather than an explicit {@code Block.AIR} reference, as a memory optimization) -
      * every decoration read in this file must go through this normalizer rather than calling
      * {@code canvas.get} directly, or a genuinely-air position throws an NPE the moment
      * anything calls {@code .name()}/{@code .properties()} on the result (a real bug caught
@@ -564,7 +564,7 @@ public final class VStructureManager {
         return b != null ? b : Block.AIR;
     }
 
-    /** Container-block LootTable NBT (RandomizableContainer), rolled on first open — shared by
+    /** Container-block LootTable NBT (RandomizableContainer), rolled on first open, shared by
      *  every structure placement path in this package (both this class's hand-placed structure
      *  types and VStructureGen's jigsaw/template path). */
     static void registerContainerLoot(String name, net.kyori.adventure.nbt.CompoundBinaryTag nbt,
@@ -579,12 +579,12 @@ public final class VStructureManager {
 
     /**
      * BlockState.mirror(Mirror.FRONT_BACK): real vanilla's {@code Direction.mirror} flips only
-     * EAST&lt;-&gt;WEST (X-axis directions), leaving NORTH/SOUTH untouched — reimplemented for
+     * EAST&lt;-&gt;WEST (X-axis directions), leaving NORTH/SOUTH untouched, reimplemented for
      * this project's property model: "facing" east/west swap, the "east"/"west" multiface
      * connection booleans swap, and the 0-15 "rotation" property (signs/banners) maps via
      * {@code (16-r)%16} (real {@code Mirror.mirror(rotation,16)} for FRONT_BACK, verified
      * algebraically equivalent to the decompiled two-branch formula). Deliberately NOT handled:
-     * stairs "shape" (inner_left&lt;-&gt;inner_right / outer_left&lt;-&gt;outer_right) — mirroring
+     * stairs "shape" (inner_left&lt;-&gt;inner_right / outer_left&lt;-&gt;outer_right), mirroring
      * genuinely flips handedness in a way plain rotation doesn't, but this project's ruined-
      * portal material palette essentially never contains shaped stairs corners in practice, and
      * this is a real, deliberate scope cut rather than an oversight.
@@ -641,7 +641,7 @@ public final class VStructureManager {
      * Test hook: {rotationOrdinal, template sizeX, sizeY, sizeZ, blockCount, originY} for
      * the named ruined-portal flavor ("standard" or "desert") at the given chunk, or null
      * if nothing generates there (not a candidate chunk, unknown flavor, or missing/wrong
-     * biome — see RPPiece javadoc for what's out of scope).
+     * biome, see RPPiece javadoc for what's out of scope).
      */
     public int[] testRuinedPortalAt(String flavorName, int chunkX, int chunkZ) {
         if (!placement.isStructureChunk(RUINED_PORTAL_SET, chunkX, chunkZ)) return null;
@@ -736,7 +736,7 @@ public final class VStructureManager {
 
         VTemplate.Rot rotation = VTemplate.Rot.VALUES[random.nextInt(4)];
         // RuinedPortalStructure: `random.nextFloat() < 0.5F ? Mirror.NONE : Mirror.FRONT_BACK`
-        // (never LEFT_RIGHT) — FRONT_BACK negates the raw X coordinate, applied before rotation.
+        // (never LEFT_RIGHT), FRONT_BACK negates the raw X coordinate, applied before rotation.
         boolean mirrored = random.nextFloat() >= 0.5F;
 
         int pivotX = template.sizeX / 2, pivotZ = template.sizeZ / 2;
@@ -770,7 +770,7 @@ public final class VStructureManager {
         // bottom corners sit on solid ground (or bottom out at minY). Real vanilla scans 4
         // full BlockState columns from a chunk-generation NoiseColumn; this project only has a
         // raw density-substance query available (no carving/surface-rule granularity), so
-        // "opaque" is approximated as "substance == STONE" — sound for the purpose (avoiding a
+        // "opaque" is approximated as "substance == STONE", sound for the purpose (avoiding a
         // portal floating over a cliff edge or clipping into a slope), not exact for edge cases
         // like carved caves intersecting a corner exactly at the scanned Y.
         if (substanceAt != null) {
@@ -863,7 +863,7 @@ public final class VStructureManager {
     /**
      * LavaSubmergedBlockProcessor: {@code !Block.isShapeFullBlock(state.getShape())} reimplemented
      * as a name-pattern test rather than real per-blockstate collision-shape data (which this
-     * project doesn't model) — sound here because ruined portal's entire post-decoration material
+     * project doesn't model), sound here because ruined portal's entire post-decoration material
      * palette (RuleProcessor/BlockAgeProcessor/BlackstoneReplace outputs included) has exactly one
      * class of non-full shapes: stairs/slabs/walls (any family) and iron_bars/iron_chain. Every
      * other possible output (stone/cobblestone/blackstone family, gold_block, netherrack, magma_
@@ -927,7 +927,7 @@ public final class VStructureManager {
         return new int[]{minX, minY, minZ, maxX, maxY, maxZ};
     }
 
-    /** {@link #pivotBoundingBox} with mirror support (see {@link VTemplate#transformMirrored}) — ruined-portal-only, doesn't touch the shared unmirrored helper. */
+    /** {@link #pivotBoundingBox} with mirror support (see {@link VTemplate#transformMirrored}), ruined-portal-only, doesn't touch the shared unmirrored helper. */
     private static int[] pivotBoundingBoxMirrored(VTemplate t, int posX, int posY, int posZ, boolean mirrored, VTemplate.Rot rot, int pivotX, int pivotZ) {
         int[] c1 = VTemplate.transformMirrored(0, 0, 0, mirrored, rot, pivotX, pivotZ);
         int[] c2 = VTemplate.transformMirrored(t.sizeX - 1, t.sizeY - 1, t.sizeZ - 1, mirrored, rot, pivotX, pivotZ);
@@ -942,7 +942,7 @@ public final class VStructureManager {
      * Decompiled from MineshaftStructure/MineshaftPieces. Real vanilla mineshafts are a
      * recursive piece tree (starting {@code MineShaftRoom} -> {@code MineShaftCorridor} ->
      * {@code MineShaftCrossing}/{@code MineShaftRoom}/{@code MineShaftStairs}, each
-     * hand-placed block-by-block — no NBT templates, unlike every other structure this
+     * hand-placed block-by-block, no NBT templates, unlike every other structure this
      * project generates) with inter-piece collision detection
      * (`StructurePiecesBuilder.findCollisionPiece`) and a terrain-aware invalid-location
      * gate (`isInInvalidLocation`: rejects a piece whose edges touch liquid, or whose
@@ -953,32 +953,32 @@ public final class VStructureManager {
      * depth<=8 and distance<=80-from-root limits), {@code MineShaftCrossing} (single
      * collision check with no retry loop, unlike corridor's length-shrinking retry; the
      * real fixed-order NORTH/WEST/EAST/SOUTH two-floored upper-branch gating via
-     * `nextBoolean()`), and {@code MineShaftStairs} (no RNG draws at all — a fixed
-     * direction-dependent box, single collision check, exactly one recursive child) — with
+     * `nextBoolean()`), and {@code MineShaftStairs} (no RNG draws at all, a fixed
+     * direction-dependent box, single collision check, exactly one recursive child), with
      * the real vertical placement (`moveBelowSeaLevel` for NORMAL, surface-height-centered
      * for MESA) applied to the WHOLE assembled tree's union bounding box, matching
      * `StructurePiecesBuilder.offsetPiecesVertically` shifting every piece together. Every
      * piece's RNG consumption matches real vanilla exactly (including corridor's
      * `hasRails`/`spiderCorridor` draws, consumed in the real short-circuit order even
      * though the resulting rails/cobwebs are not placed), so the piece tree's SHAPE is
-     * bit-exact vanilla in full — the only remaining gap is decoration detail, not
+     * bit-exact vanilla in full, the only remaining gap is decoration detail, not
      * structure. Carving is simplified to fully-open (not 80%-probabilistic-ceiling for
-     * corridors) tunnels/rooms/crossings/staircases — real vanilla's ceiling openness comes
+     * corridors) tunnels/rooms/crossings/staircases, real vanilla's ceiling openness comes
      * from a SEPARATE decoration-time RNG stream (`postProcess`'s own random, distinct from
      * the piece-tree-building random used here), not from the piece-placement stream this
      * class replicates, so there was nothing bit-exact to preserve there in the first
-     * place. `isInInvalidLocation` IS implemented ({@link #msIsInInvalidLocation} — see its
+     * place. `isInInvalidLocation` IS implemented ({@link #msIsInInvalidLocation}, see its
      * own javadoc for the per-chunk-vs-per-piece evaluation caveat). Corridor decoration is
      * PARTIALLY ported (see {@link #placeMineshaftCorridor}): floor planks and cobwebs (both
      * regular per-section and the `spiderCorridor` ceiling strip) are real, using position-
      * seeded RNG in place of real vanilla's single continuously-advancing postProcess stream
      * (same chunk-render-order-independence requirement as ruined portal's spreadNetherrack).
      * `hasRails`/`spiderCorridor` were previously drawn for RNG-stream correctness but their
-     * VALUES discarded — while fixing this a genuine bug surfaced: `spiderCorridor`'s draw
+     * VALUES discarded, while fixing this a genuine bug surfaced: `spiderCorridor`'s draw
      * result was never captured at all (always treated false), now fixed. Still NOT
      * decorated: support beams (fence posts/torches), rails, and chest loot (real vanilla
-     * spawns a chest MINECART ENTITY here, not a block — matches the established no-worldgen-
-     * entity-spawn precedent) — all deferred as a bounded next increment.
+     * spawns a chest MINECART ENTITY here, not a block, matches the established no-worldgen-
+     * entity-spawn precedent), all deferred as a bounded next increment.
      */
     private enum MSKind { ROOM, CORRIDOR, CROSSING, STAIRS }
 
@@ -986,7 +986,7 @@ public final class VStructureManager {
 
     /**
      * {@code flag} is CROSSING-only: MineShaftCrossing.isTwoFloored (unused, false, for ROOM/CORRIDOR).
-     * {@code hasRails}/{@code spiderCorridor} are CORRIDOR-only (false elsewhere) — previously
+     * {@code hasRails}/{@code spiderCorridor} are CORRIDOR-only (false elsewhere), previously
      * drawn during piece-tree construction for RNG-stream correctness but discarded; now carried
      * through so postProcess-level decoration (cobwebs) can act on {@code spiderCorridor}.
      */
@@ -1037,7 +1037,7 @@ public final class VStructureManager {
      * faces touches a liquid block. Real vanilla evaluates this against a `chunkBB` covering
      * the WHOLE structure-generation region (multiple chunks) in one pass; this project's
      * per-chunk-clipped architecture instead evaluates it per RENDER CHUNK, clamping the
-     * piece's bbox (±1) to the CURRENT chunk's window — a piece spanning several chunks could
+     * piece's bbox (±1) to the CURRENT chunk's window, a piece spanning several chunks could
      * theoretically get inconsistent verdicts across different chunk renders (unlike real
      * vanilla's single atomic evaluation), but is consistent with the same per-chunk-clipped
      * simplification already applied to every other terrain-reading structure feature this
@@ -1106,15 +1106,15 @@ public final class VStructureManager {
     /**
      * Fully-open 3-wide tunnel (see MSPiece javadoc for why the 80%-ceiling variance isn't
      * reproduced), plus MineShaftCorridor.postProcess's floor-plank strip, per-section support
-     * beams ({@link #msPlaceSupport} — fence posts + plank cap/strip + flanking torches, gated
+     * beams ({@link #msPlaceSupport}, fence posts + plank cap/strip + flanking torches, gated
      * on a real "is there ceiling above" check), and cobweb decoration (all real, position-
-     * seeded rather than a shared continuously-advancing stream — same chunk-render-order-
+     * seeded rather than a shared continuously-advancing stream, same chunk-render-order-
      * independence requirement already established for ruined portal's spreadNetherrack), and
-     * rails ({@link #msMaybePlaceRail} — real floor-solidity-gated), and the spider spawner
-     * ({@link #msMaybePlaceSpiderSpawner} — {@code ClassicSpawners.registerSpawnerOverworld},
+     * rails ({@link #msMaybePlaceRail}, real floor-solidity-gated), and the spider spawner
+     * ({@link #msMaybePlaceSpiderSpawner}, {@code ClassicSpawners.registerSpawnerOverworld},
      * cave_spider, decompile-verified against {@code MineshaftPieces$MineShaftCorridor.build}).
      * Still NOT decorated: chest-loot (real vanilla spawns a chest MINECART ENTITY here, not a
-     * block — matches the established no-worldgen-entity-spawn precedent).
+     * block, matches the established no-worldgen-entity-spawn precedent).
      */
     private void placeMineshaftCorridor(MSPiece p, boolean mesa, int minX, int minZ, int maxX, int maxZ, VStructureGen.Canvas canvas) {
         for (int x = p.minX(); x <= p.maxX(); x++) {
@@ -1157,7 +1157,7 @@ public final class VStructureManager {
                     }
                 }
             }
-            // spiderCorridor's cave_spider spawner — see msMaybePlaceSpiderSpawner's javadoc.
+            // spiderCorridor's cave_spider spawner, see msMaybePlaceSpiderSpawner's javadoc.
             VSurface.LegacyRandom spiderRng = new VSurface.LegacyRandom(
                     XRandom.blockSeed(p.minX(), p.minY(), p.minZ()) ^ 0x5B1DE2L);
             int section = spiderRng.nextInt(p.numSections());
@@ -1227,12 +1227,12 @@ public final class VStructureManager {
 
     /**
      * MineShaftCorridor's `hasRails` loop: a rail at local (1,0,z) down the corridor's center
-     * line, gated on a real solid-floor check at local (1,-1,z) — approximated the same way as
+     * line, gated on a real solid-floor check at local (1,-1,z), approximated the same way as
      * every other "is this a full-cube substrate" check this session ({@link #msIsSturdyTop}
-     * for "not air-like", standing in for real vanilla's `!isAir && isSolidRender`) — at 0.7
+     * for "not air-like", standing in for real vanilla's `!isAir && isSolidRender`), at 0.7
      * probability where {@link #msIsInterior} (below the real surface) else 0.9. Real vanilla
      * always uses `RailShape.NORTH_SOUTH` regardless of the corridor's own orientation (verified
-     * from the decompile, not assumed) — reproduced bit-exactly even though it can look visually
+     * from the decompile, not assumed), reproduced bit-exactly even though it can look visually
      * disconnected for an EAST/WEST-running corridor, since that's genuinely what real vanilla
      * generates (Minestom's placed blockstates don't get vanilla's live rail-neighbor
      * auto-reshape that a player-placed rail would).
@@ -1260,10 +1260,10 @@ public final class VStructureManager {
      * called once per section (0..numSections-1) until it succeeds. Approximated the same way as
      * {@code spiderCorridor}'s own ceiling cobweb strip and {@code hasRails} (see the class
      * javadoc): a single piece-seeded (not per-chunk-render) choice of section+offset, so the
-     * result doesn't depend on chunk generation/render order — the real per-position gates
+     * result doesn't depend on chunk generation/render order, the real per-position gates
      * ({@code chunkBB.isInside} → this method's own in-bounds check; {@code isInterior} at the
      * spawner's OWN position, not one above it, unlike most of this corridor's other placement
-     * checks — verified from the decompile, not assumed) are reproduced exactly at the chosen
+     * checks, verified from the decompile, not assumed) are reproduced exactly at the chosen
      * position.
      */
     private void msMaybePlaceSpiderSpawner(MSPiece p, int lz, int minX, int minZ, int maxX, int maxZ, VStructureGen.Canvas canvas) {
@@ -1278,7 +1278,7 @@ public final class VStructureManager {
     /**
      * MineShaftCorridor.placeSupport: a fence-post support beam at local (x0=0,x1=2,y0=0,y1=2,
      * z), gated on {@link #msIsSupportingBox} (real ceiling above, not an opened-up 80%-
-     * variance gap — this project's fully-open carving means every candidate passes this check
+     * variance gap, this project's fully-open carving means every candidate passes this check
      * in practice, but the check is still real and cheap to keep). 25% two separate plank caps;
      * 75% one connecting plank strip plus two 5%-chance flanking wall torches.
      */
@@ -1325,7 +1325,7 @@ public final class VStructureManager {
         if (rng.nextFloat() < 0.05F) canvas.set(wp[0], wp[1], wp[2], Block.WALL_TORCH.withProperty("facing", facing));
     }
 
-    /** Approximates BlockState.isFaceSturdy(UP): "not air-like" — full-cube ground/stone/liquid substrate counts as sturdy, gaps don't. */
+    /** Approximates BlockState.isFaceSturdy(UP): "not air-like", full-cube ground/stone/liquid substrate counts as sturdy, gaps don't. */
     private static boolean msIsSturdyTop(Block block) {
         String name = block.name();
         return !name.equals("minecraft:air") && !name.equals("minecraft:cave_air")
@@ -1344,11 +1344,11 @@ public final class VStructureManager {
 
     /**
      * MineShaftCrossing.postProcess carving, plus (unconditionally, both two-floored and
-     * single-floor — real vanilla's own `placeSupportPillar`/floor-plank calls sit AFTER the
-     * two-floored/single-floor if/else, not inside it) 4 corner support pillars — real
+     * single-floor, real vanilla's own `placeSupportPillar`/floor-plank calls sit AFTER the
+     * two-floored/single-floor if/else, not inside it) 4 corner support pillars, real
      * vanilla operates on the crossing's OWN `boundingBox` directly here (no orientation
      * transform, unlike corridor's local-offset decoration), matching this piece's carving
-     * code above which already works in absolute world coordinates — and a full-footprint
+     * code above which already works in absolute world coordinates, and a full-footprint
      * floor-plank strip one below the crossing's floor.
      */
     private void placeMineshaftCrossing(MSPiece p, boolean mesa, int minX, int minZ, int maxX, int maxZ, VStructureGen.Canvas canvas) {
@@ -1424,7 +1424,7 @@ public final class VStructureManager {
      * Test hook: searches a {@code radius}-chunk window around (chunkX,chunkZ) for the first
      * {@code spiderCorridor} CORRIDOR piece, fully renders JUST that one piece (real
      * {@link #placeMineshaftCorridor}, unclipped) into the given canvas, and returns its bounding
-     * box {minX,minY,minZ,maxX,maxY,maxZ} — or null if none is found in the window. Exercises the
+     * box {minX,minY,minZ,maxX,maxY,maxZ}, or null if none is found in the window. Exercises the
      * real {@link #msMaybePlaceSpiderSpawner} placement end to end (the caller can scan the
      * returned box for {@code minecraft:spawner}).
      */
@@ -1556,7 +1556,7 @@ public final class VStructureManager {
         if (box == null) return null;
 
         boolean hasRails = random.nextInt(3) == 0;
-        // spiderCorridor only drawn when !hasRails (real: `!hasRails && random.nextInt(23)==0`) —
+        // spiderCorridor only drawn when !hasRails (real: `!hasRails && random.nextInt(23)==0`) -
         // this draw's RESULT was previously discarded (always treated as false); now captured.
         boolean spiderCorridor = !hasRails && random.nextInt(23) == 0;
 
@@ -1564,7 +1564,7 @@ public final class VStructureManager {
         return new MSPiece(MSKind.CORRIDOR, box[0], box[1], box[2], box[3], box[4], box[5], dir, numSections, genDepth, false, hasRails, spiderCorridor);
     }
 
-    /** MineShaftCrossing.findCrossing + constructor. No length-retry loop — a single collision check, unlike corridors. */
+    /** MineShaftCrossing.findCrossing + constructor. No length-retry loop, a single collision check, unlike corridors. */
     private MSPiece createCrossing(List<MSPiece> pieces, VSurface.LegacyRandom random, int footX, int footY, int footZ,
                                     MSDir dir, int genDepth) {
         int y1 = random.nextInt(4) == 0 ? 6 : 2;
@@ -1581,7 +1581,7 @@ public final class VStructureManager {
         return new MSPiece(MSKind.CROSSING, minX, minY, minZ, maxX, maxY, maxZ, dir, 0, genDepth, twoFloored, false, false);
     }
 
-    /** MineShaftStairs.findStairs + constructor. No RNG draws at all — a fixed direction-dependent box, single collision check. */
+    /** MineShaftStairs.findStairs + constructor. No RNG draws at all, a fixed direction-dependent box, single collision check. */
     private MSPiece createStairs(List<MSPiece> pieces, VSurface.LegacyRandom random, int footX, int footY, int footZ,
                                   MSDir dir, int genDepth) {
         int bx0, by0, bz0, bx1, by1, bz1;
@@ -1706,7 +1706,7 @@ public final class VStructureManager {
                 generateAndAddPiece(pieces, random, maxX + 1, minY, minZ + 1, MSDir.EAST, depth, startMinX, startMinZ);
             }
         }
-        if (crossing.flag()) { // isTwoFloored — real order is fixed NORTH/WEST/EAST/SOUTH regardless of crossing.dir()
+        if (crossing.flag()) { // isTwoFloored, real order is fixed NORTH/WEST/EAST/SOUTH regardless of crossing.dir()
             if (random.nextBoolean()) generateAndAddPiece(pieces, random, minX + 1, minY + 3 + 1, minZ - 1, MSDir.NORTH, depth, startMinX, startMinZ);
             if (random.nextBoolean()) generateAndAddPiece(pieces, random, minX - 1, minY + 3 + 1, minZ + 1, MSDir.WEST, depth, startMinX, startMinZ);
             if (random.nextBoolean()) generateAndAddPiece(pieces, random, maxX + 1, minY + 3 + 1, minZ + 1, MSDir.EAST, depth, startMinX, startMinZ);
@@ -1730,24 +1730,24 @@ public final class VStructureManager {
     /**
      * Single NBT-template structure (like ruined portal), decompiled from IglooStructure/
      * IglooPieces. Real vanilla igloos are up to 3 stacked templates: always a "top" piece
-     * (igloo/top.nbt, the surface hut), and with 50% probability ALSO a basement chain —
+     * (igloo/top.nbt, the surface hut), and with 50% probability ALSO a basement chain -
      * one "laboratory" piece (igloo/bottom.nbt) at the bottom, connected to the top by
      * `depth-1` repeating "ladder" segments (igloo/middle.nbt, 3 blocks apart), where
      * `depth = 4 + random.nextInt(8)` (4-11). Real vanilla has each piece independently
      * re-probe the terrain's WORLD_SURFACE_WG height at a shared world XZ point (the
      * entrance, local (3,0,0) rotated around each piece's own template-specific pivot) and
-     * shift by `height - GENERATION_HEIGHT(90) - 1` — verified algebraically that the
+     * shift by `height - GENERATION_HEIGHT(90) - 1`, verified algebraically that the
      * per-template OFFSETS/PIVOTS tables are specifically designed so every piece converges
      * on the exact same world XZ point and therefore the exact same height/shift value
      * regardless of which piece computes it, so this project computes the shift ONCE (using
      * the top piece's own offset-zero/pivot) and applies it uniformly to every piece,
      * rather than redundantly re-deriving an identical value per piece like real vanilla
      * does. NOT implemented: the basement laboratory's chest loot-table assignment
-     * (`handleDataMarker`'s "chest" data marker — the physical chest block from the
+     * (`handleDataMarker`'s "chest" data marker, the physical chest block from the
      * template IS placed normally, only its loot-table CONTENTS assignment is skipped,
      * matching this project's established precedent for ruined portal/mineshaft chests),
      * and the top piece's below-trapdoor solid-ground check (`postProcess`'s
-     * trapdoor->snow_block fallback — a minor decoration-correctness detail, not shape).
+     * trapdoor->snow_block fallback, a minor decoration-correctness detail, not shape).
      */
     private record IGPiece(VTemplate template, int baseX, int baseY, int baseZ, VTemplate.Rot rotation, int pivotX, int pivotZ) {}
 
@@ -1778,7 +1778,7 @@ public final class VStructureManager {
                         canvas.set(wx, wy, wz, VBlockRotate.rotate(b.state, p.rotation()));
                         registerContainerLoot(name, b.nbt, wx, wy, wz);
                         // IglooPiece.handleDataMarker("chest", ...): the lab chest has no LootTable
-                        // of its own in the template NBT (see registerContainerLoot's no-op above) —
+                        // of its own in the template NBT (see registerContainerLoot's no-op above) -
                         // real vanilla assigns BuiltInLootTables.IGLOO_CHEST via the data-marker path
                         // instead, which this project doesn't model generically (structure_block
                         // metadata markers are skipped entirely elsewhere); hardcode the one chest
@@ -1827,7 +1827,7 @@ public final class VStructureManager {
         pieces.add(new IGPiece(top, startX, IGLOO_GEN_HEIGHT, startZ, rotation, 3, 5));
 
         // Real vanilla re-probes WORLD_SURFACE_WG per piece, but the OFFSETS/PIVOTS tables
-        // are designed so it always converges to the same world XZ/shift (see javadoc above) —
+        // are designed so it always converges to the same world XZ/shift (see javadoc above) -
         // computed once here via the top piece's own offset(0,0,0)/pivot(3,5).
         int[] entrance = VTemplate.transform(3, 0, 0, rotation, 3, 5);
         int entranceX = startX + entrance[0], entranceZ = startZ + entrance[2];
@@ -1847,34 +1847,34 @@ public final class VStructureManager {
 
     /**
      * Fully hand-coded direct block placement (ScatteredFeaturePiece/StructurePiece,
-     * decompiled from SwampHutStructure/SwampHutPiece) — a single, non-recursive piece,
+     * decompiled from SwampHutStructure/SwampHutPiece), a single, non-recursive piece,
      * unlike mineshaft's tree, but the SAME "no NBT template" placement mechanism. A random
      * horizontal direction (NORTH/SOUTH/WEST/EAST) picks BOTH the piece's local->world
      * coordinate mapping (StructurePiece.getWorldX/Y/Z: an axis-swap + reflection, not a
      * general 4-way rotation) AND a Mirror/Rotation pair applied to every placed block's
      * FACING property (StructurePiece.setOrientation's exact table: NORTH=identity,
-     * SOUTH=mirror-only, WEST=mirror-then-rotate-90, EAST=rotate-90-only — verified against
+     * SOUTH=mirror-only, WEST=mirror-then-rotate-90, EAST=rotate-90-only, verified against
      * the decompiled `Mirror.LEFT_RIGHT.mirror(Direction)`: swaps NORTH&lt;-&gt;SOUTH, leaves
      * EAST/WEST unchanged). The hut's actual Y placement comes from
-     * `ScatteredFeaturePiece.updateAverageGroundHeight` — the real average of
+     * `ScatteredFeaturePiece.updateAverageGroundHeight`, the real average of
      * MOTION_BLOCKING_NO_LEAVES height across the WHOLE footprint (not the single-point
-     * WORLD_SURFACE_WG probe `onTopOfChunkCenter` uses only for the initial biome check) —
+     * WORLD_SURFACE_WG probe `onTopOfChunkCenter` uses only for the initial biome check) -
      * approximated here with this project's `surface.firstFreeWg` (already used everywhere
      * else for post-terrain height), a reasonable stand-in given swamp huts rarely sit under
      * leaf canopy at their exact footprint. Real vanilla also recomputes this average
      * PER-CHUNK the first time any overlapping chunk is decorated (so a hut straddling 2
      * chunks could in principle average over a partial footprint depending on decoration
-     * order) — this project always averages over the FULL footprint once, matching the
+     * order), this project always averages over the FULL footprint once, matching the
      * overwhelmingly common case where the structure's own start chunk decorates first. NOT
      * implemented: the 4 corner `fillColumnDown` support-log pillars (terrain-read-dependent,
      * matching this project's established precedent of skipping structural decoration that
-     * needs to read already-generated terrain — see mineshaft's skipped support pillars),
+     * needs to read already-generated terrain, see mineshaft's skipped support pillars),
      * the witch/cat entity spawn (this project's structure-placement layer is block-only; no
-     * other world-gen-time structure spawns entities directly either — villages populate via
+     * other world-gen-time structure spawns entities directly either, villages populate via
      * a separate post-placement bell mechanism, a different pipeline entirely), and the 4
      * corner stairs' OUTER_LEFT/OUTER_RIGHT shape mirroring/rotation (facing IS correctly
      * mirrored/rotated per orientation; only the literal shape enum value is left unmirrored
-     * — a minor cosmetic gap at the roof's 4 corners for 3 of the 4 possible orientations).
+     *, a minor cosmetic gap at the roof's 4 corners for 3 of the 4 possible orientations).
      */
     private enum SHDir { NORTH, SOUTH, WEST, EAST }
 
@@ -2038,7 +2038,7 @@ public final class VStructureManager {
 
     /**
      * Fully hand-coded direct block placement (`ScatteredFeaturePiece`/`StructurePiece`,
-     * decompiled from `JungleTempleStructure`/`SinglePieceStructure`/`JungleTemplePiece`) —
+     * decompiled from `JungleTempleStructure`/`SinglePieceStructure`/`JungleTemplePiece`) -
      * the same "no NBT template", single-piece-non-recursive mechanism as swamp hut, but a
      * much larger structure (12x10x15) with real cobblestone/mossy-cobblestone per-block RNG
      * texturing (`MossStoneSelector`) and a redstone-trap interior (tripwires -> dispensers,
@@ -2054,24 +2054,24 @@ public final class VStructureManager {
      * where all RNG happens once during tree/piece ASSEMBLY, not at per-chunk placement
      * time), the ENTIRE local block layout (every wall, floor, air pocket, trap wire, and
      * moss-selector pick) is precomputed ONCE into a flat `List&lt;JTBlock&gt;` during
-     * assembly and cached on the `JTPiece` — placement is then a pure transform+clip replay
+     * assembly and cached on the `JTPiece`, placement is then a pure transform+clip replay
      * with zero RNG involvement, keeping the structure identical regardless of chunk-overlap
      * decoration order. Position uses the SAME `getWorldX/Y/Z` axis-swap+reflection model as
      * swamp hut (see `SHPiece` javadoc) since both extend `ScatteredFeaturePiece`; the
      * per-direction Mirror-then-Rotate table is applied to every directional-FACING block
      * (stairs, dispenser, lever, piston, repeater) but NOT to the per-axis-boolean blocks
-     * (tripwire, vine, redstone wire) — those are placed with their literal decompiled
+     * (tripwire, vine, redstone wire), those are placed with their literal decompiled
      * property values regardless of orientation, a documented simplification (bit-exact
      * shape/positions in all 4 orientations; the trap-wire "wiring diagram" is only
      * guaranteed visually correct for the NORTH orientation, matching this project's
      * established precedent of simplifying orientation-dependent DECORATION detail while
-     * keeping structure shape exact — see swamp hut's un-mirrored stair corner shapes for
+     * keeping structure shape exact, see swamp hut's un-mirrored stair corner shapes for
      * the same class of tradeoff). NOT implemented: chest reorientation (`StructurePiece.
-     * reorient`'s solid-neighbor scan — chests are placed with a fixed facing instead),
+     * reorient`'s solid-neighbor scan, chests are placed with a fixed facing instead),
      * dispenser/chest loot-table CONTENTS assignment (containers ARE placed as real blocks;
      * matches established precedent for every other structure's chests/dispensers this
      * session), and the 2 trap dispensers' actual arrow-firing mechanism activation (this is
-     * a worldgen-time block-placement gap only — the redstone/tripwire circuitry, once
+     * a worldgen-time block-placement gap only, the redstone/tripwire circuitry, once
      * placed, would already work through this project's existing real redstone engine like
      * any player-built circuit, since none of vanilla's trap logic is special-cased outside
      * of standard redstone propagation).
@@ -2391,7 +2391,7 @@ public final class VStructureManager {
     /**
      * Fully hand-coded direct block placement (`ScatteredFeaturePiece`/`StructurePiece`,
      * decompiled from `DesertPyramidStructure`/`DesertPyramidPiece`/`SinglePieceStructure`)
-     * — the largest structure this project generates (21x15x21), reusing the same
+     *, the largest structure this project generates (21x15x21), reusing the same
      * precompute-once-into-a-cached-list architecture and `getWorldX/Y/Z` coordinate model
      * as jungle temple/swamp hut. A stepped sandstone pyramid over a below-ground TNT trap
      * room (pressure plate wired to 9 TNT blocks) and a 4-chest hidden cellar reached via a
@@ -2399,39 +2399,39 @@ public final class VStructureManager {
      * exact RNG mechanics, both low-stakes (cosmetic only, never affect structure shape or
      * block positions): (1) real vanilla's `addCellarStairs` variant pick and
      * `placeCollapsedRoofPiece`'s per-block sand-vs-sandstone roll both use
-     * `level.getRandom()` — the server's own MUTABLE, non-seed-derived random state, NOT the
-     * deterministic per-structure random — meaning even real vanilla has no fixed,
+     * `level.getRandom()`, the server's own MUTABLE, non-seed-derived random state, NOT the
+     * deterministic per-structure random, meaning even real vanilla has no fixed,
      * reproducible answer here; this project always picks the same fixed choice instead
      * (documented, not a fidelity loss since there was nothing bit-exact to match in the
      * first place). (2) `placeCollapsedRoofPiece`'s exact roof block AND the entire
      * `afterPlace` suspicious-sand archaeology pass (which decides which of the "potential
      * suspicious sand" positions collected during placement become `SUSPICIOUS_SAND` with
      * real archaeology loot vs. plain `SAND`) both use `RandomSource.createThreadLocalInstance
-     * (worldSeed).forkPositional()` — a positional-random system built on a fundamentally
+     * (worldSeed).forkPositional()`, a positional-random system built on a fundamentally
      * different RNG algorithm (Xoroshiro-based) than the legacy LCG `LegacyRandom` this
      * project implements everywhere else; porting it would mean adding a whole second RNG
-     * engine for one archaeology-loot cosmetic detail, so — matching this project's
+     * engine for one archaeology-loot cosmetic detail, so, matching this project's
      * established precedent of skipping loot-table CONTENTS while still placing the
-     * container blocks themselves (ruined portal/mineshaft/igloo/jungle temple chests) —
+     * container blocks themselves (ruined portal/mineshaft/igloo/jungle temple chests) -
      * every "potential suspicious sand" position is placed as plain `SAND` directly, and the
      * collapsed-roof holes are always `SAND` (not the ~33% `SANDSTONE` mix). The ONE real,
      * structurally-meaningful RNG draw (`updateHeightPositionToLowestGroundHeight`'s
      * `-random.nextInt(3)` Y-offset, which shifts the WHOLE structure) and the 4 corner
      * `createChest` calls' loot-seed draws (content skipped, matching precedent, but the
      * draw itself doesn't matter since nothing downstream reads it) both continue from the
-     * SAME single per-chunk `LegacyRandom` stream used for the direction draw — real vanilla
+     * SAME single per-chunk `LegacyRandom` stream used for the direction draw, real vanilla
      * technically reseeds `postProcess`'s random independently per decorated chunk (a
      * decoration-time reseed, distinct from the piece-construction-time stream the direction
      * draw uses), a nuance this project intentionally does not replicate for any of its
      * hand-coded `ScatteredFeaturePiece` structures (swamp hut has no postProcess RNG at
      * all; jungle temple's moss-selector texture and this height offset are the only two
      * postProcess draws across all 3 structures) since none of these values feed anything
-     * outside their own leaf structure — the divergence, if real, only affects a small
+     * outside their own leaf structure, the divergence, if real, only affects a small
      * integer Y-offset and cosmetic block texturing, never structure shape or reachability.
      * `skipAir` (real vanilla's "only place into non-air") is treated as always-true for the
      * few cellar-room wall calls that use it, since those walls sit inside the solid base
      * platform this project already places first, matching the overwhelming common case.
-     * Chest reorientation (`StructurePiece.reorient`) is skipped — all 4 corner chests use a
+     * Chest reorientation (`StructurePiece.reorient`) is skipped, all 4 corner chests use a
      * fixed NORTH facing, matching jungle temple's identical simplification.
      */
     private enum DPDir { NORTH, SOUTH, WEST, EAST }
@@ -2832,30 +2832,30 @@ public final class VStructureManager {
      * structure set weights TWO structures onto one placement grid: `minecraft:shipwreck`
      * (open-ocean, sits on `OCEAN_FLOOR_WG`, 20-template pool) and
      * `minecraft:shipwreck_beached` (sits on `WORLD_SURFACE_WG`, restricted to
-     * `#minecraft:is_beach` biomes, 11-template pool) — BOTH are now wired, using the
+     * `#minecraft:is_beach` biomes, 11-template pool), BOTH are now wired, using the
      * `OCEAN_FLOOR_WG` accessor added for buried treasure. Both flavors sharing one
      * placement grid follows this project's established "independently try every wired
      * flavor, rely on non-overlapping biome lists" simplification (same as ruined portal's
-     * flavor model — beach biomes and ocean biomes don't intersect, so nothing
+     * flavor model, beach biomes and ocean biomes don't intersect, so nothing
      * double-places). Template selection uses a fixed pivot `(4, 0, 15)` shared by ALL 20
      * templates (unlike igloo's per-template pivot table), `Mirror.NONE` always (no mirror
-     * draw at all — real vanilla's `ShipwreckPiece` never draws one, unlike ruined portal).
+     * draw at all, real vanilla's `ShipwreckPiece` never draws one, unlike ruined portal).
      * **Y placement genuinely differs between the two flavors, not just the heightmap
-     * source** — decompiled precisely rather than assumed symmetric: BEACHED samples the
+     * source**, decompiled precisely rather than assumed symmetric: BEACHED samples the
      * MINIMUM height across the whole footprint and feeds it through
      * `calculateBeachedPosition` (`minY - templateSizeY/2 - random.nextInt(3)`, a real RNG
      * draw that partially buries the wreck), while OCEAN uses the raw MEAN (average) height
-     * across the footprint directly — `adjustPositionHeight(mean)`, ZERO RNG draw at all for
+     * across the footprint directly, `adjustPositionHeight(mean)`, ZERO RNG draw at all for
      * the ocean flavor's position. `BlockIgnoreProcessor.STRUCTURE_AND_AIR` (vs. ruined
      * portal's narrower `STRUCTURE_BLOCK`-only processor) means real vanilla does NOT carve
-     * the template's own AIR blocks into existing terrain here — reimplemented by skipping
+     * the template's own AIR blocks into existing terrain here, reimplemented by skipping
      * `minecraft:air` entries during placement, in addition to the usual
      * structure_block/structure_void skip. NOT implemented: chest loot-table CONTENTS for
-     * the 3 marker types (map/treasure/supply — the physical chest blocks ARE placed via the
+     * the 3 marker types (map/treasure/supply, the physical chest blocks ARE placed via the
      * normal template block list, matching every other NBT-template structure's established
      * precedent this session), and the `isTooBigToFitInWorldGenRegion` 32-block-size
      * fallback path (none of the 20 templates approach that size, confirmed by inspecting
-     * their loaded `VTemplate` dimensions for the 11 beached ones already this session — the
+     * their loaded `VTemplate` dimensions for the 11 beached ones already this session, the
      * 9 additional ocean-only templates share the same naming/size family).
      */
     private record SWPiece(VTemplate template, int baseX, int originY, int baseZ, VTemplate.Rot rotation) {}
@@ -2893,7 +2893,7 @@ public final class VStructureManager {
                     // ShipwreckPiece.handleDataMarker: the 3 chest-flavor markers (supply/map/
                     // treasure) sit one block directly above their target chest in template-
                     // relative space (rotation only touches x/z, so this holds after rotation
-                    // too) — the chest's own NBT carries no LootTable, unlike most other
+                    // too), the chest's own NBT carries no LootTable, unlike most other
                     // structures' containers (see registerContainerLoot's no-op there).
                     Map<String, String> shipwreckMarkers = new HashMap<>();
                     for (VTemplate.BlockInfo mb : piece.template().blocks) {
@@ -2987,12 +2987,12 @@ public final class VStructureManager {
      * Single-point structure (no NBT template, no jigsaw), decompiled from
      * `BuriedTreasureStructure`/`BuriedTreasurePieces`. The generation point is
      * chunk-relative `(9, 90, 9)`, with the real placement Y sourced from `OCEAN_FLOOR_WG`
-     * (not `WORLD_SURFACE_WG`) — the FIRST structure in this project to need it, via the
+     * (not `WORLD_SURFACE_WG`), the FIRST structure in this project to need it, via the
      * newly-added `VanillaGen.oceanFloorBlock` accessor (continues scanning past
      * AIR/WATER/LAVA substances to the first solid ground, unlike `topBlock`/`firstFreeWg`
      * which stops at the first non-air substance INCLUDING water). This gap was previously
      * documented as blocking `ruined_portal_ocean`/`ruined_portal_swamp` and regular
-     * (non-beached) shipwrecks too — the accessor now exists and could unblock those in a
+     * (non-beached) shipwrecks too, the accessor now exists and could unblock those in a
      * future increment, though they aren't wired yet. Real vanilla's `postProcess` here has
      * ZERO RNG draws (a genuinely deterministic terrain carve given the start XZ): scan down
      * from the ocean floor to the first solid block (already exactly what `oceanFloorBlock`
@@ -3000,14 +3000,14 @@ public final class VStructureManager {
      * the neighbor's own floor is open beneath it too, and the neighbor isn't the UP
      * direction) or "soft" fill otherwise, and place a chest at the point itself. This
      * project's density/aquifer substance model is coarse (`VAquifer` only distinguishes
-     * STONE/AIR/WATER/LAVA, not the specific stone variants — sandstone/andesite/granite/
-     * diorite — real vanilla's actual block-state checks look for) and this project's
+     * STONE/AIR/WATER/LAVA, not the specific stone variants, sandstone/andesite/granite/
+     * diorite, real vanilla's actual block-state checks look for) and this project's
      * structure-placement `Canvas` is write-only with no read-back capability (the same
      * limitation already documented for mineshaft's `isInInvalidLocation`/desert pyramid's
-     * `skipAir`) — so the real material-dependent fill choice (whatever block happens to
+     * `skipAir`), so the real material-dependent fill choice (whatever block happens to
      * already be there) is approximated with fixed stand-ins (`SAND` for soft, `SANDSTONE`
      * for hard), and the 6-neighbor open/solid determination uses per-column
-     * `OCEAN_FLOOR_WG` height comparisons rather than genuine block-state reads — a
+     * `OCEAN_FLOOR_WG` height comparisons rather than genuine block-state reads, a
      * reasonable approximation given the algorithm's real-world effect is almost always
      * "hollow out a small sand pocket around a chest just under the sea floor" regardless of
      * the exact surrounding material. Chest loot-table CONTENTS skipped (matches every other
@@ -3066,13 +3066,13 @@ public final class VStructureManager {
      * `OceanRuinStructure`/`OceanRuinPieces`. Real vanilla's `minecraft:ocean_ruins`
      * structure set weights TWO structures with genuinely different piece shapes: WARM
      * (a single weighted template from `WARM_RUINS`/`BIG_WARM_RUINS`) and COLD (THREE
-     * templates — brick/cracked/mossy variants — stacked at the exact SAME position, one
+     * templates, brick/cracked/mossy variants, stacked at the exact SAME position, one
      * shared template-pool-index draw, each with a different `BlockRotProcessor` integrity:
      * `baseIntegrity`(brick) → 0.7(cracked) → 0.5(mossy), placed in that order so later
      * (lower-integrity) layers partially show through the earlier ones wherever their
-     * per-block rot roll fails — both flavors are wired. Both use the real
+     * per-block rot roll fails, both flavors are wired. Both use the real
      * `BlockRotProcessor` formula (this project's `VProcessors`' `block_rot` case,
-     * confirmed applicable here since it needs no terrain read — position-seeded via
+     * confirmed applicable here since it needs no terrain read, position-seeded via
      * `XRandom.blockSeed`, no `rottable_blocks` tag filter for a plain
      * `new BlockRotProcessor(integrity)`, matching real vanilla's construction): reimplemented
      * inline as `blockRotSurvives`, keeping every OTHER simplification already documented
@@ -3081,7 +3081,7 @@ public final class VStructureManager {
      * SMALL same-flavor ruins are scattered at 8 fixed offset-formula candidate positions
      * around the parent's 16x16 footprint, skipping any whose small 5x6 footprint estimate
      * would bounding-box-overlap the parent (`addOceanRuinCluster`/`addOceanRuinPiece`/
-     * `nextIntInclusive`) — this also fixed a genuine pre-existing RNG-order bug found while
+     * `nextIntInclusive`), this also fixed a genuine pre-existing RNG-order bug found while
      * implementing it: the old code drew `clusterProbability` BEFORE the parent's
      * template-pool pick, but real `addPieces` calls `addPiece(parent)` (which draws the
      * template index) BEFORE evaluating the cluster roll; only `isLarge=true` outcomes were
@@ -3204,7 +3204,7 @@ public final class VStructureManager {
         int baseY = oceanFloor.firstFreeWg(baseX, baseZ) - 1; // simplified: raw OCEAN_FLOOR_WG at the template origin (no corner-scan variance refinement)
 
         // addPieces: addPiece(parent) [draws the template-pool index] runs BEFORE the
-        // clusterProbability roll — order matters since both consume `random`.
+        // clusterProbability roll, order matters since both consume `random`.
         List<OceanRuinPiece> pieces = new ArrayList<>();
         addOceanRuinPiece(pieces, warm, isLarge, baseIntegrity, baseX, baseY, baseZ, rotation, random);
         if (pieces.isEmpty()) return null; // missing-template guard (VTemplate.EMPTY)
@@ -3290,15 +3290,15 @@ public final class VStructureManager {
      * The full real branching structure algorithm (room-graph maze-CLOSING + fixed-priority
      * room-shape fitting + all ~15 room-content piece types + the hardcoded outer shell), ported
      * in {@link VMonumentGen} across three staged increments this session. Wired here as a
-     * single ocean-anchored piece (unlike stronghold's live chunk-load-event architecture —
+     * single ocean-anchored piece (unlike stronghold's live chunk-load-event architecture -
      * ocean monuments generate through the normal offline chunk-population pipeline like
      * end_city/bastion, since their placement Y is a fixed absolute constant (39-61ish,
-     * `MonumentBuilding`'s own hardcoded Y=39 base — real ocean monuments do NOT conform to the
+     * `MonumentBuilding`'s own hardcoded Y=39 base, real ocean monuments do NOT conform to the
      * local ocean floor depth, a genuine, well-known vanilla quirk, confirmed from the decompile
      * never applying any oceanFloor-derived Y offset to the piece itself), so no live-Instance
      * terrain-height read is needed at placement time the way stronghold's real corridor Y does.
      * Biome gate: ALL biomes within a 29-block radius of `(chunkMinX+9, seaLevel, chunkMinZ+9)`
-     * must be ocean/river (`#required_ocean_monument_surrounding` — real vanilla's own ALL-match
+     * must be ocean/river (`#required_ocean_monument_surrounding`, real vanilla's own ALL-match
      * area check, sampled here at quart resolution within the spherical radius, matching real
      * `BiomeManager.getBiomesWithin`'s own sampling grain).
      */
@@ -3325,13 +3325,13 @@ public final class VStructureManager {
         }
     }
 
-    /** Test hook: matches testBuriedTreasureAt/testOceanRuinAt convention — gated on both the real placement grid and the biome check. */
+    /** Test hook: matches testBuriedTreasureAt/testOceanRuinAt convention, gated on both the real placement grid and the biome check. */
     public OceanMonumentAssembly testOceanMonumentAt(int chunkX, int chunkZ) {
         if (!placement.isStructureChunk(OCEAN_MONUMENT_SET, chunkX, chunkZ)) return null;
         return assembleOceanMonument(chunkX, chunkZ);
     }
 
-    /** Test hook: force-assemble (biome-gated only, bypassing the placement grid) — for probing biome-check density independently. */
+    /** Test hook: force-assemble (biome-gated only, bypassing the placement grid), for probing biome-check density independently. */
     public OceanMonumentAssembly testOceanMonumentBiomeOnlyAt(int chunkX, int chunkZ) {
         return assembleOceanMonument(chunkX, chunkZ);
     }
@@ -3372,19 +3372,19 @@ public final class VStructureManager {
     // ------------------------------------------------------------------ woodland mansion
 
     /**
-     * The full real algorithm ({@link VMansionGen} — the room-grid maze/room-identification
+     * The full real algorithm ({@link VMansionGen}, the room-grid maze/room-identification
      * pass plus the whole {@code MansionPiecePlacer} NBT-template dispatch, both ported this
      * session across 3 staged increments) wired here as the final structure this project needed.
      * Placement uses real vanilla's own {@code Structure.getLowestYIn5by5BoxOffset7Blocks}
-     * algorithm — offset 7 blocks into the chunk, then a further 5-block offset in a
-     * rotation-dependent direction, taking the MIN of the 4 corner surface heights — the exact
+     * algorithm, offset 7 blocks into the chunk, then a further 5-block offset in a
+     * rotation-dependent direction, taking the MIN of the 4 corner surface heights, the exact
      * same algorithm already ported for end_city (confirmed identical rotation-to-offset
      * mapping and corner-height-min formula by cross-checking against {@code VEndGen}'s own
      * already-verified implementation rather than re-deriving). Rejects below Y 60, matching
      * real vanilla exactly. Biome gate is a simple single-point check (`dark_forest`/
      * `pale_garden`, unlike ocean monument's area gate).
      * <p>NOT ported: {@code WoodlandMansionStructure.afterPlace}'s cobblestone foundation-fill
-     * pass (fills any gap between the mansion's lowest floor and the real ground below) — a
+     * pass (fills any gap between the mansion's lowest floor and the real ground below), a
      * cosmetic pass that prevents floating corners on uneven dark-forest terrain, matching the
      * established precedent of documenting purely cosmetic simplifications elsewhere in this
      * project (e.g. NetherGen's dried ghast, bastion's fine sub-structure content) rather than
@@ -3412,7 +3412,7 @@ public final class VStructureManager {
         }
     }
 
-    /** Test hook: matches testOceanMonumentAt's convention — gated on both the real placement grid and the biome check. */
+    /** Test hook: matches testOceanMonumentAt's convention, gated on both the real placement grid and the biome check. */
     public List<VMansionGen.Piece> testWoodlandMansionAt(int chunkX, int chunkZ) {
         if (!placement.isStructureChunk(WOODLAND_MANSION_SET, chunkX, chunkZ)) return null;
         return assembleWoodlandMansion(chunkX, chunkZ);

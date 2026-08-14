@@ -73,7 +73,7 @@ public final class Main {
         server.start("0.0.0.0", 25565);
         LOGGER.info("Minecom started on :25565 (spawn at {}, biome-correct, survival)", spawn);
 
-        // MASTERPLAN §4 P0: only after a successful bind — registering this
+        // MASTERPLAN §4 P0: only after a successful bind, registering this
         // earlier left a bind-failure crash with a live /metrics endpoint
         // still reporting 20 TPS on a server that never actually started
         // (the HTTP server's own threads outlive main()'s uncaught exception).
@@ -81,7 +81,7 @@ public final class Main {
         Metrics.register(events, metricsPort);
     }
 
-    /** Join/spawn/pickup/drop/ping handlers — shared shape with the playtest harness. */
+    /** Join/spawn/pickup/drop/ping handlers, shared shape with the playtest harness. */
     public static void registerConnectionFlow(GlobalEventHandler events, InstanceContainer overworld, Pos spawn) {
         events.addListener(AsyncPlayerConfigurationEvent.class, event -> {
             event.setSpawningInstance(overworld);
@@ -94,7 +94,7 @@ public final class Main {
         events.addListener(PlayerSpawnEvent.class, event -> {
             if (!event.isFirstSpawn()) return;
             Player player = event.getPlayer();
-            player.sendMessage(Component.text("Welcome to Minecom — vanilla, rebuilt on Minestom.",
+            player.sendMessage(Component.text("Welcome to Minecom, vanilla, rebuilt on Minestom.",
                     NamedTextColor.GREEN));
             MinecraftServer.getConnectionManager().getOnlinePlayers().forEach(p ->
                     p.sendMessage(Component.text(player.getUsername() + " joined the game",
@@ -114,7 +114,7 @@ public final class Main {
 
         events.addListener(ServerListPingEvent.class, event -> event.setStatus(Status.builder()
                 .description(Component.text("Minecom", NamedTextColor.GREEN)
-                        .append(Component.text(" — vanilla, rebuilt on Minestom", NamedTextColor.GRAY)))
+                        .append(Component.text(", vanilla, rebuilt on Minestom", NamedTextColor.GRAY)))
                 .playerInfo(MinecraftServer.getConnectionManager().getOnlinePlayers().size(),
                         Connections.maxPlayers())
                 .build()));
@@ -122,7 +122,7 @@ public final class Main {
 
     /**
      * SECURITY-HARDENING §4.3: give production a deliberate packet-queue size
-     * instead of inheriting Minestom's bare 1000 default (the P0 self-DoS — a
+     * instead of inheriting Minestom's bare 1000 default (the P0 self-DoS, a
      * value only the bench harness set). Also honours MINECOM_REQUIRE_PROXY_PROTOCOL
      * for the documented behind-a-proxy topology (§4.1.1). Must run before any
      * ServerFlag field is read, i.e. before MinecraftServer.init().

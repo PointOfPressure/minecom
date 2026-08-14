@@ -11,7 +11,7 @@ import java.util.function.Consumer;
  * their own threads; the owning region {@link #drain}s and applies them at the
  * start of its next tick boundary, in the source order they arrived.
  *
- * <p>The interface exists as of M1; nothing enqueues to it yet — gameplay
+ * <p>The interface exists as of M1; nothing enqueues to it yet, gameplay
  * subsystems start producing messages in M3 (MULTICORE.md §6). Use
  * {@link #concurrent()} for the standard multi-producer / single-consumer
  * implementation.
@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * <p>Threading contract: {@link #enqueue} is safe from any region thread;
  * {@link #drain} runs only on the owning region's tick thread. This matches
  * CONVENTIONS §6's "share via concurrent structures, mutate on the tick
- * thread" discipline — enqueue is the shared write, drain is the tick-thread
+ * thread" discipline, enqueue is the shared write, drain is the tick-thread
  * mutate.
  */
 public interface RegionQueue {
@@ -30,7 +30,7 @@ public interface RegionQueue {
     /**
      * Remove and hand every currently-queued message to {@code apply}, in
      * arrival order, on the owning region's tick thread. Messages enqueued
-     * during a drain are held for the next drain (MULTICORE.md §2.7 — a
+     * during a drain are held for the next drain (MULTICORE.md §2.7, a
      * message never applies in the same boundary it was produced in).
      *
      * @return the number of messages applied
@@ -68,7 +68,7 @@ public interface RegionQueue {
         public int drain(Consumer<RegionMessage> apply) {
             // Bound the drain to the messages present at drain-start, so any
             // message enqueued mid-drain defers to the next boundary
-            // (MULTICORE.md §2.7 — a message never applies in the boundary it
+            // (MULTICORE.md §2.7, a message never applies in the boundary it
             // was produced in).
             int bound = queue.size();
             List<RegionMessage> batch = new ArrayList<>(bound);

@@ -13,10 +13,10 @@ import java.util.Random;
  * Snow accumulation and melting: in cold, precipitating biomes (the same
  * hasPrecipitation/coldEnoughToSnow check the worldgen freeze_top_layer feature uses),
  * exposed ground slowly builds up snow layers while it's raining/snowing, up to a full
- * 8-layer block (SnowLayerBlock.randomTick, minus the light-level gate — this project
+ * 8-layer block (SnowLayerBlock.randomTick, minus the light-level gate, this project
  * has no reliable live light reads, matching the natural spawner's behavioural-light
- * approximation elsewhere). Wherever the biome is no longer cold enough — a warm biome,
- * or the same cold biome after the climate noise shifts — existing snow melts back down
+ * approximation elsewhere). Wherever the biome is no longer cold enough, a warm biome,
+ * or the same cold biome after the climate noise shifts, existing snow melts back down
  * a layer at a time. Bounded to a ring around each online player so cost doesn't scale
  * with world size.
  */

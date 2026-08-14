@@ -18,9 +18,9 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * ComposterBlock: real per-item compost chance (COMPOSTABLES, ported verbatim from
- * ComposterBlock.bootStrap — 115 items across 5 chance tiers). Fill level lives directly in
+ * ComposterBlock.bootStrap, 115 items across 5 chance tiers). Fill level lives directly in
  * the block's own "level" state property (0-8), so no separate position-state map is needed
- * — only the 7-to-8 "ready" transition needs a timer, matching real vanilla's
+ *, only the 7-to-8 "ready" transition needs a timer, matching real vanilla's
  * {@code level.scheduleTick(pos, block, 20)}.
  */
 public final class Composter {

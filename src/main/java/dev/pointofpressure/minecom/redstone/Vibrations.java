@@ -24,13 +24,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * calibrated radius 16 (active 10gt, back-face signal filters to one
  * frequency, 0 accepts all), 10gt cooldown phase after activity, comparators
  * reading the last vibration frequency while active, and wool blocking the
- * path (straight-line sample — vanilla occlusion-probe geometry simplified;
+ * path (straight-line sample, vanilla occlusion-probe geometry simplified;
  * see AUDIT.md). Emission sites are tapped where minecom already models the
  * event: block place/break, note blocks, TNT fuses, explosions, lightning,
  * projectiles landing, a 5gt movement sweep for steps (sneaking players
  * emit nothing), container open/close (chest/trapped_chest/ender_chest/
  * barrel/hopper/furnace family/shulker box/brewing stand/dispenser+dropper/
- * crafter — decompile-verified against ContainerOpenersCounter's own
+ * crafter, decompile-verified against ContainerOpenersCounter's own
  * 0-&gt;1/1-&gt;0 opener-count transition), door/trapdoor/fence-gate open/
  * close, eating, and drinking a potion.
  * Sculk shriekers are vibration listeners too (radius 8, player-caused events

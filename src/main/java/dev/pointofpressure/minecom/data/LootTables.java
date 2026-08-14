@@ -26,7 +26,7 @@ public final class LootTables {
 
     /**
      * Evaluation context: the tool used, (for block tables) the actual block state,
-     * and (fishing only) whether the cast is in real open water — FishingHook.
+     * and (fishing only) whether the cast is in real open water, FishingHook.
      * calculateOpenWater's own is_open_water entity_properties predicate, which the
      * generic entity_properties condition handler below reads off this flag.
      */
@@ -87,7 +87,7 @@ public final class LootTables {
      * Structure-placed chest tables by id path, e.g. "chests/simple_dungeon" or
      * "chests/village/village_weaponsmith" (minecraft:loot_table/chests/*.json, bundled
      * verbatim). Rolled once at first-open via Containers' pos-&gt;table registry
-     * (StructureLoot), not at generation time — matches real vanilla's LootTable NBT
+     * (StructureLoot), not at generation time, matches real vanilla's LootTable NBT
      * field on the chest block entity, which only resolves on the first player interact.
      */
     public static List<ItemStack> chest(String idPath) {
@@ -195,7 +195,7 @@ public final class LootTables {
 
     /**
      * Functions that mutate the item itself (identity/components) rather than just its
-     * count — a separate pass from applyFunctions() since that one only threads an int.
+     * count, a separate pass from applyFunctions() since that one only threads an int.
      */
     private static ItemStack applyItemFunctions(ItemStack stack, JsonArray functions) {
         if (functions == null) return stack;
@@ -219,12 +219,12 @@ public final class LootTables {
 
     /**
      * EnchantRandomlyFunction (decompile-verified): with a single explicit "options"
-     * enchantment id (the only form loot tables in this project's data actually use —
+     * enchantment id (the only form loot tables in this project's data actually use -
      * piglin_bartering's book/iron_boots entries both force soul_speed), rolls a level
      * uniformly between that enchantment's min (1) and max level and applies it,
-     * swapping a plain book for an enchanted_book first. The broader form — "options"
+     * swapping a plain book for an enchanted_book first. The broader form, "options"
      * omitted, meaning "pick any random compatible enchantment from the whole registry"
-     * — isn't modeled (falls through unenchanted); no table this project loads uses that
+     *, isn't modeled (falls through unenchanted); no table this project loads uses that
      * form today. Per-enchantment max levels aren't tracked as a registry anywhere in
      * this codebase yet (Enchants.java's enchanting-table pools hardcode them per
      * item-type the same way), so this hardcodes the one level this function has
@@ -326,7 +326,7 @@ public final class LootTables {
             case "survives_explosion", "killed_by_player", "location_check" -> true;
             case "damage_source_properties" -> {
                 // No damage-source entity attribution is modeled (nothing is ever
-                // "killed by a frog"), so source_entity predicates fail — this is what
+                // "killed by a frog"), so source_entity predicates fail, this is what
                 // routes slime/magma tables to their normal entries instead of the
                 // frog-predation ones. Tag predicates (turtle's is_lightning, ghast's
                 // is_projectile) keep the historical permissive true.

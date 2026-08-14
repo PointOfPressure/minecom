@@ -28,29 +28,29 @@ import java.util.concurrent.ConcurrentHashMap;
  * the user's block position at scale 0, tracking position (EmptyMapItem.use): identity
  * (id/scale/centre/tracking flags) rides on the item itself via tags rather than a separate
  * saved-data store keyed by a persisted counter (this project has no world-level saved-data
- * file format — see the class-level "not persisted" note below), so
+ * file format, see the class-level "not persisted" note below), so
  * {@link #idOf(int, int, int)} derives a stable id from (centerX, centerZ, scale) instead of
- * vanilla's insertion-order counter. Held-map recompute (MapItem.update, simplified — see
+ * vanilla's insertion-order counter. Held-map recompute (MapItem.update, simplified, see
  * below) walks a {@code 128/scale}-block radius around the holder each pass: per pixel, the
  * first non-{@code MapColors.NONE} block found scanning down from the world ceiling gives the
  * base color (block_map_colors.json, scripts/extract_map_colors.py), and brightness is HIGH/
- * NORMAL/LOW by the exact vanilla formulas — water depth for a WATER pixel, height delta from
+ * NORMAL/LOW by the exact vanilla formulas, water depth for a WATER pixel, height delta from
  * the previous column otherwise, both diced by {@code (imgX+imgY)&1} the same way real vanilla
  * does. The one decoration modeled is the holder's own player marker (real heading, via
- * {@code calculateRotation}'s non-Nether branch) — see the class doc's Simplifications.
+ * {@code calculateRotation}'s non-Nether branch), see the class doc's Simplifications.
  *
  * Simplifications (AUDIT): no fog-of-war (a fresh map still only reveals the held-scan radius,
  * but a full pass runs every {@link #RECOMPUTE_INTERVAL_TICKS} ticks rather than vanilla's
- * budgeted 1/16-columns-per-tick sweep — a perf/bandwidth optimization with no behavioral
+ * budgeted 1/16-columns-per-tick sweep, a perf/bandwidth optimization with no behavioral
  * difference to the eventual color, so dropped); at scale>0 each pixel samples one corner
  * block instead of averaging its full scale x scale footprint (exact at scale 0, the common
  * case); no banners/item-frame decorations, no other players' markers, no biome-preview
  * (explorer) maps, no Nether's spinning-icon branch (this project's dimension handling is
  * overworld-focused elsewhere too); map data itself (the color buffer) is SESSION-SCOPED, not
- * persisted — a restart blanks it and the next hold-tick rebuilds it live from the world,
+ * persisted, a restart blanks it and the next hold-tick rebuilds it live from the world,
  * exactly like this project's other "too cheap to regenerate to bother persisting" gaps (see
  * docs/PERSISTENCE.md); zoom crafting is handled by {@link #tryZoom} (recipes.json's
- * {@code map_extending}, a fixed 3x3 pattern CraftingRecipe.matches can't express generically —
+ * {@code map_extending}, a fixed 3x3 pattern CraftingRecipe.matches can't express generically -
  * ported as its own check, matching the pattern already used for other
  * {@code crafting_special_*} recipes' absence in this codebase).
  */
@@ -169,18 +169,18 @@ public final class Maps {
     }
 
     /**
-     * CartographyTableMenu's glass-pane branch: PREVIEW only — a copy of the item carrying the
+     * CartographyTableMenu's glass-pane branch: PREVIEW only, a copy of the item carrying the
      * {@code LOCKED} tag, null if already locked (real vanilla's {@code !mapData.locked} guard).
      * Deliberately does NOT flip {@code d.locked} itself: real vanilla's own lock doesn't fire
      * at menu-preview time either, only once the result is actually taken
-     * (MapItem.onCraftedPostProcess, deferred via the {@code MAP_POST_PROCESSING} component) —
+     * (MapItem.onCraftedPostProcess, deferred via the {@code MAP_POST_PROCESSING} component) -
      * {@link #commitLock} is that commit step, called once from the take handler. Real vanilla
      * additionally mints the locked copy a brand-new saved-data id (so a locked map is an
      * independent snapshot, decoupled from the source), which this project's identity scheme
-     * can't express — map ids here are derived from (centerX, centerZ, scale)
+     * can't express, map ids here are derived from (centerX, centerZ, scale)
      * (see {@link #idOf}), not an insertion-order counter, so there's no separate "snapshot"
      * slot to hand the lock its own storage. Accepted as a documented gap (AUDIT), not silently
-     * faked: locking here freezes the SAME shared id in place (no more live recompute —
+     * faked: locking here freezes the SAME shared id in place (no more live recompute -
      * {@link #tickHeldMaps} already skips locked maps), so any other still-held copy of the
      * exact same id/scale/center locks too, where real vanilla would leave it live.
      */
@@ -191,13 +191,13 @@ public final class Maps {
     }
 
     /** Commits a pending lock preview (see {@link #tryLock}'s doc for the real-vanilla timing
-     * this mirrors) — call exactly once, when the previewed locked copy is actually taken. */
+     * this mirrors), call exactly once, when the previewed locked copy is actually taken. */
     public static void commitLock(ItemStack lockedStack) {
         MapData d = dataOf(lockedStack);
         if (d != null) d.locked = true;
     }
 
-    /** CartographyTableMenu's map branch: a plain clone sharing the same id/scale/center — real
+    /** CartographyTableMenu's map branch: a plain clone sharing the same id/scale/center, real
      * vanilla's {@code MapItemSavedData} is a single shared saved-data object, so a "copy" is
      * just another item referencing the same id, not a new map. */
     public static ItemStack tryClone(ItemStack mapStack) {
@@ -207,7 +207,7 @@ public final class Maps {
     }
 
     /** Whether this specific item's LOCKED tag matches its shared MapData (rehydrates from the
-     * tag on a fresh reference, same as {@link #dataOf}) — CartographyTable playtest hook. */
+     * tag on a fresh reference, same as {@link #dataOf}), CartographyTable playtest hook. */
     public static boolean isLocked(ItemStack mapStack) {
         MapData d = dataOf(mapStack);
         return d != null && d.locked;

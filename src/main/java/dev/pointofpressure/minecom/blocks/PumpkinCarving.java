@@ -18,7 +18,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * PumpkinBlock.useItemOn: shearing an uncarved pumpkin drops 4 pumpkin_seeds (carve/pumpkin.json:
  * a flat set_count(4), no roll) and replaces it with a carved_pumpkin facing away from the
- * player — clicking a side face carves toward that exact side; clicking the top/bottom face
+ * player, clicking a side face carves toward that exact side; clicking the top/bottom face
  * uses the player's own horizontal facing (reversed), since there's no side to derive it from.
  */
 public final class PumpkinCarving {

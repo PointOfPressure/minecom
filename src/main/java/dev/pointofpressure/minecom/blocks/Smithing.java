@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Smithing table: ported from decompiled SmithingMenu / SmithingTransformRecipe / SmithingTrimRecipe
  * (26.2, cached under vanilla-src/). The four-slot station gating the netherite gear tier and armor
- * trims. Slot 0 = template, slot 1 = base, slot 2 = addition, slot 3 = result — the exact
+ * trims. Slot 0 = template, slot 1 = base, slot 2 = addition, slot 3 = result, the exact
  * SmithingMenu.{TEMPLATE,BASE,ADDITIONAL,RESULT}_SLOT layout.
  *
  * <p>The result is previewed by {@link Recipes#smithingResult} whenever an input slot changes

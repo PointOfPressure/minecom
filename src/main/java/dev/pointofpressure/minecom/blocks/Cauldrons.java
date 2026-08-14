@@ -17,8 +17,8 @@ import net.minestom.server.potion.PotionType;
 import net.minestom.server.sound.SoundEvent;
 
 /**
- * CauldronInteractions (decompile-verified): four block states — empty "cauldron", and
- * water/lava/powder_snow variants — each with their own bucket/bottle interaction table. Water
+ * CauldronInteractions (decompile-verified): four block states, empty "cauldron", and
+ * water/lava/powder_snow variants, each with their own bucket/bottle interaction table. Water
  * and powder_snow track a 1-3 "level"; lava is single-state (always full). A water/powder_snow
  * bucket fills an empty cauldron to level 3; an empty bucket only picks up a FULL (level 3)
  * water/powder_snow cauldron, but always picks up a lava cauldron regardless of "level" (it has
@@ -27,7 +27,7 @@ import net.minestom.server.sound.SoundEvent;
  * dropping its level by 1 (reverting to a plain empty cauldron at 0). Pouring lava or powder
  * snow fizzles if there's water directly above the cauldron (AbstractCauldronBlock.isUnderWater).
  * Not modelled: banner washing, dyed-armor/shulker-box cleaning (this project has none of those
- * items yet — an upstream gap, not a cauldron one), natural rain/snow filling and dripstone
+ * items yet, an upstream gap, not a cauldron one), natural rain/snow filling and dripstone
  * dripping (both need the random-tick engine AUDIT.md already documents as missing).
  */
 public final class Cauldrons {
@@ -117,7 +117,7 @@ public final class Cauldrons {
     /**
      * Replace the held stack in place if it's the only one held, otherwise consume 1 and hand a
      * new item. A creative player's hotbar is infinite, so real vanilla leaves it untouched
-     * entirely — no consuming, and no bonus item granted either.
+     * entirely, no consuming, and no bonus item granted either.
      */
     private static void giveOrReplace(Player player, PlayerHand hand, ItemStack held, ItemStack newItem) {
         if (player.getGameMode() == GameMode.CREATIVE) return;

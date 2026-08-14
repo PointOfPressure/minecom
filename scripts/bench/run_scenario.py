@@ -7,22 +7,22 @@ server and emit one machine-readable JSON result.
     python3 scripts/bench/run_scenario.py redstone --server minecom
     python3 scripts/bench/run_scenario.py spawn --server minecom
 
-Scenarios are configs (scripts/bench/scenarios/*.toml), not script forks —
+Scenarios are configs (scripts/bench/scenarios/*.toml), not script forks -
 this file has one code path per scenario `mode` (live | chunkgen), not one
 per scenario. See docs/BENCHMARKS.md for the full methodology.
 
 Sanity gate (MASTERPLAN §4's "must fail loudly, not report 20 TPS on an
 empty server" rule): a live scenario with bots > 0 requires
-`minecom_players_online` to reach the target and hold — see
+`minecom_players_online` to reach the target and hold, see
 bench_common.wait_for_players. A run that can't verify its own population
 does NOT report scenario numbers: it writes a result JSON with
 status="failed" and a failure_reason, and exits nonzero. (This gate
 refused to emit fake numbers through the entire 2026-07-15/16 bot-bug
-investigation — all five scenarios produce real numbers as of 2026-07-16;
+investigation, all five scenarios produce real numbers as of 2026-07-16;
 see docs/BENCHMARKS.md.)
 
 Live scenarios support --server vanilla/paper for all five scenarios
-(spawn, spread10k, redstone, mobfarm, chunkgen) as of v0.25.0 —
+(spawn, spread10k, redstone, mobfarm, chunkgen) as of v0.25.0 -
 run_live_vanilla drives vanilla/Paper via scripts/vanilla_oracle.Server: a
 console `list` for players-online, `/tick query` for MSPT, and console
 `/forceload`+`/setblock`+`/summon`+`/spreadplayers` for the world-setup
@@ -33,7 +33,7 @@ real terrain height, spread10k's /spreadplayers minimum-separation vs
 minecom's independent-uniform placement).
 
 Work dirs are disposable, outside the repo: ~/minecom-bench/<run-id>/.
-Results land in scripts/bench/results/<run-id>.json (committed — this
+Results land in scripts/bench/results/<run-id>.json (committed, this
 project keeps its harness *and* its evidence in-tree, following
 scripts/worldgen_region_diff.py's north-star-number precedent).
 """
@@ -120,7 +120,7 @@ def run_chunkgen(cfg, server, rid):
         # remove: the exact pattern scripts/worldgen_region_diff.py already
         # proved at 1,296+ chunks. A naive "fire every forceload, one
         # save_flush at the end" (this file's first attempt) trips vanilla's
-        # watchdog — 256 fresh chunks blocking the main tick thread on this
+        # watchdog, 256 fresh chunks blocking the main tick thread on this
         # HDD is well past its 60s default hang threshold, and the server
         # self-crashes with a watchdog "Server Watchdog/ERROR" report.
         properties = (
@@ -164,7 +164,7 @@ def run_chunkgen(cfg, server, rid):
                                            failure_reason=f"tile ({tx},{tz}): only {full}/{len(tile)} "
                                                            f"chunks full after 900s")
                             return result
-                        time.sleep(8)  # matches worldgen_region_diff.py's proven interval —
+                        time.sleep(8)  # matches worldgen_region_diff.py's proven interval -
                         # a tighter poll just means more full-world save_flush overhead on this HDD
                     srv.cmd("forceload remove all")
                     done += len(tile)
@@ -208,7 +208,7 @@ def run_live(cfg, server, rid, jfr=False):
             seed, radius = cfg.get("pregen_seed", 20260708), cfg["pregen_radius_chunks"]
             gen_log = log_dir / "pregen.log"
             # pregen worlds are pure functions of (jar-era worldgen, seed,
-            # radius) — cache them; at ~0.46 chunks/sec on this laptop a
+            # radius), cache them; at ~0.46 chunks/sec on this laptop a
             # radius-14 world costs ~30 min once, unacceptable per run
             cache = WORK_ROOT / "pregen-cache" / f"seed{seed}_r{radius}"
             if not (cache / "world" / "seed.txt").exists():
@@ -221,7 +221,7 @@ def run_live(cfg, server, rid, jfr=False):
                     shutil.rmtree(cache, ignore_errors=True)
                     result.update(status="failed", failure_reason=f"pregen failed, see {gen_log}")
                     return result
-                # GenRegions takes its seed as a bare CLI arg — it never touches
+                # GenRegions takes its seed as a bare CLI arg, it never touches
                 # world/seed.txt, so a subsequent normal boot's Bootstrap.worldSeed()
                 # would pick a fresh RANDOM seed (and a random Bootstrap.findSpawn()
                 # spawn point unrelated to what was just pregenerated) unless this
@@ -237,7 +237,7 @@ def run_live(cfg, server, rid, jfr=False):
         # warm-world step (MASTERPLAN §4 P0 harness ergonomics, docs/HANDOFF.md
         # 2026-07-15 "Remaining"): a freshly-booted instance still has lazy
         # background work (lighting/JIT/first-GC) settling out even once its
-        # world is pregenerated on disk — an idle minute here keeps that
+        # world is pregenerated on disk, an idle minute here keeps that
         # transient off the join/ramp measurement instead of mixing "server
         # still warming up" into "bots can't join".
         settle = cfg.get("warm_settle_seconds", 0)
@@ -253,7 +253,7 @@ def run_live(cfg, server, rid, jfr=False):
             else:
                 # join pacing: batches of bot_join_batch (default: all at once)
                 # with a gap between, same rationale as the ramp path's own
-                # batching — a mass-connect burst is the cold-join stall this
+                # batching, a mass-connect burst is the cold-join stall this
                 # laptop's chunk pipeline can't keep up with.
                 batch_size = cfg.get("bot_join_batch") or bots_target
                 gap = cfg.get("bot_join_batch_gap_seconds", 0)
@@ -271,14 +271,14 @@ def run_live(cfg, server, rid, jfr=False):
             result.update(
                 status="failed",
                 failure_reason=f"players_online dropped to {online_now} during the run (target {bots_target}) "
-                                f"— see docs/HANDOFF.md's rust-mc-bot escalation entry if this is the known "
+                                f"- see docs/HANDOFF.md's rust-mc-bot escalation entry if this is the known "
                                 f"keep-alive drop")
             return result
 
         tick_count = int(final_metrics.get("minecom_tick_total", 0))
         if tick_count == 0:
             result.update(status="failed",
-                           failure_reason="0 ticks observed in the measurement window — server never ticked")
+                           failure_reason="0 ticks observed in the measurement window, server never ticked")
             return result
 
         io_bytes = bc.proc_io_bytes(srv.pid)
@@ -298,13 +298,13 @@ def run_live(cfg, server, rid, jfr=False):
                                   if k.startswith("minecom_gc_time_ms_total")),
             heap_used_bytes=final_metrics.get("minecom_heap_used_bytes"),
             packet_bytes_out_proxy=io_bytes,
-            packet_bytes_out_source="proc/pid/io wchar delta proxy (coarse — see bench_common.proc_io_bytes)",
+            packet_bytes_out_source="proc/pid/io wchar delta proxy (coarse, see bench_common.proc_io_bytes)",
             jfr_path=jfr_path,
         )
         return result
     except RuntimeError as e:
         # bc.wait_for_players and friends raise RuntimeError for every "fail
-        # loudly" condition (MASTERPLAN §4) — turn that into a written,
+        # loudly" condition (MASTERPLAN §4), turn that into a written,
         # inspectable result instead of a bare traceback with no artifact.
         result.update(status="failed", failure_reason=str(e))
         return result
@@ -324,7 +324,7 @@ def _run_ramp(cfg, swarm, metrics_port):
         batch = min(step, cap - connected)
         swarm.add_batch(batch)
         target = connected + batch
-        # a wait_for_players failure here IS the fail-loud path — propagate,
+        # a wait_for_players failure here IS the fail-loud path, propagate,
         # don't swallow it as "ramp stopped early"
         bc.wait_for_players(metrics_port, target, cfg["join_hold_seconds"], cfg["join_timeout_seconds"])
         connected = target
@@ -339,7 +339,7 @@ def _run_ramp(cfg, swarm, metrics_port):
 # ---------------------------------------------------------- live (vanilla/paper)
 
 def _vanilla_players_online(srv, timeout=15):
-    """Console players-online probe (vanilla/Paper have no /metrics) — same
+    """Console players-online probe (vanilla/Paper have no /metrics), same
     scan-from-a-marker technique as vanilla_oracle.Server.query_gametime."""
     with srv.cond:
         start_scanned = len(srv.lines)
@@ -395,7 +395,7 @@ def _join_paced_vanilla(swarm, target, batch_size, gap_seconds, srv, hold_second
 
 
 def _tick_percentiles_vanilla(srv, timeout=15):
-    """`/tick query` (vanilla 26.2 and Paper both support it) — the console-
+    """`/tick query` (vanilla 26.2 and Paper both support it), the console-
     native equivalent of minecom's ServerTickMonitorEvent-backed /metrics MSPT
     quantiles, so no spark/JFR parsing rabbit hole is needed (MASTERPLAN §4 P0
     baseline note). Returns None if the command isn't recognized (older/odd
@@ -425,7 +425,7 @@ def _tick_percentiles_vanilla(srv, timeout=15):
 
 
 def _forceload_square_vanilla(srv, radius_chunks):
-    """Console equivalent of BenchSetup.forceloadSquare — see that method's
+    """Console equivalent of BenchSetup.forceloadSquare, see that method's
     class comment for why a bench swarm needs an explicit force-loaded margin
     that real organic player traffic gets for free. `/forceload add` takes a
     block-coordinate rectangle, inclusive on both corners.
@@ -434,24 +434,24 @@ def _forceload_square_vanilla(srv, radius_chunks):
     own `net.minecraft.server.commands.ForceLoadCommand.changeForceLoad` calls
     `Level.getChunk` -> `ServerChunkCache.syncLoad` for EVERY chunk in the
     requested rectangle SYNCHRONOUSLY on the main tick thread before the
-    command returns — a radius-6 (13x13=169 chunk) one-shot square blocks long
+    command returns, a radius-6 (13x13=169 chunk) one-shot square blocks long
     enough (worse under any machine contention) to trip Paper's watchdog
     (spigot.yml `timeout-time`, independent of vanilla's own `max-tick-time`
-    property — that's why the same one-shot call survived against plain
+    property, that's why the same one-shot call survived against plain
     vanilla but killed+restarted the Paper run: vanilla's watchdog IS disabled
     by `max-tick-time=-1` in server.properties, Paper's separate one isn't).
     Same tiled forceload+barrier pattern `run_chunkgen`'s vanilla/paper path
     already proved at 1,296+ chunks, just smaller tiles (this is a warm-margin
     step for bots, not a throughput measurement, so there's no reason to push
-    tile size — small tiles keep every single command's synchronous window
+    tile size, small tiles keep every single command's synchronous window
     short regardless of what's sharing the CPU) and no minecraft:full polling
     (unlike chunkgen, nothing here is measuring generation throughput)."""
-    tile = 3  # chunks/tile — keeps each `forceload add` call's synchronous
+    tile = 3  # chunks/tile, keeps each `forceload add` call's synchronous
     # blocking window short even on a heavily-loaded machine (this whole
     # script is meant to be launched as `nice -n 15 python3 run_scenario.py
-    # ...` when the owner is using the laptop interactively — niceness is
+    # ...` when the owner is using the laptop interactively, niceness is
     # inherited by every java/rust-mc-bot child process this script spawns,
-    # see docs/BENCHMARKS.md's methodology note — but low CPU priority only
+    # see docs/BENCHMARKS.md's methodology note, but low CPU priority only
     # helps get SCHEDULED sooner; the work inside one command is still
     # synchronous either way, so small tiles matter regardless).
     for tx in range(-radius_chunks, radius_chunks + 1, tile):
@@ -463,7 +463,7 @@ def _forceload_square_vanilla(srv, radius_chunks):
 
 
 def _stamp_redstone_vanilla(srv, count):
-    """Console port of BenchSetup.stampRedstoneClocks — same grid shape/
+    """Console port of BenchSetup.stampRedstoneClocks, same grid shape/
     coordinates (RIG_Y=100, spacing=3) so vanilla/Paper/minecom stamp the
     identical rig for a fair comparison. Vanilla's /setblock triggers the same
     neighbor-update-on-placement any survival build does, so the double-
@@ -490,12 +490,12 @@ def _stamp_redstone_vanilla(srv, count):
 
 
 def _stamp_mobfarm_vanilla(srv, count, kind):
-    """Console port of BenchSetup.stampMobFarm — one deliberate divergence:
+    """Console port of BenchSetup.stampMobFarm, one deliberate divergence:
     Java's version places the pen at real terrain surface height via
     VanillaGen.topBlock, which a console has no cheap equivalent for (no
     height-query command), so this builds its own flat floor on a fixed-Y
     platform instead of relying on natural terrain. Documented divergence,
-    not a silent one (CLAUDE.md rule 4) — see docs/BENCHMARKS.md."""
+    not a silent one (CONVENTIONS.md rule 4), see docs/BENCHMARKS.md."""
     cx, cz, y = 32, 0, 200
     size = math.ceil(math.sqrt(count)) + 4
     half = size // 2
@@ -523,7 +523,7 @@ def run_live_vanilla(cfg, server, rid):
     """Vanilla/Paper baseline for the live scenarios (MASTERPLAN §4 P0). Reuses
     scripts/vanilla_oracle.Server (the console-driven fixture factory every
     other differential harness in this repo already uses) instead of
-    bench_common's minecom-specific /metrics + LogTailProcess plumbing — a
+    bench_common's minecom-specific /metrics + LogTailProcess plumbing, a
     real console changes what's cheap: players-online and MSPT both come from
     console commands (_vanilla_players_online, _tick_percentiles_vanilla)
     instead of an HTTP scrape, and (c)/(d)'s world setup is stamped via
@@ -540,11 +540,11 @@ def run_live_vanilla(cfg, server, rid):
     properties = (
         f"level-seed={seed}\nonline-mode=false\nspawn-protection=0\n"
         # allow-flight: the bots hover above terrain instead of simulating
-        # gravity/collision — without this vanilla/Paper fly-kick them after
+        # gravity/collision, without this vanilla/Paper fly-kick them after
         # 80 ticks (2026-07-16 discriminator run: "Flying is not enabled")
         f"allow-flight=true\n"
         # pause-when-empty-seconds=-1: never idle-pause. Default 60 stops
-        # ticking after 60s with no players — on bots=0 scenarios (redstone,
+        # ticking after 60s with no players, on bots=0 scenarios (redstone,
         # mobfarm) that made vanilla read a fake ~8 TPS (power-save, not load;
         # 2026-07-16 idle re-verify, see docs/BENCHMARKS.md). minecom has no
         # idle-pause, so leaving this on is an unfair apples-to-oranges compare.
@@ -558,7 +558,7 @@ def run_live_vanilla(cfg, server, rid):
             result.update(status="failed", failure_reason=f"{bc.PAPER_JAR} missing")
             return result
         # Paper's watchdog is spigot.yml timeout-time, INDEPENDENT of
-        # server.properties max-tick-time — without this it thread-dumps at
+        # server.properties max-tick-time, without this it thread-dumps at
         # 10s and kills the server at 60s during HDD-bound world setup
         # (first spawn-vs-paper attempt died exactly this way)
         (work / "spigot.yml").write_text(
@@ -577,7 +577,7 @@ def run_live_vanilla(cfg, server, rid):
         scenario = cfg["name"]
         spread_radius_blocks = None
         if scenario == "spawn":
-            # MINECOM_BENCH_FORCELOAD_RADIUS (6), NOT pregen_radius_chunks (14) —
+            # MINECOM_BENCH_FORCELOAD_RADIUS (6), NOT pregen_radius_chunks (14) -
             # the latter is minecom-only margin against its own worldgen-on-
             # carrier-pool read-stall (docs/HANDOFF.md 2026-07-16); vanilla/Paper
             # don't share that bug, and forceloading 14's 29x29=841 chunks live
@@ -616,7 +616,7 @@ def run_live_vanilla(cfg, server, rid):
                 # swarm across the forceloaded square AND resolves each
                 # column's surface height itself (motion-blocking heightmap),
                 # so no separate topBlock query is needed. Documented
-                # divergence, not silent (CLAUDE.md rule 4, see
+                # divergence, not silent (CONVENTIONS.md rule 4, see
                 # docs/BENCHMARKS.md): spreadplayers enforces a minimum
                 # separation between players, where minecom's registerSpread
                 # picks each column independently and uniformly (columns CAN
@@ -625,8 +625,8 @@ def run_live_vanilla(cfg, server, rid):
                 srv.barrier("spread-teleported")
                 # rust-mc-bot's process_teleport re-homes bot.anchor_{x,y,z}
                 # on every position-sync packet, not just the first ("later
-                # syncs (scenario spread-teleports) re-home the anchor too" —
-                # scripts/bench/rust-mc-bot/src/states/play.rs) — this settle
+                # syncs (scenario spread-teleports) re-home the anchor too" -
+                # scripts/bench/rust-mc-bot/src/states/play.rs), this settle
                 # lets every bot receive and process that sync before the
                 # measurement window starts, so the window doesn't open
                 # mid-flight from spawn to the new column.

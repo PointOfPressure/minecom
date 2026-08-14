@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared vanilla-as-oracle plumbing (MASTERPLAN §2 item 2 — the fixture factory).
+"""Shared vanilla-as-oracle plumbing (MASTERPLAN §2 item 2, the fixture factory).
 
 Every differential harness follows the same recipe: drive the REAL vanilla
 26.2 dedicated server (~/mc-26.2, a Mojang bundler unpack with its own
@@ -29,7 +29,7 @@ import shutil
 import zlib
 from pathlib import Path
 
-# 26.2 bundler unpack keeps its own libraries/ root — do NOT merge into
+# 26.2 bundler unpack keeps its own libraries/ root, do NOT merge into
 # ~/libraries (that tree belongs to the 26.1.2 unpack at ~/versions).
 MC_VERSION = "26.2"
 JAR = Path.home() / "mc-26.2/versions/26.2/server-26.2.jar"
@@ -38,7 +38,7 @@ LIBS = Path.home() / "mc-26.2/libraries"
 VANILLA_REGION_SUBDIR = "world/dimensions/minecraft/overworld/region"
 # 26.x per-dimension region layout; the Nether side of the region-diff harness
 # (docs/TIER4-NETHER-DESIGN.md §4). RegionReader takes an explicit dir, so it is
-# already dimension-agnostic — callers pick the subdir via region_subdir().
+# already dimension-agnostic, callers pick the subdir via region_subdir().
 VANILLA_NETHER_REGION_SUBDIR = "world/dimensions/minecraft/the_nether/region"
 VANILLA_END_REGION_SUBDIR = "world/dimensions/minecraft/the_end/region"
 
@@ -91,14 +91,14 @@ def default_block_properties(cache_dir):
 # ---------------------------------------------------------------- server driving
 
 class Server:
-    """Dedicated-server driver. A pump thread drains stdout continuously —
+    """Dedicated-server driver. A pump thread drains stdout continuously -
     command feedback for hundreds of setblocks would otherwise fill the pipe
     buffer and deadlock the server mid-batch."""
 
     def __init__(self, workdir, xmx="1024M", jar=JAR, libs=LIBS, launch_cmd=None):
         """launch_cmd: override the full java command (list[str]) instead of
         the default vanilla-bundler `-cp <libs+jar> net.minecraft.server.Main`
-        — e.g. a Paper server jar is self-contained and just wants
+       , e.g. a Paper server jar is self-contained and just wants
         `-jar paper-*.jar`. Everything downstream (cmd/wait_for/forceload/
         save_flush/query_gametime) works unchanged since Paper accepts the
         same console commands as vanilla."""
@@ -156,7 +156,7 @@ class Server:
 
     def query_gametime(self, timeout=30):
         """Current world-age tick counter (advances exactly 1/tick regardless of
-        the doDaylightCycle gamerule) — scripts/bench's cross-server TPS probe
+        the doDaylightCycle gamerule), scripts/bench's cross-server TPS probe
         (MASTERPLAN §4 P0): sample this before/after a wall-clock interval and
         divide by elapsed seconds, capped at 20. Works on any vanilla-protocol
         console (vanilla, Paper); minecom has no console (see HANDOFF's
@@ -303,7 +303,7 @@ class RegionReader:
         return root
 
     def status(self, cx, cz):
-        """Vanilla generation status, e.g. 'minecraft:full' (None if absent —
+        """Vanilla generation status, e.g. 'minecraft:full' (None if absent -
         Minestom-written chunks carry a status but proto-vanilla layers matter)."""
         root = self.root(cx, cz)
         return None if root is None else root.get("Status")

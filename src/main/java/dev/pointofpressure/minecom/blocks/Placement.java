@@ -89,7 +89,7 @@ public final class Placement {
             return;
         }
 
-        // crafter: FrontAndTop orientation — front faces the player like a dispenser;
+        // crafter: FrontAndTop orientation, front faces the player like a dispenser;
         // vertical fronts take their TOP from the player's horizontal look
         // (CrafterBlock.getStateForPlacement)
         if (key.equals("crafter")) {
@@ -169,7 +169,7 @@ public final class Placement {
 
         // chests/trapped chests: face the player, and auto-merge into a double chest with a
         // same-key, same-facing, still-single neighbor immediately to either side (ChestBlock.
-        // getChestType, decompile-verified) — clockwise neighbor becomes our RIGHT half (we
+        // getChestType, decompile-verified), clockwise neighbor becomes our RIGHT half (we
         // become LEFT), counter-clockwise neighbor becomes our LEFT half (we become RIGHT).
         if (key.equals("chest") || key.equals("trapped_chest")) {
             placeChest(e, block, opposite, key);

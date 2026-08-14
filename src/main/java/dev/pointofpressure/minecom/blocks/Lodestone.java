@@ -16,7 +16,7 @@ import net.minestom.server.sound.SoundEvent;
 
 /**
  * CompassItem.useOn: right-clicking a lodestone with a compass locks it onto that exact block
- * (DataComponents.LODESTONE_TRACKER, tracked=true) — a stack of 1 (or a creative player's
+ * (DataComponents.LODESTONE_TRACKER, tracked=true), a stack of 1 (or a creative player's
  * infinite stack) is bound in place; a larger stack instead splits off one newly-bound compass
  * so the rest of the stack stays unbound. Real vanilla resets the needle to point at real north
  * instead once its target's chunk is force-loaded and found to no longer be a lodestone, but

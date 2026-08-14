@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Woodland mansion room-grid generation (real vanilla `WoodlandMansionPieces.MansionGrid` +
  * `SimpleGrid`). Reimplemented from the algorithm, not copied. This is the FIRST increment of
- * woodland mansion support — real vanilla's mansion layout algorithm is a genuinely different
+ * woodland mansion support, real vanilla's mansion layout algorithm is a genuinely different
  * shape again from every other structure ported this session: an 11x11 grid seeded with a fixed
  * entrance/corridor skeleton, then a recursive randomized corridor-carving walk
  * (`recursiveCorridor`, depth-limited, self-avoiding via 2-cell lookahead), an edge-cleanup pass
@@ -16,7 +16,7 @@ import java.util.List;
  * documented fallback chain when the "random" door choice doesn't actually border a corridor).
  * The third floor is a SEPARATE, smaller generation pass seeded from a single randomly-chosen
  * qualifying 1x2 second-floor room. Rendering (NBT-template piece placement, `MansionPiecePlacer`
- * — the largest single class in the whole vanilla structure codebase) is a follow-up increment.
+ *, the largest single class in the whole vanilla structure codebase) is a follow-up increment.
  */
 public final class VMansionGen {
 
@@ -791,12 +791,12 @@ public final class VMansionGen {
 
     /**
      * WoodlandMansionPiece's real per-block placement (BlockIgnoreProcessor.STRUCTURE_BLOCK only
-     * — air IS placed, blending nothing). handleDataMarker's live entity spawns (Mage/Warrior/
+     *, air IS placed, blending nothing). handleDataMarker's live entity spawns (Mage/Warrior/
      * Group of Allays) are OMITTED per the established no-worldgen-entity-spawn precedent (no
-     * block substitute — same as ocean monument's elder guardian, a pure entity-create call with
+     * block substitute, same as ocean monument's elder guardian, a pure entity-create call with
      * no spawner block). Chest markers ARE rendered as real chest blocks (facing derived from the
      * marker's "metadata" NBT string rotated by the piece's own rotation, matching real vanilla
-     * exactly — no mirror applied to the facing, confirmed from the decompile: real handleDataMarker
+     * exactly, no mirror applied to the facing, confirmed from the decompile: real handleDataMarker
      * only calls {@code rotation.rotate(dir)}, never touches mirror, an intentional real-vanilla
      * asymmetry preserved here rather than "fixed"), loot-table CONTENTS skipped per this
      * project's established precedent everywhere else.

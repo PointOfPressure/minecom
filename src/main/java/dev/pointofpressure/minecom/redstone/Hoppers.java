@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 /**
- * Hoppers: 5 slots, one item moved every 8 game ticks — push into the faced
+ * Hoppers: 5 slots, one item moved every 8 game ticks, push into the faced
  * container (furnace side loads fuel, top loads input), pull from the container
  * above, vacuum item entities above, disabled while redstone-powered.
  */
@@ -157,7 +157,7 @@ public final class Hoppers {
             default -> {
                 // AbstractMinecartContainer implements Container the same as a block
                 // entity, so a hopper faces/pushes into a chest/hopper minecart sitting
-                // on a rail at the target position exactly like any other container —
+                // on a rail at the target position exactly like any other container -
                 // previously this codebase's hopper<->minecart interop was one-way
                 // (only the minecart's own vacuum() picked up loose item entities; a
                 // stationary hopper never noticed a cart's inventory at all).
@@ -173,7 +173,7 @@ public final class Hoppers {
 
     /**
      * Pulls one item into inv from whatever's directly above pos: a block container,
-     * or (public — also called by Minecarts.java so a moving hopper minecart can pull
+     * or (public, also called by Minecarts.java so a moving hopper minecart can pull
      * from a chest/hopper/dispenser/furnace it passes under, the other decompile-
      * flagged half of hopper<->minecart interop) a chest/hopper minecart entity
      * sitting there.

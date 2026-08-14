@@ -384,9 +384,9 @@ public final class VPathfinder {
         return y - 1 + collisionTop(below);
     }
 
-    /** Real collision-shape max Y (registry-driven, not a hardcoded per-block-name list — covers
+    /** Real collision-shape max Y (registry-driven, not a hardcoded per-block-name list, covers
      * every partial-height block generically: slabs, carpets, farmland, soul sand, scaffolding,
-     * etc.). Verified against real vanilla heights for slabs/carpets/farmland/dirt_path — all
+     * etc.). Verified against real vanilla heights for slabs/carpets/farmland/dirt_path, all
      * match exactly. Snow layers are a confirmed EXCEPTION: Minestom's registered collision shape
      * for minecraft:snow doesn't match real vanilla's layers*0.125 formula (e.g. layers=3 reports
      * 0.25 instead of 0.375), so that one case is still hardcoded rather than trusting the registry. */

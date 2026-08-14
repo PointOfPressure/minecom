@@ -31,7 +31,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * equipment: an empty-handed click takes the item out of whichever body slot the
  * cursor height maps to (getClickedSlot), a click holding armour/a weapon swaps it
  * into that item's natural slot (hand slots need showArms), respecting the
- * disabled-slot mask. Attacking breaks it the vanilla incremental way — a first
+ * disabled-slot mask. Attacking breaks it the vanilla incremental way, a first
  * hit only shows breaking particles, a second within 5 ticks (brokenByPlayer)
  * pops the armor_stand item plus every equipped stack and removes the entity.
  * The Invisible / Small / NoBasePlate / Marker / ShowArms flags and the six pose
@@ -41,14 +41,14 @@ import java.util.concurrent.ThreadLocalRandom;
  * Simplifications (AUDIT): no per-stand health bar / fire / explosion breaking
  * branches (only the player two-hit break path), no disabled-slots persistence
  * (always 0), poses carried as meta only (no client physics), no gravity toggle
- * beyond Minestom's own — the decoration + equipment + flag behaviour is modelled.
+ * beyond Minestom's own, the decoration + equipment + flag behaviour is modelled.
  */
 public final class ArmorStands {
     private ArmorStands() {}
 
     /** Game-time (worldAge) of the last attack hit per stand, for the two-hit break window. */
     private static final java.util.Map<Entity, Long> LAST_HIT = new ConcurrentHashMap<>();
-    /** Two hits within this many game ticks break the stand — ArmorStand.hurtServer / lastHit. */
+    /** Two hits within this many game ticks break the stand, ArmorStand.hurtServer / lastHit. */
     private static final long BREAK_WINDOW_TICKS = 5L;
 
     // NBT keys mirror ArmorStand.readAdditionalSaveData / addAdditionalSaveData.
@@ -127,7 +127,7 @@ public final class ArmorStands {
         return stand;
     }
 
-    /** Spawn a bare, default-flags armor stand at its exact position — no click/consume side effects. */
+    /** Spawn a bare, default-flags armor stand at its exact position, no click/consume side effects. */
     public static LivingEntity spawnAt(Instance instance, Pos pos) {
         LivingEntity stand = new LivingEntity(EntityType.ARMOR_STAND);
         stand.setInstance(instance, pos);
@@ -144,7 +144,7 @@ public final class ArmorStands {
                 item != null && Boolean.TRUE.equals(item.getTag(TAG_SHOW_ARMS)));
     }
 
-    /** Apply the same five flags from explicit values (persistence restore path — no source item). */
+    /** Apply the same five flags from explicit values (persistence restore path, no source item). */
     public static void applyFlags(LivingEntity stand, boolean invisible, boolean small,
             boolean noBasePlate, boolean marker, boolean showArms) {
         ArmorStandMeta meta = (ArmorStandMeta) stand.getEntityMeta();
@@ -208,7 +208,7 @@ public final class ArmorStands {
         return (slot == EquipmentSlot.MAIN_HAND || slot == EquipmentSlot.OFF_HAND) && !meta.isHasArms();
     }
 
-    /** Natural equipment slot for a held item — armour to its slot, else the main hand. */
+    /** Natural equipment slot for a held item, armour to its slot, else the main hand. */
     private static EquipmentSlot slotForItem(Material material) {
         String id = material.key().value();
         if (id.endsWith("_helmet") || id.equals("carved_pumpkin")

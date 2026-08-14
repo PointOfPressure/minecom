@@ -24,19 +24,19 @@ import java.util.concurrent.ConcurrentHashMap;
  * takes a Bad Omen level: above 1 (real vanilla's {@code raidOmenLevel}, stacked by killing
  * multiple patrol captains while already under the effect) adds one real bonus wave once the
  * last normal wave clears ({@code shouldSpawnBonusGroup}/{@code hasBonusWave}). Nothing in
- * this codebase currently drives a level above 1 — there's no patrol/Bad Omen potion chain
- * yet (AUDIT.md) — so that path exists and is reachable through the API but is presently
+ * this codebase currently drives a level above 1, there's no patrol/Bad Omen potion chain
+ * yet (AUDIT.md), so that path exists and is reachable through the API but is presently
  * always dormant; the two-argument overload is the only one wired to a caller today. Started
  * directly at a village (command/bell proximity) rather than via the real patrol-captain
  * trigger, which is still the case this project doesn't model. Also not modeled: the raid-bar
  * percentage from raider HP specifically (this project's bar already tracks a coarser
- * alive-count fraction — see the wave-loop below), hero of the village, ravager riders, and
+ * alive-count fraction, see the wave-loop below), hero of the village, ravager riders, and
  * bell-ring glowing (all AUDIT.md).
  */
 public final class Raid {
 
     /** Raid.RaiderType (decompile-verified): each type's {@code spawnsPerWaveBeforeBonus},
-     *  indexed by group/wave number 0-7 (index 0 unused — waves are 1-based). */
+     *  indexed by group/wave number 0-7 (index 0 unused, waves are 1-based). */
     private enum RaiderType {
         VINDICATOR("vindicator", new int[]{0, 0, 2, 0, 1, 4, 2, 5}),
         EVOKER("evoker", new int[]{0, 0, 0, 0, 0, 1, 1, 2}),
@@ -63,7 +63,7 @@ public final class Raid {
     }
 
     /** Begin a raid centred on {@code center} if none is already running in this instance,
-     *  at a plain (non-stacked) Bad Omen level — no bonus wave. */
+     *  at a plain (non-stacked) Bad Omen level, no bonus wave. */
     public static boolean start(Instance instance, Pos center) {
         return start(instance, center, 1);
     }

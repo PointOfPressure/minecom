@@ -15,28 +15,28 @@ import net.minestom.server.potion.Potion;
 
 /**
  * Totem of Undying, decompile-verified against {@code LivingEntity.checkTotemDeathProtection}
- * (26.2, freshly decompiled — {@code vanilla-src/net/minecraft/world/entity/LivingEntity.java}
+ * (26.2, freshly decompiled, {@code vanilla-src/net/minecraft/world/entity/LivingEntity.java}
  * lines 1379-1404) and the {@code DeathProtection}/{@code ConsumeEffect} data it reads (26.2,
  * {@code net.minecraft.world.item.component.DeathProtection.TOTEM_OF_UNDYING}): main hand then
  * off hand are checked (in that order) for an item carrying {@code DataComponents.DEATH_PROTECTION};
  * the first one found is consumed, the entity's effects are cleared, the component's own
  * {@code deathEffects} list is applied (real vanilla's default is
  * {@code ClearAllStatusEffectsConsumeEffect} + {@code ApplyStatusEffectsConsumeEffect(
- * [Regeneration II/900t, Absorption II/100t, Fire Resistance I/800t])} — read generically from
+ * [Regeneration II/900t, Absorption II/100t, Fire Resistance I/800t])}, read generically from
  * the item's own component here, not hardcoded, so a modded/renamed totem with different
  * {@code death_effects} data still behaves correctly), health is set to 1.0, and entity status
- * 35 is broadcast ({@code EntityStatuses.LivingEntity.PLAY_TOTEM_UNDYING_ANIMATION_SOUND} —
+ * 35 is broadcast ({@code EntityStatuses.LivingEntity.PLAY_TOTEM_UNDYING_ANIMATION_SOUND} -
  * Minestom's own name for real vanilla's {@code broadcastEntityEvent(this, 35)}), which is what
  * drives the totem particle burst AND its sound client-side; nothing else needs to play a sound
  * server-side. Real vanilla's one hard gate: a damage type tagged {@code bypasses_invulnerability}
- * (e.g. {@code /kill}, out-of-world damage) skips totem protection entirely — same
+ * (e.g. {@code /kill}, out-of-world damage) skips totem protection entirely, same
  * {@code VanillaData.damageTypeHasTag} lookup {@code Combat.java} already uses for
  * {@code bypasses_armor}/{@code is_explosion}.
  *
  * <p>Registered on {@code EntityDamageEvent} AFTER {@code Combat.register} (see Bootstrap):
  * Combat's own listener is what applies armor/resistance/enchantment reduction to
  * {@code e.getDamage()}, and Minestom fires every registered listener for one event in
- * registration order before its own continuation applies the final amount to health — so
+ * registration order before its own continuation applies the final amount to health, so
  * running after Combat means this sees the FULLY reduced damage, matching real vanilla's order
  * (armor/resistance apply in {@code hurtServer} before {@code actuallyHurt} ever reaches
  * {@code checkTotemDeathProtection}). Real vanilla lets health drop to/below zero and then heals
@@ -44,9 +44,9 @@ import net.minestom.server.potion.Potion;
  * {@code EntityDamageEvent}'s final amount to health in ITS OWN post-listener continuation
  * (confirmed by reading {@code LivingEntity.damage}), so cancelling the event here and setting
  * health to 1 directly reaches the identical end state (health==1, no death) without ever letting
- * the transient negative-health state exist — an implementation-detail difference, not a
+ * the transient negative-health state exist, an implementation-detail difference, not a
  * behavioral one. Lethality is predicted as {@code player.getHealth() <= amount}: this project
- * has no Absorption-effect/{@code additionalHearts} model yet (AUDIT.md's Potions.java entry —
+ * has no Absorption-effect/{@code additionalHearts} model yet (AUDIT.md's Potions.java entry -
  * "Absorption/golden apples?" is still open), so unlike real vanilla's absorption-first
  * subtraction there is nothing else to account for today; whichever lands the Absorption effect
  * will need to feed it into this same check.

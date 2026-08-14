@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Parity scorecard generator (MASTERPLAN §2 item 6).
 
-Machine-generates docs/SCORECARD.md — the per-subsystem coverage/divergence
-sheet — from the suites' own artifacts, so the sheet can never drift from
+Machine-generates docs/SCORECARD.md, the per-subsystem coverage/divergence
+sheet, from the suites' own artifacts, so the sheet can never drift from
 reality by hand-editing:
 
   - the newest full --playtest log in test-logs/ (677 checks, grouped by the
@@ -18,7 +18,7 @@ Run from the repo root after a green full run:
     python3 scripts/parity_scorecard.py --playtest-log test-logs/foo.log
 
 A log qualifies as "full" only if its report footer says `0 failed` and no
-section filter was used (the generator refuses partial runs — the scorecard
+section filter was used (the generator refuses partial runs, the scorecard
 is a claim about the whole suite).
 """
 
@@ -140,7 +140,7 @@ def main():
     w("# Parity scorecard")
     w("")
     w(f"*Generated {time.strftime('%Y-%m-%d %H:%M')} by "
-      f"`python3 scripts/parity_scorecard.py` — do not hand-edit. "
+      f"`python3 scripts/parity_scorecard.py`, do not hand-edit. "
       f"Sources: `{pt_log.name}`, `{st_log.name}`"
       + (f", `{rd_log.name}`" if rd_log else "") + ".*")
     w("")
@@ -151,7 +151,7 @@ def main():
     w(f"- **SelfTest (server-less data engine): {st_pass} passed, {st_fail} failed**")
     if rd:
         w(f"- **Worldgen region diff: {rd['rate']:.4f}% bit-exact** vs a real "
-          f"vanilla 26.2 server — {rd['chunks']} chunks / {rd['blocks']:,} "
+          f"vanilla 26.2 server, {rd['chunks']} chunks / {rd['blocks']:,} "
           f"blocks, seed {rd['seed']} (`scripts/worldgen_region_diff.py`, "
           f"full-state comparison incl. block properties)")
     w(f"- **Differential fixtures: {len(piston['cases'])} piston "

@@ -32,16 +32,16 @@ import java.util.concurrent.ThreadLocalRandom;
  * Allay entity, ported from decompiled {@code Allay.java}/{@code AllayAi.java} (26.2),
  * condensed from vanilla's Brain/Sensor/Behavior tree into one per-tick state machine at the
  * same priorities (dancing/duplication interaction outranks everything on interact; then
- * item-retrieval > deposit-at-target > idle wander) — the same "static holder + per-entity
+ * item-retrieval > deposit-at-target > idle wander), the same "static holder + per-entity
  * State map" shape as {@code Bees.java}, since this project has no generic Brain framework.
  * <p>
  * Give/take (Allay.mobInteract): an empty-handed allay offered an item holds it (consuming 1)
  * and remembers the giver as its {@code LIKED_PLAYER}; a held-item allay approached
  * empty-handed gives the item back, drops any extra pickups it was carrying, and forgets its
  * liked player. wantsToPickUp/pickUpItem: with an item already in hand, the allay collects
- * matching (same material, same {@code PotionContents} — vanilla's
+ * matching (same material, same {@code PotionContents}, vanilla's
  * {@code allayConsidersItemEqual}) dropped items into its single-slot inventory, then carries
- * them to a deposit target — a liked note block (heard via {@link #hearNoteblock}, real
+ * them to a deposit target, a liked note block (heard via {@link #hearNoteblock}, real
  * 1024-block/600-tick-cooldown gate) if one is currently "liked", else its liked player (real
  * 64-block/survival-or-creative gate), else it just holds onto them.
  * <p>
@@ -52,18 +52,18 @@ import java.util.concurrent.ThreadLocalRandom;
  * the shard, both landing on cooldown together (real {@code duplicateAllay}).
  * <p>
  * Simplifications (AUDIT): flight is direct velocity-to-target steering, same idiom as
- * Bees/HappyGhast/ghast/phantom (no A*-ish AirRandomPos sampling — this project's ground
+ * Bees/HappyGhast/ghast/phantom (no A*-ish AirRandomPos sampling, this project's ground
  * VPathfinder doesn't cover 3D flight); item-pickup cooldown is a short fixed 2-tick guard
  * against re-triggering on the same tick rather than vanilla's exact
  * {@code ITEM_PICKUP_COOLDOWN_TICKS} memory value (not found in the decompiled slice actually
- * ported — {@code GoToWantedItem}/{@code Mob} base-class internals — but the PURPOSE, not
+ * ported, {@code GoToWantedItem}/{@code Mob} base-class internals, but the PURPOSE, not
  * re-grabbing what was just placed down, is preserved); deposit throws happen the instant the
  * allay is within range rather than vanilla's real 20-tick {@code GIVE_ITEM_TIMEOUT_DURATION}
  * travel window; no heart/amethyst-chime particles (this project has no particle idiom yet, per
  * the same note on Warden's sonic boom); no advancement trigger
- * (CriteriaTriggers.ALLAY_DROP_ITEM_ON_BLOCK — no advancement system in this project); State
+ * (CriteriaTriggers.ALLAY_DROP_ITEM_ON_BLOCK, no advancement system in this project); State
  * (liked player/noteblock, held extras, dancing) is session-scoped like Bees' own hive/flower
- * memory — a restart resets an allay's relationships but not its identity/held mainhand item
+ * memory, a restart resets an allay's relationships but not its identity/held mainhand item
  * (that rides the generic mob-equipment snapshot in RegionStore.collectMobs).
  */
 public final class Allays {
@@ -105,7 +105,7 @@ public final class Allays {
         });
     }
 
-    /** Allay.createAttributes: 20 HP, 0.1 flying/movement speed, 2 attack damage (unused — no combat AI). */
+    /** Allay.createAttributes: 20 HP, 0.1 flying/movement speed, 2 attack damage (unused, no combat AI). */
     public static EntityCreature spawn(Instance instance, Pos pos) {
         EntityCreature mob = new EntityCreature(EntityType.ALLAY);
         mob.setNoGravity(true);
@@ -202,7 +202,7 @@ public final class Allays {
     private static void tickOne(EntityCreature mob, State s) {
         Instance instance = mob.getInstance();
         long now = instance.getWorldAge();
-        // Allay.aiStep: heals 1 point every 10 ticks (not a full heal() — that's a different method).
+        // Allay.aiStep: heals 1 point every 10 ticks (not a full heal(), that's a different method).
         if (now % 10 == 0 && !mob.isDead()) {
             float max = (float) mob.getAttributeValue(net.minestom.server.entity.attribute.Attribute.MAX_HEALTH);
             mob.setHealth(Math.min(mob.getHealth() + 1f, max));
@@ -405,7 +405,7 @@ public final class Allays {
     }
 
     /** Test hook: drive one state-machine step without waiting on the real per-tick scheduler
-     * (CLAUDE.md rule: no wall-clock waits in PlayTest). */
+     * (CONVENTIONS.md rule: no wall-clock waits in PlayTest). */
     public static void tickForTest(EntityCreature mob) {
         State s = ALLAYS.get(mob.getEntityId());
         if (s != null) tickOne(mob, s);

@@ -133,13 +133,13 @@ public final class Farming {
      * 16 with a progressively longer random walk (0 steps for attempts 0-15, 1 step for 16-31,
      * ..., 7 steps for 112-127), each step re-checking the walker is still directly above
      * grass_block and hasn't wandered into a solid block. A landing on air scatters a
-     * short_grass there ~7/8 of the time — the real GRASS_BONEMEAL placed feature (bundled data,
+     * short_grass there ~7/8 of the time, the real GRASS_BONEMEAL placed feature (bundled data,
      * not approximated: {@code minecraft:grass_bonemeal} -> {@code minecraft:grass} -> a plain
      * simple_block short_grass placement, verified against placed_features.json/
      * configured_features.json). Two secondary branches are simplified out, documented in
      * AUDIT.md: re-rolling an existing short_grass into tall_grass, and the other 1/8
      * "biome-specific decoration feature" branch (flowers/mushrooms/saplings, even whole trees
-     * for some biomes) — the real per-biome feature list is bundled (biome_features.json's
+     * for some biomes), the real per-biome feature list is bundled (biome_features.json's
      * VEGETAL_DECORATION step), but placing an arbitrarily complex feature needs this project's
      * worldgen-time Canvas system, which isn't bridged to live gameplay.
      */
@@ -186,7 +186,7 @@ public final class Farming {
 
     /**
      * SaplingBlock.advanceTree (decompile-verified): a two-stage climb, not a straight-to-tree
-     * jump — stage 0 just cycles to stage 1, only a SECOND advance (another successful random
+     * jump, stage 0 just cycles to stage 1, only a SECOND advance (another successful random
      * tick, or a second bone meal application) on a stage-1 sapling actually grows the tree.
      * Shared by bone meal (BoneMealItem calls this directly, not growTree) and
      * RandomTicks.growSapling.

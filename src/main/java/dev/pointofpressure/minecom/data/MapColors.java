@@ -4,16 +4,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Fixed map-color table, ported verbatim from decompiled {@code MapColor}/{@code ARGB} (26.2) —
+ * Fixed map-color table, ported verbatim from decompiled {@code MapColor}/{@code ARGB} (26.2) -
  * the 62 base colors (id 0-61, {@code NONE}=0) with their 24-bit RGB, and the 4-way brightness
  * shade ({@code LOW}/{@code NORMAL}/{@code HIGH}/{@code LOWEST}) each map pixel is rendered at.
  * {@code calculateARGB} reproduces {@code MapColor.calculateARGBColor}: opaque the base RGB,
- * then {@code ARGB.scaleRGB(color, int scale)} — each channel {@code channel*scale/255},
- * clamped 0-255 — with {@code scale} = the brightness's integer modifier (180/220/255/135).
+ * then {@code ARGB.scaleRGB(color, int scale)}, each channel {@code channel*scale/255},
+ * clamped 0-255, with {@code scale} = the brightness's integer modifier (180/220/255/135).
  * {@code getPackedId}/{@code colorFromPackedId} mirror the real vanilla map byte encoding
  * ({@code id << 2 | brightness}) used to pack a 128x128 map's pixel buffer into one byte each.
  * Which block gets which named color lives in {@code block_map_colors.json}
- * (scripts/extract_map_colors.py), not here — this class is purely the id/RGB/brightness table
+ * (scripts/extract_map_colors.py), not here, this class is purely the id/RGB/brightness table
  * itself, independent of any block.
  */
 public final class MapColors {

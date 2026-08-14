@@ -27,13 +27,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code canGlide}/{@code updateFallFlying}/{@code checkFallDistanceAccumulation} and
  * {@code FireworkRocketEntity}/{@code FireworkRocketItem}, 26.2). Minestom's raw
  * {@code ClientEntityActionPacket} handler sets {@code flyingWithElytra} unconditionally
- * and fires {@link PlayerStartFlyingWithElytraEvent} with none of real vanilla's gating —
+ * and fires {@link PlayerStartFlyingWithElytraEvent} with none of real vanilla's gating -
  * this class supplies that gate, both at the moment of deploy and continuously every tick
  * (real vanilla re-checks {@code canGlide()} every tick too, not just at the start), plus
  * the per-tick durability wear and the firework boost impulse. The glide flight path itself
  * (pitch-to-speed conversion, lift, drag) is not simulated server-side at all: this project
  * targets real vanilla clients, which already run that exact physics locally and simply
- * report their resulting position — only the parts a client can't authoritatively decide by
+ * report their resulting position, only the parts a client can't authoritatively decide by
  * itself (whether gliding is ALLOWED to start/continue, equipment wear, and the boost
  * velocity nudge, which vanilla itself applies server-side then syncs to the client) need a
  * server-side model.
@@ -55,7 +55,7 @@ public final class Elytra {
 
     /** LivingEntity.canGlide (decompile-verified): airborne, not riding, no Levitation, and at
      *  least one equipped item carries the real {@code minecraft:glider} component and won't
-     *  break on its next durability hit — only the elytra (chestplate slot) has that component
+     *  break on its next durability hit, only the elytra (chestplate slot) has that component
      *  in vanilla data, so this project checks the chestplate slot specifically rather than
      *  every slot. */
     private static boolean canGlide(Player p) {
@@ -78,7 +78,7 @@ public final class Elytra {
             GLIDE_TICKS.remove(id);
             return;
         }
-        // LivingEntity.updateFallFlying re-validates canGlide() every tick — Minestom itself
+        // LivingEntity.updateFallFlying re-validates canGlide() every tick, Minestom itself
         // only auto-stops on ground contact, so a durability break or a mid-flight Levitation
         // effect needs this project's own enforcement.
         if (!canGlide(p)) {
@@ -88,7 +88,7 @@ public final class Elytra {
             return;
         }
         int ticks = GLIDE_TICKS.merge(id, 1, Integer::sum);
-        // updateFallFlying: checked every 10 ticks, applied on every OTHER such mark — a flat
+        // updateFallFlying: checked every 10 ticks, applied on every OTHER such mark, a flat
         // 1 durability off a random glide-capable slot every 20 ticks. Only the chestplate
         // qualifies here (see canGlideUsing), so it's the only slot that can be picked.
         if (ticks % 10 == 0 && (ticks / 10) % 2 == 0) {
@@ -119,7 +119,7 @@ public final class Elytra {
      *  nudge velocity toward 1.5x the look direction (lerp factor 0.5) plus a flat 0.1x look
      *  addition, for the rocket's real lifetime. Real vanilla keeps the (now un-boosting)
      *  rocket entity attached until it explodes even if the player stops gliding early, purely
-     *  so a star-firework can still detonate for its damage payload later — this project
+     *  so a star-firework can still detonate for its damage payload later, this project
      *  doesn't model exploding-firework damage at all (a plain flight-duration rocket, the
      *  actual point of a boost, never carries stars anyway), so the boost loop simply ends
      *  the moment gliding stops instead of tracking that tail state. */

@@ -28,7 +28,7 @@ import java.util.Set;
  * immovable, glazed terracotta push-only (pushes, never pulled or dragged),
  * no-collision blocks destroy-on-push, hardness &lt; 0 immovable, block
  * entities immovable, world-height bounds. Movement is applied instantly
- * (no moving-piston block entity / animation — the project's usual
+ * (no moving-piston block entity / animation, the project's usual
  * client-visual simplification) and quasi-connectivity stays approximated
  * as "power at the block above", re-checked only on block updates.
  */

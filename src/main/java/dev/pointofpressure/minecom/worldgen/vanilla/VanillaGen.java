@@ -45,7 +45,7 @@ public final class VanillaGen implements Generator {
 
     /** {@link #cachedData} plus this chunk's own intersecting structure pieces, clipped in
      *  (monument prismarine, mansion chests, ...). Cached separately because every chunk
-     *  the shared decoration canvas touches — not just the chunk actually being generated —
+     *  the shared decoration canvas touches, not just the chunk actually being generated -
      *  needs this structure-aware view; see {@link #structureData}. */
     private final Map<Long, VSurface.ChunkData> structureCache =
             java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(128, 0.75f, true) {
@@ -105,7 +105,7 @@ public final class VanillaGen implements Generator {
         return features;
     }
 
-    /** Murmur3 fmix64 — bijective (keys stay unique) but spreads chunk coords so the
+    /** Murmur3 fmix64, bijective (keys stay unique) but spreads chunk coords so the
      *  LRU's hash buckets don't degenerate into tree bins on cx^cz collisions. */
     private static long mixChunkKey(long k) {
         k ^= k >>> 33;
@@ -131,7 +131,7 @@ public final class VanillaGen implements Generator {
      * {@link #cachedData} with this chunk's own intersecting structure pieces placed
      * (clipped to the chunk), matching vanilla's real chunk data: monument prismarine,
      * mansion chests, etc. are all in place before any decoration feature reads it. Fixes
-     * the structure-blind decoration canvas (AUDIT.md 2026-07-20) — kelp/seagrass/tree
+     * the structure-blind decoration canvas (AUDIT.md 2026-07-20), kelp/seagrass/tree
      * writes could overwrite structure blocks because decoration's read path
      * ({@link OverlayCanvas#chunkAt}) previously read raw {@link #cachedData} with no
      * structures in it, even for the chunk whose own {@code out} copy had them.
@@ -152,7 +152,7 @@ public final class VanillaGen implements Generator {
 
     /** Chunk decoration order within the shared-canvas pass: vanilla decorates
      *  chunks in world scan order, and which axis is outer is an empirical
-     *  question (AUDIT.md 2026-07-19) — z-major default, -Dminecom.decoOrder=xz
+     *  question (AUDIT.md 2026-07-19), z-major default, -Dminecom.decoOrder=xz
      *  flips to x-major for the radius-3 A/B. */
     private static final boolean DECO_ORDER_X_MAJOR = "xz".equals(System.getProperty("minecom.decoOrder"));
 
@@ -167,9 +167,9 @@ public final class VanillaGen implements Generator {
     /**
      * Decorated output for one chunk: copy of the undecorated chunk plus every
      * write that this chunk and its neighbourhood's decorations make into it.
-     * All (2R+1)^2 chunks decorate ONE shared canvas in scan order — each chunk
+     * All (2R+1)^2 chunks decorate ONE shared canvas in scan order, each chunk
      * fully, in GenerationStep order, reading prior chunks' cross-boundary writes
-     * — then only writes landing in the target chunk are exported. The previous
+     *, then only writes landing in the target chunk are exported. The previous
      * independent-overlay-per-neighbor model lost vanilla's cross-chunk feature
      * order/visibility and drove ~69% of the r18 residual (AUDIT.md 2026-07-19,
      * proven on the boundary-straddling spruce at (-209,-126): self-chunk snow
@@ -236,7 +236,7 @@ public final class VanillaGen implements Generator {
     /** Read-through canvas over the structure-aware chunk cache with an in-memory write
      *  overlay. Reads go through {@link #structureData}, not raw {@link #cachedData}, so
      *  feature replaceability checks see structure blocks (monument prismarine, mansion
-     *  chests, ...) the way vanilla's decoration sees the real chunk — fixes the
+     *  chests, ...) the way vanilla's decoration sees the real chunk, fixes the
      *  structure-blind canvas (AUDIT.md 2026-07-20). */
     private final class OverlayCanvas implements VFeature.Canvas {
         static final Block AIR_SENTINEL = Block.STRUCTURE_VOID;
@@ -316,8 +316,8 @@ public final class VanillaGen implements Generator {
         VAquifer aquifer = aquiferFor(chunkX, chunkZ);
         int baseX = chunkX << 4, baseZ = chunkZ << 4;
         // NoiseChunk.forChunk: DensityFunctions.add(finalDensity, Beardifier.forStructuresInChunk(...))
-        // — carves terrain around nearby beard_box/beard_thin/encapsulate/bury structure pieces.
-        // (structure-placement height queries — topBlock/oceanFloorBlock/substanceAt below — deliberately
+        //, carves terrain around nearby beard_box/beard_thin/encapsulate/bury structure pieces.
+        // (structure-placement height queries, topBlock/oceanFloorBlock/substanceAt below, deliberately
         // skip this, matching real vanilla's BeardifierMarker.INSTANCE-as-zero for getBaseHeight/getBaseColumn.)
         VBeardifier beard = structures.beardDataForChunk(chunkX, chunkZ);
         VDensity.setCellMode(true);

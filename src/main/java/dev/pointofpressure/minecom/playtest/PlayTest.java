@@ -51,12 +51,12 @@ public final class PlayTest {
     private static int passed, failed;
     private static final StringBuilder REPORT = new StringBuilder();
     // MASTERPLAN §4 P0 item 4: the total check() count drifted 823/824/825 across
-    // recent runs with no FAIL reported — a scenario bailing early through an
+    // recent runs with no FAIL reported, a scenario bailing early through an
     // unguarded exception or a guard's early return can silently swallow the checks
     // after it (scenario()'s catch turns a throw into exactly one FAIL, but a plain
     // early `return` inside a scenario body loses every check downstream of it with
     // no signal at all). This constant is compared against the actual total at
-    // suite end and prints a WARNING (not a FAIL) on mismatch — a check-count
+    // suite end and prints a WARNING (not a FAIL) on mismatch, a check-count
     // change is legitimate whenever a scenario is added/removed/restructured, so
     // this is a loud "did you mean to change this?" flag, updated deliberately per
     // release, not a gate that blocks a real behavior change.
@@ -73,8 +73,8 @@ public final class PlayTest {
         world = Bootstrap.boot(Bootstrap.Config.playtest());
         // Classic-spawner registration must be designated before ANY scenario can force-load a
         // chunk containing a generation-time spawner placement (e.g. scenarioBed's nether
-        // explosion test forces chunk (13,13) — the same fortress cell scenarioNetherFortress
-        // later checks — well before either of those scenarios would otherwise call this): once
+        // explosion test forces chunk (13,13), the same fortress cell scenarioNetherFortress
+        // later checks, well before either of those scenarios would otherwise call this): once
         // a chunk is generated it's cached, so a late designation permanently misses it. Doing
         // this once, globally, right after boot (matching production Bootstrap's own ordering
         // intent) removes the per-scenario-call-order fragility a scattered approach had.
@@ -84,7 +84,7 @@ public final class PlayTest {
         // real tick loop; port unused by scenarios. Default 0 lets the OS assign a free
         // ephemeral port, so concurrent playtest runs (e.g. different models working the same
         // tree at once) never collide without anyone having to coordinate a port number by
-        // hand — MINECOM_TEST_PORT still overrides for anyone who wants a fixed one.
+        // hand, MINECOM_TEST_PORT still overrides for anyone who wants a fixed one.
         int port = Integer.parseInt(System.getenv().getOrDefault("MINECOM_TEST_PORT", "0"));
         server.start("127.0.0.1", port);
         MinecraftServer.getSchedulerManager().buildTask(TICKS::incrementAndGet)
@@ -121,7 +121,7 @@ public final class PlayTest {
         scenario("enchant: thorns reflects damage onto the attacker", PlayTest::scenarioThorns);
         scenario("enchant: mending repairs the held item using xp", PlayTest::scenarioMending);
         scenario("combat: sword sweep attack grazes nearby entities; sweeping edge boosts it", PlayTest::scenarioSweepAttack);
-        scenario("combat: attack-cooldown model — charge scales damage quadratically, sprint+full-charge adds knockback, full recharge after the weapon's delay", PlayTest::scenarioAttackCooldown);
+        scenario("combat: attack-cooldown model, charge scales damage quadratically, sprint+full-charge adds knockback, full recharge after the weapon's delay", PlayTest::scenarioAttackCooldown);
         scenario("snow: layers accumulate on exposed ground up to 8, not on liquid", PlayTest::scenarioSnow);
         scenario("drowning: air drains underwater, refills on surfacing, damages when depleted", PlayTest::scenarioBreath);
         scenario("wither skeleton: melee hit inflicts the Wither effect", PlayTest::scenarioWitherSkeletonEffect);
@@ -179,7 +179,7 @@ public final class PlayTest {
         scenario("slime sizes: setSize attributes, split-on-death chain, tiny-slime pacifism, magma armor", PlayTest::scenarioSlimeSizes);
         scenario("sulfur cube: split-on-death is always exactly 2 children, terminal at size 1", PlayTest::scenarioSulfurCubeSplit);
         scenario("sulfur cube archetypes: swallowing an item assigns its data-driven attribute modifiers/explosion/contact-damage, re-swallowing removes the old set first", PlayTest::scenarioSulfurCubeArchetype);
-        scenario("sulfur cube: explosive archetype fuse-priming — thread-confined arm/countdown/detonate (fire=full fuse, explosion=short fuse), never resets while armed", PlayTest::scenarioSulfurCubeFusePriming);
+        scenario("sulfur cube: explosive archetype fuse-priming, thread-confined arm/countdown/detonate (fire=full fuse, explosion=short fuse), never resets while armed", PlayTest::scenarioSulfurCubeFusePriming);
         scenario("bubble columns: soul sand grows push-up, item + boat launch, magma flips to drag, revert to water", PlayTest::scenarioBubbleColumns);
         scenario("piston: reorder-at-collision rig (late honey line walks into an earlier-claimed cell)", PlayTest::scenarioPistonReorderCollision);
         scenario("piston: differential vs real vanilla 26.1.2 (slime/honey fixture incl. reorder-collision family)", PlayTest::scenarioPistonDifferential);
@@ -230,12 +230,12 @@ public final class PlayTest {
         scenario("enderman: picks up and later places down a holdable block", PlayTest::scenarioEndermanBlockPickup);
         scenario("end: dragon spawns, dies, forms the exit portal", PlayTest::scenarioEnderDragon);
         scenario("end ship: framed elytra present + obtainable", PlayTest::scenarioEndShipElytra);
-        scenario("end: dragon respawn — 4 crystals on the portal restart the fight, repeat kill gives 500 XP and no second egg", PlayTest::scenarioDragonRespawn);
+        scenario("end: dragon respawn, 4 crystals on the portal restart the fight, repeat kill gives 500 XP and no second egg", PlayTest::scenarioDragonRespawn);
         scenario("end: portal travel there and back", PlayTest::scenarioEndPortal);
         scenario("village: villager entity spawns and wanders", PlayTest::scenarioVillager);
-        scenario("village: food economy gates breeding — tossed bread is picked up, eaten, and digested by breeding; farmers harvest and share", PlayTest::scenarioVillagerFood);
+        scenario("village: food economy gates breeding, tossed bread is picked up, eaten, and digested by breeding; farmers harvest and share", PlayTest::scenarioVillagerFood);
         scenario("village: a zombie-family kill converts a villager to a zombie villager (difficulty-scaled), and weakness+golden-apple cures it back with a trade discount", PlayTest::scenarioVillagerConversion);
-        scenario("village: villager restock — a sold-out trade restocks at its job site with demand pricing", PlayTest::scenarioVillagerRestock);
+        scenario("village: villager restock, a sold-out trade restocks at its job site with demand pricing", PlayTest::scenarioVillagerRestock);
         scenario("raid: three escalating waves, clearing each advances, clearing all wins", PlayTest::scenarioRaid);
         scenario("stronghold: portal room builds, 12 eyes light the end_portal", PlayTest::scenarioStronghold);
         scenario("end portal frame comparator: signal 15 once it has its eye, 0 otherwise", PlayTest::scenarioEndPortalFrameComparator);
@@ -326,25 +326,25 @@ public final class PlayTest {
 
         emit(passed + " passed, " + failed + " failed\n");
         int totalChecks = passed + failed;
-        // only meaningful on a full run — a section filter (--playtest <substring>
+        // only meaningful on a full run, a section filter (--playtest <substring>
         // or MINECOM_TEST_ONLY) legitimately runs a fraction of EXPECTED_CHECK_COUNT.
         if (sectionFilter == null && totalChecks != EXPECTED_CHECK_COUNT) {
-            emit("WARNING: check count drifted — ran " + totalChecks + " checks, expected "
+            emit("WARNING: check count drifted, ran " + totalChecks + " checks, expected "
                     + EXPECTED_CHECK_COUNT + " (see EXPECTED_CHECK_COUNT's comment: update it "
                     + "deliberately when a scenario is added/removed, but a mismatch with no other "
-                    + "code change is a scenario silently bailing early — investigate before shipping)\n");
+                    + "code change is a scenario silently bailing early, investigate before shipping)\n");
         }
         if (failed > 0) {
-            emit("FLAKE SLO (CONVENTIONS §10): every FAIL is a bug — root-cause it; never re-run until green.\n");
+            emit("FLAKE SLO (CONVENTIONS §10): every FAIL is a bug, root-cause it; never re-run until green.\n");
         }
         return failed == 0 ? 0 : 1;
     }
 
     // ------------------------------------------------------------------ plumbing
 
-    /** Scenario tag of the check currently being reported — machine-readable
+    /** Scenario tag of the check currently being reported, machine-readable
      * provenance for every PASS/FAIL line (the parity scorecard groups by it).
-     * The tag is the scenario name up to its first ':' — "redstone: wire decay"
+     * The tag is the scenario name up to its first ':', "redstone: wire decay"
      * and "redstone: repeater delay" both report as [redstone]. */
     private static String currentScenario = "boot";
 
@@ -367,7 +367,7 @@ public final class PlayTest {
     private static void resetPlayer() {
         // LivingEntity.setHealth only auto-kills on health<=0; it never auto-revives, so a
         // player left dead by an earlier scenario (e.g. an unlucky natural-spawn mob attack)
-        // would silently stay dead forever after — every future damage() call becomes a no-op
+        // would silently stay dead forever after, every future damage() call becomes a no-op
         // via LivingEntity.damage's "if (isDead()) return false" guard, since only respawn()
         // (or an explicit isDead reset) actually clears the flag.
         if (player.isDead()) player.respawn();
@@ -386,7 +386,7 @@ public final class PlayTest {
     /** Server ticks actually run, counted by a 1-tick scheduler task (see run()).
      * All waits are measured against this, not wall time: under load the server's
      * TPS drops, and a wall-clock deadline silently shrinks the number of game
-     * ticks a behavior gets to happen in — the root cause of load-sensitive
+     * ticks a behavior gets to happen in, the root cause of load-sensitive
      * flakes (CONVENTIONS §10 flake SLO, MASTERPLAN §2.4). */
     private static final java.util.concurrent.atomic.AtomicLong TICKS = new java.util.concurrent.atomic.AtomicLong();
 
@@ -417,7 +417,7 @@ public final class PlayTest {
         return condition.getAsBoolean();
     }
 
-    /** Appends to the report AND streams the line immediately — a tail/CI
+    /** Appends to the report AND streams the line immediately, a tail/CI
      * watcher sees per-check progress instead of one dump at exit. */
     private static void emit(String s) {
         REPORT.append(s);
@@ -543,7 +543,7 @@ public final class PlayTest {
     private static void scenarioMobEquipment() {
         clearEntitiesExceptPlayer();
         // armor rolls are 0.15 * regional special multiplier, which is 0 on a fresh
-        // world (vanilla: no armored mobs early on) — assert that first, then max out
+        // world (vanilla: no armored mobs early on), assert that first, then max out
         // the region (Hard + fully inhabited chunks -> multiplier 1) for the real roll
         var difficulty = dev.pointofpressure.minecom.Difficulty.current();
         java.util.List<Entity> spawned = new java.util.ArrayList<>();
@@ -649,7 +649,7 @@ public final class PlayTest {
      * HoneycombItem.useOn + the copper half of AxeItem.useOn: honeycomb prefixes "waxed_" onto
      * a copper-family block (consuming 1 honeycomb) and blocks RandomTicks' oxidation handler;
      * an axe on a waxed block strips it back to plain, or on an unwaxed weathered block scrapes
-     * it back one oxidation stage instead — both cost 1 durability, no item consumption.
+     * it back one oxidation stage instead, both cost 1 durability, no item consumption.
      */
     private static void scenarioCopperWaxing() {
         int z = 280;
@@ -694,7 +694,7 @@ public final class PlayTest {
     }
 
     /**
-     * FireBlock's own tick (FireSpread.java — not a RandomTicks consumer, fire self-reschedules
+     * FireBlock's own tick (FireSpread.java, not a RandomTicks consumer, fire self-reschedules
      * a real scheduled tick every 30+rand(10)): player-lit flint and steel creates a tracked
      * fire block on the clicked face, checkBurnOut consumes directly-touching flammable
      * neighbors, an unsupported fire self-extinguishes, and the wider spread scan can place a
@@ -739,7 +739,7 @@ public final class PlayTest {
         // wider spread: a fire can place a new fire on air near (not touching) flammable planks.
         // isValidFireLocation gates the whole spread section on the fire itself touching SOME
         // flammable block first (real vanilla: a fire with nothing flammable touching it can
-        // only sit and age out, never spread) — a helper plank above the fire satisfies that
+        // only sit and age out, never spread), a helper plank above the fire satisfies that
         // without being the actual spread target, re-placed each iteration alongside the fire
         // in case checkBurnOut consumes it along the way.
         rs(59, Y + 1, z, Block.STONE);
@@ -748,7 +748,7 @@ public final class PlayTest {
         rs(61, Y + 2, z, Block.OAK_PLANKS);
         dev.pointofpressure.minecom.blocks.FireSpread.track(new Vec(59, Y + 2, z));
         // The real per-tick spread roll (rng.nextInt(rate) <= odds) is a genuine Bernoulli trial
-        // with single-digit-percent odds for a lone two-away neighbor — no bounded forced-tick
+        // with single-digit-percent odds for a lone two-away neighbor, no bounded forced-tick
         // sample count can be more than "extremely unlikely" to miss it (this used to be a
         // 2000-iteration loop chasing exactly that tail down; see HANDOFF.md). forceSpreadForTest
         // forces that one RNG roll to succeed while leaving every real gate (air candidate,
@@ -805,7 +805,7 @@ public final class PlayTest {
      * Archaeology (blocks/Archaeology.java): brushing a suspicious_sand/suspicious_gravel block
      * through its real 10-brush completion, decompile-verified against
      * {@code BrushableBlockEntity}. Loot is registered manually here the same way
-     * {@code scenarioStructureLoot} manually registers a chest's pending table — this project
+     * {@code scenarioStructureLoot} manually registers a chest's pending table, this project
      * doesn't place these blocks from worldgen yet (see AUDIT), only the subsystem itself.
      */
     private static void scenarioArchaeology() {
@@ -819,7 +819,7 @@ public final class PlayTest {
         int durabilityBefore = intDamage(player.getItemInMainHand());
 
         useItemOnBlock(ItemStack.of(Material.BRUSH), pos, BlockFace.TOP);
-        tick(20); // BRUSH_COOLDOWN_TICKS=10, first stroke lands at elapsed 4 — a couple strokes land here
+        tick(20); // BRUSH_COOLDOWN_TICKS=10, first stroke lands at elapsed 4, a couple strokes land here
         check("a few brush strokes advance progress but don't finish the block (" + dustedOf(pos) + ")",
                 dev.pointofpressure.minecom.blocks.Archaeology.brushCountAt(pos) > 0
                         && world.getBlock(pos).key().value().equals("suspicious_sand"));
@@ -830,7 +830,7 @@ public final class PlayTest {
                 world.getBlock(pos) == Block.SAND);
         // the player stands right where the loot drops (both at ~(0.5, Y+1, 0.5)), so real
         // vanilla-style auto-pickup vacuums the dropped ItemEntity into their inventory well
-        // within the 100 ticks above — check the inventory, not the ground, same reasoning
+        // within the 100 ticks above, check the inventory, not the ground, same reasoning
         // scenarioDroppedItemPickup-style checks elsewhere in this file already use.
         check("the real desert_pyramid loot table drops one of its own items, picked up into the inventory",
                 playerHasItem(Material.DIAMOND) || playerHasItem(Material.TNT)
@@ -871,7 +871,7 @@ public final class PlayTest {
 
         // Restore STONE, not AIR: these positions are at Y (the shared flat
         // floor is fillHeight(...STONE)), so AIR-ing them punched holes a later
-        // scenario's mob pathfinding refused to cross — it broke the
+        // scenario's mob pathfinding refused to cross, it broke the
         // piglin-flees-soul-campfire check downstream (full-run only, clean in
         // isolation; 2026-07-17 batch-4 determinism fix).
         world.setBlock(pos, Block.STONE);
@@ -894,11 +894,11 @@ public final class PlayTest {
     /**
      * Goat horns (survival/GoatHorns.java): fired directly as a bare {@code PlayerUseItemEvent}
      * (the same pattern {@code scenarioMap} uses) rather than through Minestom's raw
-     * {@code ClientUseItemPacket} pipeline — that packet-level pipeline is what actually starts
+     * {@code ClientUseItemPacket} pipeline, that packet-level pipeline is what actually starts
      * the 140-tick use-animation timer automatically for {@code Material.GOAT_HORN} (see
      * GoatHorns' class doc), a client-animation-timing detail outside what this project's
      * PlayTest verifies (matching the established "server gameplay state, not client
-     * animation" scope). What GoatHorns.java itself owns — sound trigger + cooldown gate — is
+     * animation" scope). What GoatHorns.java itself owns, sound trigger + cooldown gate, is
      * entirely self-contained inside the {@code PlayerUseItemEvent} handler and needs nothing
      * from that automatic timer, so testing the bare event directly exercises the real code
      * path.
@@ -909,7 +909,7 @@ public final class PlayTest {
         // checked FIRST, before any tuned use below establishes a cooldown that would
         // otherwise also block this one (the cooldown gate isn't tune-specific, see below).
         // NOTE: a bare ItemStack.of(Material.GOAT_HORN) is NOT actually "untuned" in this
-        // engine — Minestom's own item-component defaults already carry a real INSTRUMENT
+        // engine, Minestom's own item-component defaults already carry a real INSTRUMENT
         // (ponder_goat_horn), so that edge case isn't reachable here; the genuinely reachable
         // defensive case is a corrupt/modded stack pointing at an instrument id that doesn't
         // resolve in the registry at all.
@@ -954,7 +954,7 @@ public final class PlayTest {
      * insert/remove/weight math SelfTest already covers. Both "self" shapes real vanilla's
      * {@code overrideStackedOnOther}/{@code overrideOtherStackedOnMe} split on: cursor holds
      * the bundle (clicking into the inventory grid), and the inventory grid holds the bundle
-     * (clicking with an item on the cursor). Runs entirely inside the player's own inventory —
+     * (clicking with an item on the cursor). Runs entirely inside the player's own inventory -
      * bundle interception is global (any {@code InventoryPreClickEvent}), not tied to a
      * specific window, so the player's own 36-slot inventory already exercises the exact same
      * code path a chest window would.
@@ -1031,10 +1031,10 @@ public final class PlayTest {
 
     /**
      * Structure loot (RandomizableContainer's LootTable NBT, decompile-verified via the bundled
-     * structure templates directly — e.g. village house chests literally carry
+     * structure templates directly, e.g. village house chests literally carry
      * {@code LootTable: "minecraft:chests/village/village_weaponsmith"} on the chest's own
      * block-entity NBT): worldgen registers a pos-&gt;table pending roll
-     * (Containers.registerLoot), and the FIRST open — not generation time — rolls real vanilla
+     * (Containers.registerLoot), and the FIRST open, not generation time, rolls real vanilla
      * loot into the container (Containers.rollPendingLoot), matching vanilla's own "resolve on
      * first interact" timing. "chests/simple_dungeon" is used here because every entry in its
      * main pool is unconditioned, so a roll is guaranteed non-empty (no retry loop needed).
@@ -1159,7 +1159,7 @@ public final class PlayTest {
 
     /**
      * ItemFrame.getAnalogOutput: a comparator can read an item frame ENTITY sitting in its
-     * input cell the same way it reads a block container — 0 empty, otherwise rotation%8+1.
+     * input cell the same way it reads a block container, 0 empty, otherwise rotation%8+1.
      */
     private static void scenarioItemFrameComparator() {
         clearEntitiesExceptPlayer();
@@ -1507,16 +1507,16 @@ public final class PlayTest {
      * advances, occupancy gates release), shears/bottle harvest at honey_level 5 (campfire
      * smoke suppresses the evacuate+anger side effects), and anger/sting-once-then-die. Every
      * multi-hundred-tick wait uses {@code tickForTest} hooks (Bees/Beehives), never a real
-     * wall-clock/server-tick wait — the sting death roll is checked via ONE bee driven to the
+     * wall-clock/server-tick wait, the sting death roll is checked via ONE bee driven to the
      * exact deterministic tick (1200) real vanilla's formula guarantees a kill at, not an
      * aggregate-over-random-count (unlike phantom group size, this one isn't actually random
-     * at that exact tick — Mth.clamp(1200-1200,1,1200)=1, nextInt(1) is always 0).
+     * at that exact tick, Mth.clamp(1200-1200,1,1200)=1, nextInt(1) is always 0).
      */
     private static void scenarioBee() {
         clearEntitiesExceptPlayer();
         // WeatherCycle rolls a 1%/tick chance to start raining on its own real-tick schedule;
         // pollination's canBeeUse gate requires !isRaining, so an ambient rain start mid-run
-        // was a genuine (if infrequent) flake here — force clear before the pollination check.
+        // was a genuine (if infrequent) flake here, force clear before the pollination check.
         world.setWeather(net.minestom.server.instance.Weather.CLEAR);
         int cx = 140, cz = 140, cy = Y + 5;
         for (int x = -3; x <= 3; x++)
@@ -1548,12 +1548,12 @@ public final class PlayTest {
         world.setBlock(hive, Block.BEEHIVE.withProperties(java.util.Map.of("facing", "south", "honey_level", "0")));
         dev.pointofpressure.minecom.blocks.Beehives.track(hive);
         dev.pointofpressure.minecom.mobs.Bees.setHivePos(bee, hive);
-        // Teleport adjacent rather than waiting out real flight physics/distance — this is
+        // Teleport adjacent rather than waiting out real flight physics/distance, this is
         // testing the storage GATE, not flight realism (same idea as pollination teleporting
         // straight onto the flower above). The bee's own real per-tick scheduler (registered at
         // spawn) drives the actual storage once it observes the new position, so this polls the
         // observable outcome via waitFor (real ticks, bounded) rather than a manual tickForTest
-        // loop racing that live scheduler — driving the SAME state machine from two callers at
+        // loop racing that live scheduler, driving the SAME state machine from two callers at
         // once made the "stored" instant itself non-deterministic (flaky), even though the
         // eventual outcome always converged; see AUDIT.md.
         bee.teleport(new Pos(hive.x() + 0.5, hive.y() + 0.5, hive.z() + 0.5)).join();
@@ -1630,9 +1630,9 @@ public final class PlayTest {
 
     /**
      * Allay: give/take remembers a liked player (Allay.mobInteract), a held-item allay collects
-     * matching drops within reach and carries them to its deposit target — the liked player
+     * matching drops within reach and carries them to its deposit target, the liked player
      * within 64 blocks (real getLikedPlayer gate) once close enough to throw (real
-     * GoAndGiveItemsToTarget) — dancing near an actively playing jukebox (real 10-block
+     * GoAndGiveItemsToTarget), dancing near an actively playing jukebox (real 10-block
      * JUKEBOX_PLAY radius), and duplicating via an amethyst shard while dancing (real
      * DUPLICATES_ALLAYS tag + 6000-tick shared cooldown). Also covers the noteblock-hearing
      * path (Vibrations.emit's note_block_play hook) independently of the give/take allay above.
@@ -1666,7 +1666,7 @@ public final class PlayTest {
         dropped.setInstance(world, new Pos(cx + 0.5, cy + 1, cz + 0.5));
         for (int i = 0; i < 12; i++) tick(1); // ItemEntity settle gate (aliveTicks >= 10)
         // Give the allay a bounded budget to path-and-collect rather than
-        // asserting after exactly one tick — a single tickForTest was ~1/3
+        // asserting after exactly one tick, a single tickForTest was ~1/3
         // flaky (the pickup logic isn't guaranteed in one tick). Still asserts
         // the exact result (COMPASS x2 in the carry slot), just robustly
         // (2026-07-17 fragile-check hardening, grindstone/v0.21.1 pattern).
@@ -1776,7 +1776,7 @@ public final class PlayTest {
         // --- color sampling: the stone floor under the player samples to MapColors.STONE ---
         dev.pointofpressure.minecom.survival.Maps.recomputeForTest(held, player);
         // MapItemSavedData.createFresh snaps the origin to this scale's 128-block map-area
-        // grid, so the player's own map pixel isn't necessarily (64,64) — derive it the same
+        // grid, so the player's own map pixel isn't necessarily (64,64), derive it the same
         // way MapItem.update does, from the item's own stored center (scale 0 here).
         int centerX = held.getTag(dev.pointofpressure.minecom.survival.Maps.CENTER_X);
         int centerZ = held.getTag(dev.pointofpressure.minecom.survival.Maps.CENTER_Z);
@@ -1821,7 +1821,7 @@ public final class PlayTest {
 
     /**
      * Cartography table: paper zooms out, a glass pane locks (deferred to take-time, not
-     * menu-preview — the specific bug class this scenario exists to catch), another filled map
+     * menu-preview, the specific bug class this scenario exists to catch), another filled map
      * clones. CartographyTableMenu, decompile-verified (26.2, freshly decompiled).
      */
     private static void scenarioCartographyTable() {
@@ -2003,9 +2003,9 @@ public final class PlayTest {
 
     /**
      * Signs: front+back text edit/persistence, dye color, glow ink sac/ink sac, honeycomb
-     * waxing (blocks every further edit — SignBlock.useItemOn/useWithoutItem's isWaxed gate).
+     * waxing (blocks every further edit, SignBlock.useItemOn/useWithoutItem's isWaxed gate).
      * Also covers the two banner crafting-special recipes (BannerDuplicateRecipe,
-     * ShieldDecorationRecipe) — real vanilla data-driven recipes this batch made reachable by
+     * ShieldDecorationRecipe), real vanilla data-driven recipes this batch made reachable by
      * building a patterned banner's DataComponents directly, standing in for "however a
      * patterned banner was obtained" (see Banners' class doc for why the Loom UI itself, the
      * only way a player could originate one, is out of scope).
@@ -2017,7 +2017,7 @@ public final class PlayTest {
         world.setBlock(sign, Block.AIR);
         player.teleport(new Pos(sx + 0.5, Y + 1, sz + 1.5)).join(); // south of the sign: faces it
 
-        // --- placing a sign auto-opens the real client editor protocol (front face first) —
+        // --- placing a sign auto-opens the real client editor protocol (front face first) -
         // this is also what registers the placer as the allowed editor (SignBlock.
         // openTextEdit -> setAllowedPlayerEditor), a real anti-griefing check this project
         // ports faithfully: an edit from anyone else (or before any place/interact-open at
@@ -2048,13 +2048,13 @@ public final class PlayTest {
 
         // --- dye application only works once a face has a message (real vanilla's canApplyToSign) ---
         // Front/back is decided purely by the PLAYER's position relative to the sign's own
-        // yaw (isFacingFrontText, decompile-verified) — not which BlockFace was clicked — so
+        // yaw (isFacingFrontText, decompile-verified), not which BlockFace was clicked, so
         // testing the blank back face means actually standing on the other side.
         player.teleport(new Pos(sx + 0.5, Y + 1, sz - 1.5)).join(); // north of the sign: reads its back
         check("standing north of a rotation-0 sign reads its back face",
                 !dev.pointofpressure.minecom.blocks.Signs.isFacingFrontText(sign, player.getPosition().x(), player.getPosition().z()));
         useItemOnBlock(ItemStack.of(Material.BLUE_DYE), sign, BlockFace.NORTH); // hits the BLANK back face
-        check("dye on a sign face WITHOUT text is a no-op (canApplyToSign's hasMessage gate) — "
+        check("dye on a sign face WITHOUT text is a no-op (canApplyToSign's hasMessage gate), "
                 + "color unchanged, dye not consumed",
                 "black".equals(dev.pointofpressure.minecom.blocks.Signs.color(sign, false))
                         && !player.getItemInMainHand().isAir());
@@ -2119,7 +2119,7 @@ public final class PlayTest {
         java.util.Map<Integer, ItemStack> consumedTo = new java.util.HashMap<>();
         dev.pointofpressure.minecom.blocks.Banners.consumeDuplicate(dupGrid, consumedTo::put);
         check("BannerDuplicateRecipe.getRemainingItems: the patterned source survives at qty 1, "
-                + "the blank target is fully consumed (asymmetric — the one recipe in this "
+                + "the blank target is fully consumed (asymmetric, the one recipe in this "
                 + "project that doesn't consume everything)",
                 consumedTo.get(0) != null && !consumedTo.get(0).isAir() && consumedTo.get(0).amount() == 1
                         && consumedTo.get(4) != null && consumedTo.get(4).isAir());
@@ -2160,7 +2160,7 @@ public final class PlayTest {
     }
 
     /**
-     * Loom: ported from decompiled LoomMenu (26.2) — the mechanic Banners.java's own class doc
+     * Loom: ported from decompiled LoomMenu (26.2), the mechanic Banners.java's own class doc
      * named as unmodeled ("the only way real vanilla lets a player ORIGINATE a pattern layer").
      * Covers: the base "no item required" pattern set needs a button click, a stencil item
      * (creeper_banner_pattern) auto-selects its single option with no click needed, taking
@@ -2403,7 +2403,7 @@ public final class PlayTest {
 
     /**
      * RespawnAnchorBlock: charges 0-4 with glowstone (getScaledChargeLevel comparator formula
-     * verified at charges=4 -> 15). canSetSpawn only holds in the Nether — using a charged
+     * verified at charges=4 -> 15). canSetSpawn only holds in the Nether, using a charged
      * anchor in the overworld explodes it instead; using one in the Nether sets the player's
      * spawn point without consuming a charge, and the charge is only actually depleted by
      * PlayerRespawnEvent when the player later respawns there.
@@ -2519,7 +2519,7 @@ public final class PlayTest {
 
     /**
      * CandleBlock: lit via flint-and-steel, extinguished via an empty-hand right-click while
-     * lit, and stacking (1-4) only accepts a candle item of the exact same color/block-key —
+     * lit, and stacking (1-4) only accepts a candle item of the exact same color/block-key -
      * real vanilla candle colors are separate block types, not a shared color property.
      */
     private static void scenarioCandle() {
@@ -2587,14 +2587,14 @@ public final class PlayTest {
      * neighbor otherwise; removing all real support collapses an isolated chain (each block's
      * only "support" is another equally-unsupported scaffolding block, so the interdependent
      * cascade converges to distance 7 for all of them, at which point each is destroyed and
-     * drops as an item — real vanilla's per-block scheduled-tick propagation, done here as an
+     * drops as an item, real vanilla's per-block scheduled-tick propagation, done here as an
      * explicit worklist cascade instead).
      */
     private static void scenarioScaffolding() {
         clearEntitiesExceptPlayer();
         // fy is deliberately well above Y: the flat test world fills solid stone from y=0
         // through Y+1 (Bootstrap's flat generator), so at fy=Y the position below "b" would
-        // ALSO be natural solid ground — never actually testing horizontal inheritance at
+        // ALSO be natural solid ground, never actually testing horizontal inheritance at
         // all. Building this above the flat surface means "below" is real air everywhere
         // except the one explicit support block placed for "a".
         int fx = 30, fy = Y + 10, fz = 30;
@@ -2633,7 +2633,7 @@ public final class PlayTest {
     /**
      * DecoratedPotBlock: right-clicking with an item inserts it (stacking if it already
      * matches what's stored); an empty-hand right-click always plays the "insert fail"
-     * wobble and never extracts anything — real vanilla only empties a pot by breaking it,
+     * wobble and never extracts anything, real vanilla only empties a pot by breaking it,
      * which drops its contents plus 4 bricks (the plain/undecorated pot's real sherds).
      */
     private static void scenarioDecoratedPot() {
@@ -2676,7 +2676,7 @@ public final class PlayTest {
      * Every one of the 37 pottable plant items is itself a real placeable block, so Minestom's
      * BlockPlacementListener never reaches PlayerUseItemOnBlockEvent for them at all
      * (block-material items go straight from block-interact to block PLACEMENT once interact
-     * doesn't consume the click) — FlowerPots.java drives both planting AND un-planting off the
+     * doesn't consume the click), FlowerPots.java drives both planting AND un-planting off the
      * one PlayerBlockInteractEvent that's guaranteed to fire, so this scenario exercises the
      * full outcome table (not just the happy path) to prove that dispatch shortcut is correct.
      */
@@ -2725,7 +2725,7 @@ public final class PlayTest {
 
     /**
      * EnderChestBlockEntity: one real inventory shared by every ender chest the SAME player
-     * opens anywhere in the world (keyed by player UUID, not by block position) — an item put
+     * opens anywhere in the world (keyed by player UUID, not by block position), an item put
      * in through one ender chest is visible through a completely different one, and breaking
      * either block never spills its contents (the inventory belongs to the player, not the
      * block instance).
@@ -2766,8 +2766,8 @@ public final class PlayTest {
     }
 
     /**
-     * BarrelBlock: functionally a single (never-double) chest — same 27-slot inventory,
-     * same comparator fullness formula, same hopper push/pull paths — reusing
+     * BarrelBlock: functionally a single (never-double) chest, same 27-slot inventory,
+     * same comparator fullness formula, same hopper push/pull paths, reusing
      * Containers.CHESTS keyed by position rather than a separate map, so it's also covered
      * by the existing chest persistence code with no extra wiring.
      */
@@ -2841,7 +2841,7 @@ public final class PlayTest {
 
     /**
      * ChiseledBookShelfBlock: 6 slots (2 rows x 3 cols) selected by exactly which face was
-     * clicked (must equal FACING) and where on that face — real vanilla's comparator signal
+     * clicked (must equal FACING) and where on that face, real vanilla's comparator signal
      * is NOT a book count, it's lastInteractedSlot+1 (whichever slot was most recently
      * touched, even if it's since been emptied again).
      */
@@ -2911,7 +2911,7 @@ public final class PlayTest {
 
     /**
      * JukeboxBlock: inserting a disc plays it (direct 15-signal to an adjacent lamp, comparator
-     * reads the disc's real fixed value — MUSIC_DISC_CAT is 2 per JukeboxSongs.bootstrap),
+     * reads the disc's real fixed value, MUSIC_DISC_CAT is 2 per JukeboxSongs.bootstrap),
      * and ejecting it drops the disc item and both signals return to 0.
      */
     private static void scenarioJukebox() {
@@ -3008,7 +3008,7 @@ public final class PlayTest {
 
     /**
      * CampfireBlockEntity.cookTick against the bundled campfire_cooking recipe data (600 ticks).
-     * Placed well away from (0,Y,0) — the default resetPlayer() stand tile — since the 30-second
+     * Placed well away from (0,Y,0), the default resetPlayer() stand tile, since the 30-second
      * real-time wait would otherwise leave the player standing in the lit campfire's fire-damage
      * zone (Survival.java's standing-in-campfire check) for the whole test.
      */
@@ -3120,7 +3120,7 @@ public final class PlayTest {
         var savedDifficulty = dev.pointofpressure.minecom.Difficulty.current();
         dev.pointofpressure.minecom.Difficulty.set(dev.pointofpressure.minecom.Difficulty.HARD);
         // real vanilla gates phantom spawns on the player being at/above sea level (62) with a
-        // clear view of the sky — an isolated, otherwise-untouched column well above this flat
+        // clear view of the sky, an isolated, otherwise-untouched column well above this flat
         // test world's y=40 floor, away from anything other scenarios build near spawn.
         player.teleport(new Pos(200.5, 70, 200.5)).join();
         player.setGameMode(GameMode.SURVIVAL);
@@ -3163,11 +3163,11 @@ public final class PlayTest {
         long spawnedAtNight = world.getEntities().stream().filter(e -> e.getEntityType() == EntityType.PHANTOM).count();
         check("insomnia + darkness + Hard difficulty lets a phantom spawn above the player within "
                 + (attempts + 1) + " attempts (got " + spawnedAtNight + ")", spawnedAtNight > 0);
-        check("a natural-spawn phantom group is 1-4 on Hard (getPhantomSize stays 0, 6 damage — real "
+        check("a natural-spawn phantom group is 1-4 on Hard (getPhantomSize stays 0, 6 damage, real "
                 + "vanilla no longer scales size with insomnia; got " + spawnedAtNight + ")",
                 spawnedAtNight >= 1 && spawnedAtNight <= 4);
         // ONE aggregate check regardless of how many phantoms spawned (1-4, real vanilla group-size
-        // randomness) — the previous per-phantom forEach check() call made this scenario's own total
+        // randomness), the previous per-phantom forEach check() call made this scenario's own total
         // check count vary run-to-run with no FAIL and no other code change (root cause of the
         // "823/824/825 checks" drift MASTERPLAN §4 P0 item 4's EXPECTED_CHECK_COUNT assertion exists
         // to catch; see docs/HANDOFF.md). Same aggregate-over-a-random-count shape as
@@ -3186,7 +3186,7 @@ public final class PlayTest {
 
     /**
      * Pillager: RangedCrossbowAttackGoal visibly charges (setChargingCrossbow=true, ~1.25s) before
-     * a post-charge delay, then fires — a distinct rhythm from a skeleton's fixed-interval bow shots.
+     * a post-charge delay, then fires, a distinct rhythm from a skeleton's fixed-interval bow shots.
      */
     private static void scenarioPillager() {
         clearEntitiesExceptPlayer();
@@ -3209,7 +3209,7 @@ public final class PlayTest {
      * Split into two independently-gated waits rather than one fixed timing budget: target
      * acquisition ({@code NearestAttackablePlayer}, ported from vanilla's real
      * {@code TargetGoal.canUse}) only rolls a 1-in-10 chance per tick, so its tail is unbounded
-     * in principle even though it resolves in a handful of ticks on average — bundling that
+     * in principle even though it resolves in a handful of ticks on average, bundling that
      * RNG with the (now-fixed, see chargeTicks[0] >= attackDuration in VanillaMobs.guardianCore)
      * deterministic 90-tick charge into one combined wall/tick budget meant an unlucky
      * acquisition roll could eat into the charge's own margin and time out on a correct guardian.
@@ -3298,11 +3298,11 @@ public final class PlayTest {
     }
 
     /**
-     * Cave spider (decompile-verified: extends Spider with no AI override at all — same
+     * Cave spider (decompile-verified: extends Spider with no AI override at all, same
      * leap/daylight-averse attack, same night-only targeting; only createAttributes overrides
      * MAX_HEALTH to 12, and doHurtTarget adds a poison bite). Combat.java already carried the
      * exact real poison formula (7s Normal/15s Hard/none Easy-Peaceful) before this mob's own
-     * factory existed to actually spawn one — wiring it up (VanillaMobs.caveSpider +
+     * factory existed to actually spawn one, wiring it up (VanillaMobs.caveSpider +
      * Mobs.spawn's dispatch) was the only real gap.
      */
     private static void scenarioCaveSpider() {
@@ -3330,9 +3330,9 @@ public final class PlayTest {
     }
 
     /**
-     * Endermite: decompile-verified as real vanilla's plain Monster shape — no daylight/leap
+     * Endermite: decompile-verified as real vanilla's plain Monster shape, no daylight/leap
      * quirks, just melee/stroll/look goals and hurt-by/nearest-player targeting. Not tested
-     * here: the real 2400-tick (120s) despawn timer — a single already-proven scheduled-task
+     * here: the real 2400-tick (120s) despawn timer, a single already-proven scheduled-task
      * one-liner (identical to the existing wandering trader's own despawn), not worth a real
      * 2-minute wait in this suite just to re-prove a pattern already trusted elsewhere.
      */
@@ -3360,12 +3360,12 @@ public final class PlayTest {
      * blindness and self-invisibility spells. Both need the SAME target to stay tracked
      * (brain.target non-null) for 9-17+ real seconds, and debug instrumentation during
      * development found that Goals.NearestAttackablePlayer(mustSee=true) can permanently
-     * drop its target after ~60 ticks without line of sight and never reacquire it — even
+     * drop its target after ~60 ticks without line of sight and never reacquire it, even
      * with both mob and (stationary) player unobstructed and barely moved, ruling out
      * simple causes like wandering out of follow range. That's a pre-existing issue in
      * shared goal-selector machinery used by many mobs, not something specific to the
      * spellcasting logic itself (which is otherwise verified correct by code review against
-     * the decompile — see illusioner()'s own javadoc), so it needs its own dedicated
+     * the decompile, see illusioner()'s own javadoc), so it needs its own dedicated
      * investigation rather than a guessed fix or a test that would just be flaky against a
      * real, separate bug. The bow-attack check below only needs a target briefly, well
      * inside that ~60-tick window, so it isn't affected.
@@ -3391,14 +3391,14 @@ public final class PlayTest {
 
     /**
      * Piglin brute: decompile-verified stats (50 HP, 0.35 speed, 7 attack damage, 12 follow
-     * range) — always hostile on sight, unlike the neutral regular piglin.
+     * range), always hostile on sight, unlike the neutral regular piglin.
      */
     private static void scenarioPiglinBrute() {
         clearEntitiesExceptPlayer();
         var brute = Mobs.spawn("piglin_brute", world, new Pos(2.5, Y + 1, 0.5));
         double bruteHp = brute.getAttributeValue(net.minestom.server.entity.attribute.Attribute.MAX_HEALTH);
         // getAttributeValue() includes the golden axe's own equipment attack-damage modifier
-        // (real vanilla combat damage is base attribute + weapon bonus too) — getBaseValue()
+        // (real vanilla combat damage is base attribute + weapon bonus too), getBaseValue()
         // reads the un-modified createAttributes() value this factory actually set (7.0),
         // matching what the decompile confirms rather than the weapon-inclusive combat total.
         double bruteAtkBase = brute.getAttribute(net.minestom.server.entity.attribute.Attribute.ATTACK_DAMAGE).getBaseValue();
@@ -3418,7 +3418,7 @@ public final class PlayTest {
 
     /**
      * Piglin bartering: hand a gold ingot to a (non-brute) piglin and it rolls the real
-     * piglin_bartering loot table (exactly one item — the table's own "rolls": 1) and
+     * piglin_bartering loot table (exactly one item, the table's own "rolls": 1) and
      * consumes the ingot. See Bartering.java's javadoc for the real-vanilla throw/admire
      * trigger this direct hand-off simplifies.
      */
@@ -3440,7 +3440,7 @@ public final class PlayTest {
     }
 
     /**
-     * Piglins flee nearby soul fire (PiglinAi.avoidRepellent, decompile-verified —
+     * Piglins flee nearby soul fire (PiglinAi.avoidRepellent, decompile-verified -
      * see VanillaMobs.piglin()'s own javadoc). Previously piglins had zero fear of
      * anything.
      */
@@ -3458,7 +3458,7 @@ public final class PlayTest {
     }
 
     /**
-     * Witch.aiStep self-potion-drinking (decompile-verified — see VanillaMobs.witch()'s
+     * Witch.aiStep self-potion-drinking (decompile-verified, see VanillaMobs.witch()'s
      * own javadoc for the exact chances/priority order): a hurt witch heals itself, and
      * a burning witch drinks fire resistance and stops burning. Previously witches had
      * no self-preservation behavior of any kind.
@@ -3474,7 +3474,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
 
         // Fire resistance only gates burn DAMAGE in this codebase (Survival.java's
-        // burn-tick check), not the on-fire visual flag — this project has no generic
+        // burn-tick check), not the on-fire visual flag, this project has no generic
         // "gaining fire resistance extinguishes existing fire" interaction for any
         // entity (checked: Potions.java/Survival.java never clear isOnFire), so the
         // observable effect here is the potion buff itself, not the witch un-burning.
@@ -3489,7 +3489,7 @@ public final class PlayTest {
 
     /**
      * Zoglin: decompile-verified stats (40 HP, 0.6 knockback resistance, base 6 attack
-     * damage) — hoglin's zombified form, hostile on sight like every other brute in this
+     * damage), hoglin's zombified form, hostile on sight like every other brute in this
      * codebase.
      */
     private static void scenarioZoglin() {
@@ -3512,7 +3512,7 @@ public final class PlayTest {
     }
 
     /**
-     * Giant: decompile-verified stats (100 HP, 50 attack damage) — a legacy/essentially-
+     * Giant: decompile-verified stats (100 HP, 50 attack damage), a legacy/essentially-
      * unused mob with no natural spawn path in real vanilla either (command/summon only).
      */
     private static void scenarioGiant() {
@@ -3536,17 +3536,17 @@ public final class PlayTest {
 
     /**
      * Ghast fireball (LargeFireball, decompile-verified): hitting an entity deals a
-     * flat 6 direct damage AND separately triggers a real power-1 explosion — both
+     * flat 6 direct damage AND separately triggers a real power-1 explosion, both
      * happen together, per onHitEntity (the 6 damage) plus the shared onHit's own
      * level().explode() call. Hitting a block just explodes (ProjectileCollideWith
      * BlockEvent). Before this, EntityType.FIREBALL had no collision handling of any
-     * kind anywhere in this codebase — it flew through players and blocks doing
+     * kind anywhere in this codebase, it flew through players and blocks doing
      * nothing at all. Also verifies Player.deflectProjectile: attacking an incoming
      * fireball redirects it along the player's exact look direction
      * (ProjectileDeflection.AIM_DEFLECT) instead of taking a normal hit.
      * <p>
      * Doesn't separately assert block destruction: an earlier version of this test
-     * placed "crater" material at Y+1 — which is the player's OWN standing height in
+     * placed "crater" material at Y+1, which is the player's OWN standing height in
      * this flat test world (solid ground is at Y; Y+1 is where feet normally rest),
      * so the player ended up spawned partially embedded in solid blocks, sometimes
      * taking suffocation damage that masqueraded as a passing fireball-damage check
@@ -3597,7 +3597,7 @@ public final class PlayTest {
     private static void scenarioIronGolem() {
         clearEntitiesExceptPlayer();
         // pin a definite night so the spawned zombie below never combusts (VanillaMobs.sunburn,
-        // 1 fire-tick damage/sec) before the golem's own hit lands — this scenario must be
+        // 1 fire-tick damage/sec) before the golem's own hit lands, this scenario must be
         // independently runnable via the --playtest section filter, not just as part of the
         // full ordered suite where some earlier scenario happens to leave time in a safe state.
         world.setTime(14000);
@@ -3610,10 +3610,10 @@ public final class PlayTest {
         float healthBefore = zombie.getHealth();
         // waitFor's shared 4-tick poll granularity is too coarse here: the launch velocity this
         // checks is only set on the exact hit tick, and gravity can erode or invert it again
-        // before we get to read it back — the same class of test-side real-time-wait race as
+        // before we get to read it back, the same class of test-side real-time-wait race as
         // the silverfish ambush flake earlier this session. Tick-by-tick polling narrows the
         // window a lot (was failing most isolated runs, now a rare ~1/5) but doesn't fully
-        // close it — still occasionally reads a tick or two after the real hit landed. Left
+        // close it, still occasionally reads a tick or two after the real hit landed. Left
         // as a known residual flake (real-suite runs, where this scenario isn't first to touch
         // the zombie, don't show it) rather than guessing further at the exact internal
         // ordering; needs live instrumentation next time it's caught to actually root-cause.
@@ -3640,7 +3640,7 @@ public final class PlayTest {
     /** Snow golem: fragile ranged defender, snowballs deal real damage only to blazes (0 elsewhere). */
     private static void scenarioSnowGolem() {
         clearEntitiesExceptPlayer();
-        // Away from the golem's spawn point — resetPlayer() otherwise leaves the player
+        // Away from the golem's spawn point, resetPlayer() otherwise leaves the player
         // colocated with it, and the golem's very first snowball can collide with the
         // player right at spawn (0 damage, not a blaze) and self-destruct before ever
         // reaching the intended target 3 blocks away. Same repositioning already done for
@@ -3717,13 +3717,13 @@ public final class PlayTest {
     /**
      * Raid.getNumGroups (decompile-verified): Easy 3 / Normal 5 / Hard 7 waves. Each wave's
      * composition comes from the real per-type spawnsPerWaveBeforeBonus tables plus a random
-     * per-wave bonus roll (getPotentialBonusSpawns) — real vanilla, so exact per-wave counts
+     * per-wave bonus roll (getPotentialBonusSpawns), real vanilla, so exact per-wave counts
      * aren't deterministic; each wave is checked against the real [base, base+max-bonus] range
      * instead (min/max derived straight from the decompiled tables in Raid.java's Javadoc).
      */
     private static void scenarioRaid() {
         clearEntitiesExceptPlayer();
-        // An isolated center, far from (0,0) — dozens of other scenarios build structures near
+        // An isolated center, far from (0,0), dozens of other scenarios build structures near
         // spawn, and Raid.spawnRing's ground search (Raid.topSolid) requires open air 1-2 blocks
         // above solid ground; landing a ring point on someone else's leftover portal frame/wall/
         // farm silently drops that one raider below the real deterministic per-wave minimum.
@@ -3740,7 +3740,7 @@ public final class PlayTest {
         player.teleport(center).join(); // Raid's own idle-abandonment check needs a player within 64 blocks
 
         // Raid.getNumGroups, checked directly rather than by running a real, timed 7-wave raid
-        // end to end (each wave-to-wave gap is a real 100+10-tick delay — cheap to prove once
+        // end to end (each wave-to-wave gap is a real 100+10-tick delay, cheap to prove once
         // via the exact per-wave composition run below, wasteful and timing-fragile to repeat
         // for every difficulty just to read off a wave COUNT the formula already gives for free).
         check("Easy raids run 3 waves (Raid.getNumGroups)",
@@ -3786,7 +3786,7 @@ public final class PlayTest {
 
     /**
      * Stronghold: the real branching piece-tree assembly (guaranteed to contain exactly one
-     * portal room somewhere in the tree — real vanilla's generatePieces retries until true).
+     * portal room somewhere in the tree, real vanilla's generatePieces retries until true).
      * Renders every chunk the assembled pieces intersect, then exercises the real 12-frame
      * eye-of-ender interaction against the real portal room's actual world position.
      */
@@ -3929,7 +3929,7 @@ public final class PlayTest {
     private static boolean isRaider(Entity e) {
         // WITCH added alongside Raid.java's real per-difficulty wave composition (previously
         // the raid never spawned witches at all, so this filter never needed to know about
-        // them) — omitting it here would leave witches uncounted AND unremoved by
+        // them), omitting it here would leave witches uncounted AND unremoved by
         // removeRaiders(), which would starve Raid.java's own "alive" check of ever seeing 0
         // for any wave that includes one, hanging the raid forever from that wave on.
         return e.getEntityType() == EntityType.PILLAGER || e.getEntityType() == EntityType.VINDICATOR
@@ -4007,7 +4007,7 @@ public final class PlayTest {
         hopperCart.remove();
 
         // The reverse direction: a stationary hopper pushes down into a chest minecart
-        // sitting on a rail below it — previously hopper<->minecart interop was
+        // sitting on a rail below it, previously hopper<->minecart interop was
         // one-way (only the cart's own vacuum picked up loose items).
         world.setBlock(21, y + 1, 20, Block.HOPPER.withProperty("facing", "down").withProperty("enabled", "true"));
         var hopperAboveCart = dev.pointofpressure.minecom.redstone.Hoppers.inventory(new Pos(21, y + 1, 20));
@@ -4057,7 +4057,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
 
         // breeding: two nearby villagers produce one offspring, but only with a spare bed
-        // (both are pre-fed to 12 food points here — the food half of the willingness
+        // (both are pre-fed to 12 food points here, the food half of the willingness
         // gate has its own scenario)
         var parentA = dev.pointofpressure.minecom.mobs.ai.VanillaMobs.villager(world, new Pos(10.5, Y + 1, 10.5));
         var parentB = dev.pointofpressure.minecom.mobs.ai.VanillaMobs.villager(world, new Pos(11.5, Y + 1, 10.5));
@@ -4072,8 +4072,8 @@ public final class PlayTest {
 
         // Villagers.hasSpareBed requires bedCount > nearby-villager-count (a coarse
         // "room to grow" approximation of real vanilla's per-bed-claim POI check, not
-        // something to change here — villager/breeding logic is out of scope). With 2
-        // villagers "nearby" (self-inclusive), a single bed can never satisfy 1 > 2 — this
+        // something to change here, villager/breeding logic is out of scope). With 2
+        // villagers "nearby" (self-inclusive), a single bed can never satisfy 1 > 2, this
         // was a genuine test-setup bug (found via 10/10-consistent, not flaky, reproduction
         // in isolation), not the timing race the rest of this determinism pass targets.
         // Three beds satisfies the real formula with room to spare.
@@ -4135,7 +4135,7 @@ public final class PlayTest {
 
     /**
      * Trade restocking: a farmer's wheat->emerald offer sells out after MAX_USES trades, then
-     * restocks when the villager works at its job site (composter) during the day — resetting
+     * restocks when the villager works at its job site (composter) during the day, resetting
      * uses and bumping the buy-in via demand pricing (MerchantOffer.updateDemand /
      * getModifiedCostCount, Villager.restock).
      */
@@ -4325,22 +4325,22 @@ public final class PlayTest {
         // toss 3 bread (12 food points) at one parent's feet: picked up within a sweep;
         // the other parent is fed directly so the breed check isolates the pickup path.
         // Drive pickupSweep directly instead of racing the real 10-tick scheduler (HANDOFF's
-        // flaky-villager-scenarios determinism pass) — but only wait out ItemEntity's own
+        // flaky-villager-scenarios determinism pass), but only wait out ItemEntity's own
         // 10-tick "fresh drop settles first" gate by POLLING getAliveTicks(), not a fixed
         // tick(N) sleep: tick() is real-time sleep against a real background tick loop, so
         // under load a fixed sleep can itself fall short of N real ticks (this box is a slow
-        // HDD — exactly the flakiness class HANDOFF describes). Polling the actual age is a
+        // HDD, exactly the flakiness class HANDOFF describes). Polling the actual age is a
         // narrow, reliably-bounded condition, unlike waiting on downstream AI behavior.
         ItemEntity bread = new ItemEntity(ItemStack.of(Material.BREAD, 3));
         Pos aSpawn = a.getPosition();
         bread.setInstance(world, aSpawn.add(0, 0.3, 0));
-        // Retry the sweep on every poll rather than a single shot after one age-gate wait — but
+        // Retry the sweep on every poll rather than a single shot after one age-gate wait, but
         // a real root cause behind the previous flake here wasn't timing margin at all: over a
         // long enough real-time wait, WaterAvoidingRandomStroll wanders the villager itself away
         // from the bread (reproduced via instrumentation: 12+ blocks off, dropped from
         // countFoodPointsInInventory==0 rather than a partial pickup), same "mob wandered off
         // during a real-time wait" class as the enderman flake. Pin it back to its spawn point
-        // every poll — this project's own "seeded positions ... no reliance on mob pathing luck"
+        // every poll, this project's own "seeded positions ... no reliance on mob pathing luck"
         // rule applies just as much to a passive villager collecting an item as to hostile AI.
         waitFor(() -> {
             a.teleport(aSpawn);
@@ -4352,7 +4352,7 @@ public final class PlayTest {
                 dev.pointofpressure.minecom.mobs.VillagerFood.countFoodPointsInInventory(a) >= 12);
         b.setTag(dev.pointofpressure.minecom.mobs.VillagerFood.FOOD_LEVEL, 12);
 
-        // both wander freely during the pickup window — pin them back within breeding
+        // both wander freely during the pickup window, pin them back within breeding
         // range (8 blocks) before rolling the pair check
         a.teleport(new Pos(bx + 0.5, Y + 1, bz + 0.5)).join();
         b.teleport(new Pos(bx + 2.5, Y + 1, bz + 0.5)).join();
@@ -4388,7 +4388,7 @@ public final class PlayTest {
         // the farmer via a direct pickupSweep (>=24-point excess bar) and trigger the throw via
         // a direct farmerSweep; the thrown item's actual flight arc (gravity + a 4-block launch
         // velocity toward a fixed-distance target) is real physics, not mob-pathing luck, but
-        // still an unnecessary source of test flakiness — a first pass here relied on it
+        // still an unnecessary source of test flakiness, a first pass here relied on it
         // settling within a fixed tick budget and flaked ~2/3 runs. Teleport the thrown item
         // directly onto the hungry villager instead of waiting out its trajectory, then run one
         // more pickupSweep once it's aged past the 10-tick "fresh drop settles first" gate.
@@ -4411,7 +4411,7 @@ public final class PlayTest {
         check("the farmer throws food toward the hungry villager", thrown != null);
         boolean shared = false;
         if (thrown != null) {
-            // teleport() only relocates the item — it keeps the throw's own velocity and is
+            // teleport() only relocates the item, it keeps the throw's own velocity and is
             // still subject to gravity/collision-separation physics against the villager's own
             // hitbox, both of which can nudge it back out of pickup range during the freshness-
             // gate wait below. Zero velocity AND kill gravity so it just sits still. Pin both
@@ -4441,7 +4441,7 @@ public final class PlayTest {
      * Villager <-> zombie villager (mobs/VillagerConversion.java, decompile-verified against
      * Zombie.killedEntity/convertVillagerToZombieVillager, ZombieVillager, and the reputation
      * slice of Villager/GossipType/GossipContainer, 26.2). Difficulty-scaled conversion on a
-     * zombie-family kill (Hard always, Normal a coinflip — statistical, like the dungeon
+     * zombie-family kill (Hard always, Normal a coinflip, statistical, like the dungeon
      * spawner's mob-type distribution), profession carried through both directions, the
      * golden-apple-requires-weakness gate (and that it must be the PLAIN apple, not the
      * enchanted one), and the cure's trade discount actually reaching a real trade-open.
@@ -4510,7 +4510,7 @@ public final class PlayTest {
         boolean anyZombieVillagerEasy = world.getEntities().stream().anyMatch(en -> en.getEntityType() == EntityType.ZOMBIE_VILLAGER);
         // isDead(), not isRemoved(): EntityCreature.kill() only SCHEDULES removal after a
         // real-time death-animation delay when the death isn't a conversion, so isRemoved()
-        // would need a wall-clock wait here — isDead() flips immediately and is all this
+        // would need a wall-clock wait here, isDead() flips immediately and is all this
         // check needs (a converted death instead calls remove() immediately, see
         // VillagerConversion.tryConvert, which the Hard/Normal checks above already exercise).
         check("on Easy, a zombie kill never converts the villager (it just dies)",
@@ -4616,7 +4616,7 @@ public final class PlayTest {
         check("End instance exists", end != null);
         if (end == null) return;
         // The playtest End is flat (no wired generator), so build a real VEndGen locally and drive
-        // EndCityDecorations directly — the same workaround scenarioEndGateway uses. This exercises
+        // EndCityDecorations directly, the same workaround scenarioEndGateway uses. This exercises
         // the actual decoration pipeline (marker lookup -> item frame + shulker spawns); only the
         // one-line InstanceChunkLoadEvent wiring in Bootstrap is stubbed out here.
         var endGen = new dev.pointofpressure.minecom.worldgen.vanilla.VEndGen(20260708L);
@@ -4679,7 +4679,7 @@ public final class PlayTest {
         // (onDragonDeath always uses 0,0) and leaves the blocks behind; without clearing
         // them, this kill's topSolidY lands the new portal on top of the old one, the
         // hard-coded y=65 ritual crystals miss PORTAL_Y+1, and the egg check below can
-        // pass on the STALE egg (exactly how the first v0.40 full-suite gate failed —
+        // pass on the STALE egg (exactly how the first v0.40 full-suite gate failed -
         // section runs in isolation never see it). Clear the whole podium volume first.
         for (int dx = -3; dx <= 3; dx++)
             for (int dz = -3; dz <= 3; dz++)
@@ -4784,7 +4784,7 @@ public final class PlayTest {
      * water damage at all. The baseline health must be captured immediately at spawn,
      * before any ticks run: the fix checks wet-ness every tick with a zero-length
      * initial cooldown, so the very first server tick after spawn already deals the
-     * hit — capturing "before" after a tick(2) warm-up (as an earlier version of this
+     * hit, capturing "before" after a tick(2) warm-up (as an earlier version of this
      * test did) missed that first hit as the baseline, then timed out waiting for a
      * second hit that never came once WaterAvoidingRandomStroll walked the enderman
      * off the single wet tile.
@@ -4801,7 +4801,7 @@ public final class PlayTest {
     }
 
     /**
-     * EnderMan.hurtServer (decompile-verified — see Combat.projectileHit's own
+     * EnderMan.hurtServer (decompile-verified, see Combat.projectileHit's own
      * comment): an IS_PROJECTILE-tagged hit never damages an enderman at all, dodge
      * or no dodge. Previously endermen took ordinary arrow damage like any other mob.
      */
@@ -4820,13 +4820,13 @@ public final class PlayTest {
     }
 
     /**
-     * EndermanTakeBlockGoal/EndermanLeaveBlockGoal (decompile-verified — see
+     * EndermanTakeBlockGoal/EndermanLeaveBlockGoal (decompile-verified, see
      * VanillaMobs.enderman()'s own javadoc): a real Minestom EndermanMeta carried-
      * block, picked up from a nearby ENDERMAN_HOLDABLE block (sand is in the real
      * tag) and later set back down elsewhere. Previously endermen never interacted
      * with blocks at all. This mob wanders/teleports on its own timeline, so the
      * scenario pre-loads a much wider chunk radius than usual around its spawn point
-     * first — an earlier version of this test relied only on the world's default
+     * first, an earlier version of this test relied only on the world's default
      * ±64-block pre-load and flaked once (debug instrumentation showed the enderman's
      * own undirected wander had carried it to x≈75 during the wait, past that
      * boundary into unloaded terrain that reads back as air instead of the flat
@@ -4847,12 +4847,12 @@ public final class PlayTest {
         EntityCreature enderman = Mobs.spawn("enderman", world, new Pos(bx + 0.5, Y + 1, bz + 0.5));
         var endermanMeta = (net.minestom.server.entity.metadata.monster.EndermanMeta) enderman.getEntityMeta();
         // Drive endermanBlockInteraction directly in a tight loop instead of racing real
-        // wall-clock ticks against the 1/20 roll (HANDOFF's flaky-scenarios determinism pass —
+        // wall-clock ticks against the 1/20 roll (HANDOFF's flaky-scenarios determinism pass -
         // this was previously a waitFor(..., 15000) real-time race; a first version of this
         // same fix for the 1/2000 placement roll below, tried as a wider waitFor timeout, still
         // measured a ~9% false-negative rate on pure bad luck, since a fixed real-time budget
         // is inherently probabilistic no matter how generous). A plain loop of method calls has
-        // no such budget — it either finds a hit within massive headroom or something is
+        // no such budget, it either finds a hit within massive headroom or something is
         // actually broken, and the enderman's position never drifts since nothing moves it.
         boolean picked = false;
         for (int i = 0; i < 5000 && !picked; i++) {
@@ -4869,7 +4869,7 @@ public final class PlayTest {
                 for (int dy = 0; dy <= 3; dy++) world.setBlock(bx + dx, Y + 1 + dy, bz + dz, Block.AIR);
             }
         }
-        // 1/2000 per roll (decompile-verified) — 500,000 direct-driven iterations give massive
+        // 1/2000 per roll (decompile-verified), 500,000 direct-driven iterations give massive
         // headroom over the expectation, completing in well under a second.
         boolean placed = false;
         for (int i = 0; i < 500_000 && !placed; i++) {
@@ -4920,7 +4920,7 @@ public final class PlayTest {
         check("MONSTER count respects the vanilla cap (<=70, got " + hostiles + ")", hostiles <= 70);
 
         // parallel bench at realistic MULTI-PLAYER scale: spread extra players so the
-        // spawnable-chunk set (~289/player) grows to ~1000+ chunks — the true server load.
+        // spawnable-chunk set (~289/player) grows to ~1000+ chunks, the true server load.
         clearEntitiesExceptPlayer();
         java.util.List<TestPlayer> extras = new java.util.ArrayList<>();
         int[][] offsets = {{160, 160}, {-160, 160}, {160, -160}, {-160, -160}};
@@ -5180,11 +5180,11 @@ public final class PlayTest {
      * Blast furnace / smoker (decompile-verified: data/minecraft/recipe/*.json's
      * "blasting"/"smoking" recipe types already bake in the correct halved
      * cookingtime per recipe, e.g. iron_ingot_from_blasting_raw_iron.json's
-     * cookingtime=100 vs plain smelting's 200 — so no separate speed multiplier is
+     * cookingtime=100 vs plain smelting's 200, so no separate speed multiplier is
      * needed anywhere, just recognizing the block types and picking the right recipe
      * map). Previously blast_furnace/smoker were completely non-functional: only the
      * literal "furnace" block key was ever recognized anywhere in this codebase
-     * (interact routing, tick, hopper push/pull, comparator signal) — AUDIT.md's own
+     * (interact routing, tick, hopper push/pull, comparator signal), AUDIT.md's own
      * framing ("blast furnace at 2x speed? verify constants") undersold the actual
      * gap, which was total absence, not a wrong constant.
      */
@@ -5419,7 +5419,7 @@ public final class PlayTest {
         var orb = new net.minestom.server.entity.ExperienceOrb((short) 10);
         orb.setInstance(world, player.getPosition());
         // 26.2: Player.update auto-collects intersecting orbs (cooldown-gated) and
-        // fires PickupExperienceEvent itself — dispatching one manually on top of
+        // fires PickupExperienceEvent itself, dispatching one manually on top of
         // that double-applies mending. Wait for the real pickup instead.
         boolean pickedUp = waitFor(orb::isRemoved, 3000);
         check("experience orb is auto-collected by the player", pickedUp);
@@ -5458,7 +5458,7 @@ public final class PlayTest {
         check("a full-charge iron sword hit deals the real 6 damage (got " + fullChargeDamage + ")",
                 Math.abs(fullChargeDamage - 6f) < 0.01f);
 
-        // swinging again immediately (0 ticks recharged) deals sharply diminished damage —
+        // swinging again immediately (0 ticks recharged) deals sharply diminished damage -
         // the quadratic baseDamageScaleFactor, not a linear one
         zombie.setHealth(20);
         float before2 = zombie.getHealth();
@@ -5512,15 +5512,15 @@ public final class PlayTest {
      * Sword sweep: a grounded hit also grazes a nearby entity; Sweeping Edge boosts that.
      * Formula confirmed exactly against decompiled {@code Player.doSweepAttack}:
      * {@code 1.0F + SWEEPING_DAMAGE_RATIO * baseDamage} (SWEEPING_DAMAGE_RATIO =
-     * level/(level+1) for Sweeping Edge, 0 without it) — the flat "+1" is the real vanilla
+     * level/(level+1) for Sweeping Edge, 0 without it), the flat "+1" is the real vanilla
      * base sweep constant, not an approximation. With a 6-damage iron sword: base sweep
      * (no enchant) = exactly 1.0, Sweeping Edge III = 1 + 6*0.75 = 5.5. An earlier version
-     * of this test used a zombie as the "nearby" target and measured 2.0/6.5 — a real +1
-     * discrepancy that was investigated as an "unexplained offset" — but the actual cause
+     * of this test used a zombie as the "nearby" target and measured 2.0/6.5, a real +1
+     * discrepancy that was investigated as an "unexplained offset", but the actual cause
      * was a test-environment confound, not a formula bug: {@code VanillaMobs.sunburn()}'s
      * scheduled task fires an immediate first tick (Minestom's {@code .repeat()} runs tick
      * 0 right away), so a zombie spawned in this flat, sky-exposed test world takes a
-     * coincidental 1.0 sunburn hit in the very same tick window as the sweep hit — two
+     * coincidental 1.0 sunburn hit in the very same tick window as the sweep hit, two
      * unrelated events landing on the same entity. Switched the "nearby" target to a cow
      * (immune to sunburn) to remove the confound and assert the real, exact values.
      */
@@ -5571,7 +5571,7 @@ public final class PlayTest {
         // VanillaMobs.maybeEquipZombieWeapon rolls a 1% (5% on Hard) chance to spawn holding a
         // sword/spear/shovel, which would otherwise inflate this "unarmored" baseline hit from
         // the vanilla-bare 3 damage up to 6.5 (HANDOFF flake: two prior runs measured exactly
-        // 3.0, one measured 6.5 — a sword-equipped zombie, not a real regression). Strip its
+        // 3.0, one measured 6.5, a sword-equipped zombie, not a real regression). Strip its
         // held item so the measurement is deterministic regardless of that roll.
         zombie.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.AIR);
         // unarmored hit
@@ -5615,7 +5615,7 @@ public final class PlayTest {
 
         EntityCreature normal = Mobs.spawn("zombie", world, at);
         // VanillaMobs.maybeBabyZombie gives every spawned zombie a natural 5% chance of
-        // coming out as a baby on its own — force it off here so this "normal" control
+        // coming out as a baby on its own, force it off here so this "normal" control
         // can't randomly collide with the explicit-baby case below and make normalXp ==
         // babyXp (seen twice in a row across full-suite runs: ThreadLocalRandom's state
         // at this exact point is deterministic given the fixed scenario order, so an
@@ -5776,7 +5776,7 @@ public final class PlayTest {
      * ProjectileWeaponItem.getHeldProjectile (decompile-verified): a bow/crossbow
      * checks the OFFHAND for a valid projectile before falling back to scanning the
      * general inventory. Previously Bow.consumeArrow and Crossbow.hasArrow/
-     * consumeArrow only ever scanned the general inventory — an arrow held in the
+     * consumeArrow only ever scanned the general inventory, an arrow held in the
      * offhand (with none anywhere else) was invisible to both, so a bow couldn't
      * fire at all and a crossbow couldn't even start loading.
      */
@@ -5919,7 +5919,7 @@ public final class PlayTest {
                         + tippedBefore + " -> " + countHeld(player, Material.TIPPED_ARROW) + ")",
                 arrow1 != null && countHeld(player, Material.TIPPED_ARROW) == tippedBefore - 1);
         // force the hit deterministically (real flight/collision timing is this project's
-        // established flake class, see CLAUDE.md — this is testing Combat.projectileHit's
+        // established flake class, see CONVENTIONS.md, this is testing Combat.projectileHit's
         // effect application, not projectile flight physics)
         EventDispatcher.call(new net.minestom.server.event.entity.projectile.ProjectileCollideWithEntityEvent(
                 arrow1, zombie.getPosition(), zombie));
@@ -5966,7 +5966,7 @@ public final class PlayTest {
                         || t.potion().effect() == net.minestom.server.potion.PotionEffect.GLOWING));
         clearEntitiesExceptPlayer();
 
-        // crossbow: the tipped arrow is consumed at load() time but fired at shoot() time —
+        // crossbow: the tipped arrow is consumed at load() time but fired at shoot() time -
         // its identity must survive riding the crossbow ItemStack's own tags in between.
         player.getInventory().clear();
         player.setItemInMainHand(ItemStack.of(Material.CROSSBOW));
@@ -6027,7 +6027,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
         // pin a definite night: this scenario never set its own time, so a spawned zombie
         // could combust in daylight (VanillaMobs.sunburn, 1 fire-tick damage/sec) before the
-        // real melee hit below ever lands — the exact same root cause confirmed and fixed for
+        // real melee hit below ever lands, the exact same root cause confirmed and fixed for
         // scenarioIronGolem's identical "took 1.0" symptom earlier this session, found by
         // recognizing the matching damage value rather than re-guessing at setInstance timing.
         world.setTime(14000);
@@ -6039,7 +6039,7 @@ public final class PlayTest {
         // (VanillaMobs.maybeEquipArmor) as a defensive measure.
         EntityCreature zombie = Mobs.spawn("zombie", world, new Pos(0.5, Y + 1, 1.5));
         // a real tick between spawn and the attack below, matching how virtually every other
-        // scenario in this suite naturally has SOME gap here — this is the one path that
+        // scenario in this suite naturally has SOME gap here, this is the one path that
         // attacks in the exact same instant a mob spawns. Cheap, harmless either way, kept as
         // a defensive measure alongside the real fix above.
         tick(1);
@@ -6048,7 +6048,7 @@ public final class PlayTest {
         }
         player.setItemInMainHand(ItemStack.of(Material.TRIDENT));
         // the trident's real -2.9 attack_speed penalty gives it a slow (~18gt) charge-up, well
-        // past the single tick() above — pin full charge so the >=7 threshold below isn't
+        // past the single tick() above, pin full charge so the >=7 threshold below isn't
         // measuring a half-charged swing instead of the trident's actual damage.
         dev.pointofpressure.minecom.mobs.Combat.resetAttackCharge(player);
         float healthBefore = zombie.getHealth();
@@ -6099,7 +6099,7 @@ public final class PlayTest {
         player.setVelocity(net.minestom.server.coordinate.Vec.ZERO);
 
         // riptide on dry land: the whole release is a no-op (real vanilla: can't throw a riptide trident on dry land).
-        // Force weather off explicitly — the background WeatherCycle keeps running for the whole
+        // Force weather off explicitly, the background WeatherCycle keeps running for the whole
         // suite, so "dry land" must not rely on it happening to not be raining right now.
         dev.pointofpressure.minecom.survival.WeatherCycle.setRaining(world, false);
         player.teleport(new Pos(0.5, Y + 1, 0.5, 0, 0)).join();
@@ -6118,7 +6118,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
 
         // impaling: bonus damage only against an aquatic-tagged target, not a land mob.
-        // Re-anchor position/aim/velocity — the riptide sub-tests above may have displaced
+        // Re-anchor position/aim/velocity, the riptide sub-tests above may have displaced
         // the player via a real physics push, and a drifted throw origin would just miss.
         // Cod is spawned at the trident's flat eye-height trajectory (not just ground level,
         // like the taller zombie targets elsewhere) since a short fish hitbox sitting at
@@ -6191,7 +6191,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
 
         // a struck villager converts directly to a witch (Villager.thunderHit: unconditional,
-        // no damage/fire applied — replaces it entirely, not an additional effect)
+        // no damage/fire applied, replaces it entirely, not an additional effect)
         EntityCreature villager = dev.pointofpressure.minecom.mobs.ai.VanillaMobs.villager(world, new Pos(3.5, Y + 1, 0.5));
         dev.pointofpressure.minecom.survival.Lightning.strikeAt(world, 3.5, 0.5);
         boolean becameWitch = waitFor(() -> villager.isRemoved()
@@ -6267,7 +6267,7 @@ public final class PlayTest {
      * FlowingFluid.getSpread/getSlopeDistance (26.2, decompile-verified): sideways spread is
      * weighted toward the nearest hole within getSlopeFindDistance blocks, not spread evenly in
      * every open direction. A source sits between two floor gaps ("holes") at different
-     * distances — 2 blocks east, 4 blocks west, both within water's search distance of 4 — so a
+     * distances, 2 blocks east, 4 blocks west, both within water's search distance of 4, so a
      * single deterministic spread step (one debugTick, no live-timing race) should only fill the
      * nearer (east) side; the farther (west) side and the two untouched perpendicular directions
      * must stay untouched. scenarioWater's open-diamond count above is the regression check for
@@ -6320,12 +6320,12 @@ public final class PlayTest {
     private static void scenarioFarming() {
         BlockVec ground = new BlockVec(15, Y, -15);
         world.setBlock(ground, Block.GRASS_BLOCK);
-        // HoeItem only tills when the block directly above is air (Farming.useOnBlock) — this
+        // HoeItem only tills when the block directly above is air (Farming.useOnBlock), this
         // scenario's own grass-bonemeal setup further down (world.setBlock(..., Y + 1, ..., AIR))
         // already pins that precondition explicitly instead of assuming a fresh coordinate starts
         // clear; this earliest till in the function was missing the same pin, so any residual
         // non-air block left at this position by whatever ran earlier in a full-suite run (this
-        // coordinate is otherwise untouched by this scenario in isolation — 25/25 clean reruns of
+        // coordinate is otherwise untouched by this scenario in isolation, 25/25 clean reruns of
         // just "farming full cycle" confirm the till logic itself is correct) silently no-ops the
         // till and cascades into both the seed-planting and bone-meal checks right after it.
         world.setBlock(15, Y + 1, -15, Block.AIR);
@@ -6345,7 +6345,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
 
         // sapling bonemeal (SaplingBlock.performBonemeal -> advanceTree, decompile-verified):
-        // real vanilla needs TWO applications to grow a tree, not one — the first just cycles
+        // real vanilla needs TWO applications to grow a tree, not one, the first just cycles
         // stage 0->1, matching the same two-stage climb random ticks use
         BlockVec saplingPos = new BlockVec(18, Y + 1, -15);
         world.setBlock(saplingPos, Block.OAK_SAPLING.withProperty("stage", "0"));
@@ -6419,7 +6419,7 @@ public final class PlayTest {
 
         // BedBlock.useWithoutItem's real gate is night OR thundering, NOT plain rain. Checked
         // via the ABSOLUTE time delta (not time%24000, which can't distinguish "still early in
-        // the same day" from "wrapped to the start of the next one" — both look small mod 24000).
+        // the same day" from "wrapped to the start of the next one", both look small mod 24000).
         world.setTime(1000); // broad daylight
         world.setWeather(net.minestom.server.instance.Weather.RAIN);
         BlockVec rainFoot = new BlockVec(-8, Y + 1, -5);
@@ -6439,12 +6439,12 @@ public final class PlayTest {
         world.setBlock(rainFoot, Block.AIR);
         world.setBlock(rainFoot.add(0, 0, -1), Block.AIR);
 
-        // BedBlock.useWithoutItem: BED_RULE.explodes() outside the overworld — power 5.0F,
+        // BedBlock.useWithoutItem: BED_RULE.explodes() outside the overworld, power 5.0F,
         // and BOTH halves are removed, not just the one clicked.
         var nether = dev.pointofpressure.minecom.Bootstrap.netherOf(world);
         int nx = 220, ny = 60, nz = 220;
         // Explosions.explode's blast radius reaches ~16 blocks out, which can cross into
-        // chunks nothing else has ever touched — force-load a wide enough area first, or
+        // chunks nothing else has ever touched, force-load a wide enough area first, or
         // Redstone.tick's queue throws NPE("Unloaded chunk") on a neighbor-changed position
         // outside it and PERMANENTLY kills the shared redstone scheduler for every later
         // scenario in the suite (real production servers never hit this: players naturally
@@ -6520,7 +6520,7 @@ public final class PlayTest {
         tick(2);
         long beforeCow = world.getTime();
         interact(foot);
-        check("a nearby cow — a real vanilla Mob, NOT a Monster subclass — does not deny sleep",
+        check("a nearby cow, a real vanilla Mob, NOT a Monster subclass, does not deny sleep",
                 world.getTime() - beforeCow > 5000);
         cow.remove();
         world.setTime(14000);
@@ -6541,7 +6541,7 @@ public final class PlayTest {
         resetPlayer();
     }
 
-    /** Totems.java: real event flow via player.damage(), not a hand-built EntityDamageEvent —
+    /** Totems.java: real event flow via player.damage(), not a hand-built EntityDamageEvent -
      *  exercises Combat's own armor/resistance reduction feeding into Totems' listener exactly
      *  the way Bootstrap registers them (see Totems.java's class doc on registration order). */
     private static void scenarioTotem() {
@@ -6551,18 +6551,18 @@ public final class PlayTest {
         player.damage(net.minestom.server.entity.damage.DamageType.GENERIC, 5f);
         // No tick() here, deliberately: Totems.checkDeathProtection runs synchronously inside
         // player.damage()'s own EntityDamageEvent dispatch (cancel, consume the totem,
-        // player.setHealth(1f), grant the 3 effects — all direct calls, Entity.addEffect has no
+        // player.setHealth(1f), grant the 3 effects, all direct calls, Entity.addEffect has no
         // queueing, see Entity.java's own addEffect: straight list mutation), so every one of
         // these checks is already true the instant damage() returns. A tick() used to run here
-        // anyway, which bought Potions.tickEffects — a GLOBAL scheduled task
+        // anyway, which bought Potions.tickEffects, a GLOBAL scheduled task
         // (MinecraftServer.getSchedulerManager()...repeat(TaskSchedule.tick(25)), Potions.java)
-        // that heals +1 HP for ANY player with Regeneration active — a free chance to fire in
+        // that heals +1 HP for ANY player with Regeneration active, a free chance to fire in
         // the exact window between the totem's setHealth(1f) and this assertion, since the totem
         // itself just granted Regeneration II. Root-caused 2026-07-18 fragile-check hardening:
         // reproduced under load with a DIAG print, health landed at 2.0 (totem correctly
-        // consumed, Regeneration correctly granted — an unrelated background scheduler
+        // consumed, Regeneration correctly granted, an unrelated background scheduler
         // collision, not a Totems.java bug). Removing the needless tick() closes the window
-        // instead of masking it (CLAUDE.md rule 8: state gates, not wider tolerances).
+        // instead of masking it (CONVENTIONS.md rule 8: state gates, not wider tolerances).
         check("a lethal hit with a totem in the main hand survives at 1 HP instead of dying",
                 !player.isDead() && player.getHealth() == 1f);
         check("the totem is consumed (main hand now empty)", player.getItemInMainHand().isAir());
@@ -6607,13 +6607,13 @@ public final class PlayTest {
     }
 
     /** Spyglass.java: Minestom's own UseItemListener already special-cases Material.SPYGLASS
-     *  for the animation/duration (see Spyglass.java's class doc) — this exercises only what
+     *  for the animation/duration (see Spyglass.java's class doc), this exercises only what
      *  the product code owns, the two sounds, real vanilla's "except the acting player"
-     *  broadcast (verified against decompiled Entity.playSound/ServerLevel.playSeededSound —
+     *  broadcast (verified against decompiled Entity.playSound/ServerLevel.playSeededSound -
      *  see Spyglass.java's class doc) needs a SECOND connected player to observe, since the
      *  acting player is specifically who does NOT get the packet. Instance.playSoundExcept
      *  goes through Minestom's grouped-packet path (ServerFlag.GROUPED_PACKET), which wraps
-     *  the real ServerPacket in a CachedPacket — {@link #lastSound} unwraps it, the same way
+     *  the real ServerPacket in a CachedPacket, {@link #lastSound} unwraps it, the same way
      *  scenarioMap's FakeConnection.lastOfType technique works one layer down. */
     private static void scenarioSpyglass() {
         resetPlayer();
@@ -6700,7 +6700,7 @@ public final class PlayTest {
      * Container. Right-clicking empty-handed and not sneaking rides it (same as a
      * plain boat); sneaking (or when it already has a rider) opens the inventory
      * instead. Breaking it spills the stored contents. Previously chest boats didn't
-     * exist as a distinct item/entity at all — a chest boat item would fall through
+     * exist as a distinct item/entity at all, a chest boat item would fall through
      * to no-op (not even matched by the plain BOATS map).
      */
     private static void scenarioChestBoat() {
@@ -6779,7 +6779,7 @@ public final class PlayTest {
             tick(4);
         }
         // reward tables are consumables (bread/cooked_chicken/baked_potato/potion) or the
-        // trial key — distinct from zombie corpse drops, so the fight can't false-positive
+        // trial key, distinct from zombie corpse drops, so the fight can't false-positive
         java.util.Set<Material> rewardItems = java.util.Set.of(Material.BREAD, Material.COOKED_CHICKEN,
                 Material.BAKED_POTATO, Material.POTION, Material.TRIAL_KEY);
         boolean rewarded = waitFor(() -> world.getEntities().stream().anyMatch(e -> e instanceof ItemEntity item
@@ -6791,7 +6791,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
 
         // persistence: SPAWNER_DEFS re-derives from chunk regeneration (untouched by wipe),
-        // but SpawnerData's progress and the block's own state property do not — a save/wipe/
+        // but SpawnerData's progress and the block's own state property do not, a save/wipe/
         // reload must NOT reset a mid-cooldown spawner back to waiting_for_players
         var trialBase = java.nio.file.Path.of("target", "playtest-trial-persist");
         dev.pointofpressure.minecom.Persist.setBaseDirForTest(trialBase, world);
@@ -6824,7 +6824,7 @@ public final class PlayTest {
                 && !"unlocking".equals(prop(vx, Y + 1, sz, "vault_state")), 15000);
         clearEntitiesExceptPlayer();
 
-        // persistence: rewardedPlayers MUST survive a restart — real vanilla's "one unlock per
+        // persistence: rewardedPlayers MUST survive a restart, real vanilla's "one unlock per
         // player, ever" guarantee would otherwise let a restart re-open an already-claimed vault
         dev.pointofpressure.minecom.Persist.save();
         dev.pointofpressure.minecom.Persist.wipeAdaptersForTest();
@@ -7004,8 +7004,8 @@ public final class PlayTest {
     }
 
     /**
-     * Drives {@code VFeature.testPlaceMonsterRoom} — real production dungeon-generation code,
-     * not a stub — against a hand-carved solid-stone room in the live world. Each candidate
+     * Drives {@code VFeature.testPlaceMonsterRoom}, real production dungeon-generation code,
+     * not a stub, against a hand-carved solid-stone room in the live world. Each candidate
      * seed's xr/zr roll is predicted first via a throwaway {@code XWorldgenRandom} seeded
      * identically to the one that actually drives placement (both are pure functions of the
      * seed, so the prediction is exact), which lets the carve guarantee the validity gate's
@@ -7036,8 +7036,8 @@ public final class PlayTest {
                     public int worldSurfaceHeight(int x, int z) { return 0; }
                 };
 
-        // VFeature's tag/JSON data don't depend on the seed this generator was built with —
-        // testPlaceMonsterRoom takes its own XWorldgenRandom per call — so one VanillaGen is
+        // VFeature's tag/JSON data don't depend on the seed this generator was built with -
+        // testPlaceMonsterRoom takes its own XWorldgenRandom per call, so one VanillaGen is
         // reused across every trial instead of rebuilding (and re-parsing its worldgen JSON) 80 times.
         var gen = new dev.pointofpressure.minecom.worldgen.vanilla.VanillaGen(1L);
         var features = gen.features();
@@ -7050,7 +7050,7 @@ public final class PlayTest {
         for (long trySeed = 20260714_001L; trySeed < 20260714_001L + 80; trySeed++) {
             var probe = dev.pointofpressure.minecom.worldgen.vanilla.VFeature.testRandom(trySeed);
             int xr = probe.nextInt(2) + 2;
-            probe.nextInt(2); // zr — not needed to pick the opening face, but must be drawn to keep the probe's own state irrelevant beyond xr
+            probe.nextInt(2); // zr, not needed to pick the opening face, but must be drawn to keep the probe's own state irrelevant beyond xr
             int maxX = xr + 1;
 
             for (int dx = -5; dx <= 5; dx++) {
@@ -7101,22 +7101,22 @@ public final class PlayTest {
         int total = zombie + skeleton + spider;
         check("dungeon: every registered spawner mob is one of skeleton/zombie/spider (" + total + "/" + trials + " accounted for)",
                 total == trials && total > 0);
-        check("dungeon: mob weights favor zombie 2:1 over skeleton and spider individually (MOBS={skeleton,zombie,zombie,spider}) — "
+        check("dungeon: mob weights favor zombie 2:1 over skeleton and spider individually (MOBS={skeleton,zombie,zombie,spider}), "
                         + "zombie=" + zombie + " skeleton=" + skeleton + " spider=" + spider,
                 total >= 20 && zombie > skeleton && zombie > spider);
 
         clearEntitiesExceptPlayer();
     }
 
-    /** Carves a fully-enclosed 11x11x5 dark room (walls/floor/roof solid, interior air) centered at (cx, by+1, cz) — large enough to contain BaseSpawner's default spawnRange=4 roll. */
+    /** Carves a fully-enclosed 11x11x5 dark room (walls/floor/roof solid, interior air) centered at (cx, by+1, cz), large enough to contain BaseSpawner's default spawnRange=4 roll. */
     /**
-     * Dug room around a spawner placed at {@code (cx, by+1, cz)} — dy range is one deeper than
+     * Dug room around a spawner placed at {@code (cx, by+1, cz)}, dy range is one deeper than
      * the strict minimum (-2..3, not -1..3) so ALL THREE of BaseSpawner.attemptSpawn's real y
      * offsets (rng.nextInt(3)-1 relative to the spawner, i.e. dy -1/0/+1 from it) land in open
      * cave_air, not the wall. A -1..3 room (floor one block below the spawner) put the wall
      * exactly at the spawner's own y-1 offset, silently discarding 1/3 of every burst's attempts
      * to an automatic noCollision fail (VNaturalSpawner.noCollision requires both y and y+1 non-
-     * full) that real vanilla dungeons never hit (their floor sits well below the spawn range) —
+     * full) that real vanilla dungeons never hit (their floor sits well below the spawn range) -
      * root cause of the classic-spawner burst-size check's flake, not a timing race (see
      * scenarioClassicSpawner and AUDIT.md's setInstance/.join() note).
      */
@@ -7145,7 +7145,7 @@ public final class PlayTest {
             dev.pointofpressure.minecom.Difficulty.set(difficulty);
             resetPlayer();
             // a bare zombie (attributes only, no AI brain) so exactly one controlled
-            // hit reaches the player — this check is about the damage scaling alone
+            // hit reaches the player, this check is about the damage scaling alone
             var zombie = new EntityCreature(EntityType.ZOMBIE);
             zombie.getAttribute(net.minestom.server.entity.attribute.Attribute.ATTACK_DAMAGE).setBaseValue(3);
             zombie.setInstance(world, new Pos(8.5, Y + 1, 0.5)).join();
@@ -7200,7 +7200,7 @@ public final class PlayTest {
     /**
      * Daylight detector: 15 at clear noon, a reduced sun-angle-scaled reading mid-morning,
      * 0 at night; rain dims it; inverting turns it into a night sensor reading 11 at midnight
-     * (night sky brightness is 4, not 0 — vanilla's skyDarken floor).
+     * (night sky brightness is 4, not 0, vanilla's skyDarken floor).
      */
     private static void scenarioDaylightDetector() {
         int y = Y + 1, z = 64;
@@ -7297,7 +7297,7 @@ public final class PlayTest {
     /**
      * TrappedChestBlock.isSignalSource/getSignal (decompile-verified): unlike a plain chest
      * (never a redstone signal source), a trapped chest powers redstone directly, in every
-     * direction, equal to its live player-viewer count clamped 0-15 — no comparator required.
+     * direction, equal to its live player-viewer count clamped 0-15, no comparator required.
      * It's still readable by a comparator for item fullness exactly like a plain chest, since
      * that's a separate container-comparator mechanic TrappedChestBlockEntity also implements.
      */
@@ -7344,7 +7344,7 @@ public final class PlayTest {
     /**
      * ChestBlock.getStateForPlacement/getChestType (decompile-verified): placing a chest next to
      * an existing single, same-facing chest auto-merges them into a left/right pair sharing ONE
-     * 54-slot Container (DoubleBlockCombiner) — not two independent 27-slot inventories. Breaking
+     * 54-slot Container (DoubleBlockCombiner), not two independent 27-slot inventories. Breaking
      * either half spills the WHOLE merged inventory and resets the surviving half back to single.
      */
     private static void scenarioDoubleChest() {
@@ -7528,7 +7528,7 @@ public final class PlayTest {
 
     /**
      * ShulkerBoxBlock/ShulkerBoxBlockEntity (decompile-verified): the one container whose
-     * contents travel with the ITEM, not the block position — surviving a break-and-replace
+     * contents travel with the ITEM, not the block position, surviving a break-and-replace
      * round trip via DataComponents.CONTAINER, unlike every other container in this project.
      */
     private static void scenarioShulkerBox() {
@@ -7903,7 +7903,7 @@ public final class PlayTest {
     /**
      * Vibration emission tap coverage (ContainerOpenersCounter/DoorBlock/LivingEntity,
      * decompile-verified): container open/close (chest, door open/close, eating, and
-     * drinking a potion all reach a nearby sensor — the "diffuse gap" HANDOFF flagged
+     * drinking a potion all reach a nearby sensor, the "diffuse gap" HANDOFF flagged
      * (10+ call sites across Containers/Furnaces/ShulkerBoxes/Brewing/Redstone/Survival/
      * Potions). Same distance (4 blocks) as scenarioSculkSensor's note-block case, so the
      * same expected power (9) applies throughout.
@@ -7992,12 +7992,12 @@ public final class PlayTest {
         // A dispensed animal is a live mob, and VanillaMobs.animal wires it a
         // WaterAvoidingRandomStroll goal that can start walking within a tick or two of the
         // spawn. Polling for the pig's CURRENT position therefore races its own AI: measured,
-        // a dispensed pig leaves the block in front after as little as 161ms — inside waitFor's
-        // own 200ms poll gap — and then keeps wandering, so the whole 3s window fails. (That
+        // a dispensed pig leaves the block in front after as little as 161ms, inside waitFor's
+        // own 200ms poll gap, and then keeps wandering, so the whole 3s window fails. (That
         // race, not an unjoined setInstance future, is the dispensed-animal-spawn flake: the
         // pig is confirmed present in world.getEntities() synchronously at spawn, because the
         // dispenser's own rs() has already force-loaded the target chunk.) Latch where the pig
-        // was SPAWNED instead — that is what "places a pig in front" actually asserts, it is
+        // was SPAWNED instead, that is what "places a pig in front" actually asserts, it is
         // exact rather than a +/-1 box, and unlike a live position it cannot decay.
         var pigSpawn = new java.util.concurrent.atomic.AtomicReference<Pos>();
         var pigListener = net.minestom.server.event.EventListener.of(
@@ -8137,7 +8137,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
 
         // fall-distance reset: arm a high "highest point" the way a real fall would, then land
-        // the pearl far below — without the reset this would wrongly charge fall damage too on
+        // the pearl far below, without the reset this would wrongly charge fall damage too on
         // the next ground-contact move.
         player.setHealth(20);
         player.teleport(new Pos(bx + 0.5, Y + 1, bz + 0.5, 0f, 0f)).join();
@@ -8202,7 +8202,7 @@ public final class PlayTest {
         // matching scenarioEquipmentDropChance's confidence bar for its own 8.5% roll.
         int trials = 110;
         for (int i = 0; i < trials; i++) {
-            player.setHealth(20f); // each landing deals 5 real damage — must survive to be "allowed to teleport"
+            player.setHealth(20f); // each landing deals 5 real damage, must survive to be "allowed to teleport"
             player.teleport(new Pos(bx + 0.5, Y + 1, bz + 0.5, 0f, 0f)).join();
             player.setItemInMainHand(ItemStack.of(Material.ENDER_PEARL, 1));
             EventDispatcher.call(new net.minestom.server.event.player.PlayerUseItemEvent(
@@ -8317,7 +8317,7 @@ public final class PlayTest {
         var base = java.nio.file.Path.of("target", "playtest-persist");
         dev.pointofpressure.minecom.Persist.setBaseDirForTest(base, world);
 
-        // chest holding a custom-named item — proves full NBT fidelity survives
+        // chest holding a custom-named item, proves full NBT fidelity survives
         String chestKey = "50," + (Y + 1) + "," + z;
         world.setBlock(50, Y + 1, z, Block.CHEST);
         interact(new BlockVec(50, Y + 1, z));
@@ -8394,7 +8394,7 @@ public final class PlayTest {
         dev.pointofpressure.minecom.blocks.FireSpread.track(new Vec(80, Y + 1, z));
 
         // item frame + armor stand (Tier 3 batch 3): neither is an EntityCreature, so
-        // RegionStore.collectMobs never sees them — they need their own decoration sweep.
+        // RegionStore.collectMobs never sees them, they need their own decoration sweep.
         Entity persistFrame = dev.pointofpressure.minecom.blocks.ItemFrames.spawnAt(world,
                 new Pos(82.5, Y + 1.5, z + 0.5), net.minestom.server.utils.Direction.WEST, EntityType.ITEM_FRAME);
         persistFrame.editEntityMeta(net.minestom.server.entity.metadata.other.ItemFrameMeta.class, meta -> {
@@ -8531,7 +8531,7 @@ public final class PlayTest {
         int z = 245;
         world.setTime(1000); // day: grass spread needs brightness >= 9 above
         dev.pointofpressure.minecom.survival.WeatherCycle.setRaining(world, false);
-        // the live dispatch only ticks chunks within 8 of a player — stand nearby
+        // the live dispatch only ticks chunks within 8 of a player, stand nearby
         player.teleport(new Pos(56.5, Y + 1, z + 0.5)).join();
         tick(2);
 
@@ -8720,7 +8720,7 @@ public final class PlayTest {
         rs(86, Y, z, Block.AIR);
 
         // sapling growth (SaplingBlock.randomTick/advanceTree): light gate, then a two-stage
-        // climb — stage 0->1 on the first successful roll, the actual tree only on a second
+        // climb, stage 0->1 on the first successful roll, the actual tree only on a second
         // one against the now-stage-1 sapling
         rs(90, Y + 1, z, Block.OAK_SAPLING.withProperty("stage", "0"));
         boolean flippedStage = false;
@@ -8760,7 +8760,7 @@ public final class PlayTest {
     }
 
     /**
-     * Happy Ghast (docs/HANDOFF.md spec): the rideable flying mount — a
+     * Happy Ghast (docs/HANDOFF.md spec): the rideable flying mount, a
      * harness equips the body slot from the hand, right-click mounts through
      * Minestom's passenger API, rider inputs steer it, sneak dismounts.
      */
@@ -8832,12 +8832,12 @@ public final class PlayTest {
         check("comparator reads a distance-scaled signal while linked",
                 dev.pointofpressure.minecom.blocks.CreakingHearts.comparatorSignal(new Vec(50, Y + 2, z)) > 0);
 
-        // activation needs the gaze within 12 blocks — step up to it first
+        // activation needs the gaze within 12 blocks, step up to it first
         Pos cp0 = creakingEntity.getPosition();
         player.teleport(new Pos(cp0.x() + 6, Y + 1, cp0.z() + 0.5, 90f, 0f)).join();
         tick(2);
 
-        // stare at it (re-aim each poll — it may wander) -> frozen
+        // stare at it (re-aim each poll, it may wander) -> frozen
         boolean froze = false;
         for (int i = 0; i < 40 && !froze; i++) {
             Pos cp = creakingEntity.getPosition(), pp = player.getPosition();
@@ -8868,7 +8868,7 @@ public final class PlayTest {
         }, 4000);
         check("the hurt call grows resin clumps on the pale-oak trunk", resin);
 
-        // look away -> unfreezes (compute the actual away-facing yaw — a fixed
+        // look away -> unfreezes (compute the actual away-facing yaw, a fixed
         // yaw 90 faces WEST, i.e. back toward the creaking the player stepped
         // up to at cp0.x()+6, so the gaze never actually left it)
         Pos cpNow = creakingEntity.getPosition();
@@ -8927,7 +8927,7 @@ public final class PlayTest {
         // resolved on THIS thread, not that the server tick thread can't run the mob's own
         // scheduler task (and roll a same-tick merge) in the gap between join() returning and this
         // check's world.getEntities() read. A live-entity-list sample can't tell "never spawned"
-        // apart from "spawned and already merged away" — an EntitySpawnEvent listener can, the
+        // apart from "spawned and already merged away", an EntitySpawnEvent listener can, the
         // same state-gate idiom the silk-touch diagnostic below already uses for exactly this
         // reason: it captures the ambush the instant it's dispatched, independent of whatever the
         // mob's goals do to it afterward.
@@ -8948,7 +8948,7 @@ public final class PlayTest {
 
         // Standing diagnostic for the silk-touch-ambush-contamination flake (HANDOFF): a stray
         // silverfish shows up here roughly once in several hundred runs, far too rarely to catch
-        // on demand — 500+ deliberate reruns have never reproduced it. So instead of hunting it,
+        // on demand, 500+ deliberate reruns have never reproduced it. So instead of hunting it,
         // this arms the check to explain ITSELF the next time it fires, in whoever's run that is.
         // The one question that splits the remaining hypotheses is whether the stray is a FRESH
         // spawn during the silk window (something really did call spawnInfestation, so the
@@ -9019,7 +9019,7 @@ public final class PlayTest {
         // real 20gt countdown: the natural wait above gives any released silverfish real time
         // to roll into its own SilverfishMergeWithStone goal and vanish into the flat test
         // world's own solid floor before a count-based check gets to see it (the same blind
-        // spot as the merge-into-stone determinism fix earlier) — zero elapsed real time here
+        // spot as the merge-into-stone determinism fix earlier), zero elapsed real time here
         // closes that window instead.
         rs(62, Y + 1, z, Block.INFESTED_COBBLESTONE);
         rs(64, Y + 1, z, Block.INFESTED_STONE);
@@ -9046,7 +9046,7 @@ public final class PlayTest {
                 waitFor(merger::isRemoved, 15000));
         // 6 candidate directions roll uniformly (VanillaMobs.SilverfishMergeWithStone.DIRECTIONS):
         // the 4 built walls above, but also straight down onto the flat world's own solid floor
-        // (always a valid stone target here, same as any other position in this test world) —
+        // (always a valid stone target here, same as any other position in this test world) -
         // only straight up has nothing infestable, so 5 of 6 rolls can actually convert a block.
         boolean converted = "infested_stone".equals(blockKey(65, Y, z));
         for (int dy = 1; dy <= 2 && !converted; dy++) {
@@ -9132,7 +9132,7 @@ public final class PlayTest {
         biter.remove();
         var tinyMagma = dev.pointofpressure.minecom.mobs.ai.VanillaMobs.magmaCube(
                 world, new Pos(58.5, Y + 1, z + 0.5), 1);
-        check("tiny magma cube: armor 3, attack 3 (size+2 — still bites unlike tiny slimes)",
+        check("tiny magma cube: armor 3, attack 3 (size+2, still bites unlike tiny slimes)",
                 tinyMagma.getAttributeValue(net.minestom.server.entity.attribute.Attribute.ARMOR) == 3.0
                         && tinyMagma.getAttributeValue(net.minestom.server.entity.attribute.Attribute.ATTACK_DAMAGE) == 3.0);
         tinyMagma.remove();
@@ -9144,7 +9144,7 @@ public final class PlayTest {
     /**
      * Sulfur cube split-on-death (SulfurCube.getSplitCount/AbstractCubeMob.remove,
      * 26.2 decompile-verified): unlike slime/magma cube's 2+rand(3)-children
-     * ladder, sulfur cube always splits into exactly 2 half-size children — and
+     * ladder, sulfur cube always splits into exactly 2 half-size children, and
      * since its size ladder is only {1,2} (MIN_SIZE/MAX_SIZE), that first split
      * is also always the terminal one.
      */
@@ -9169,7 +9169,7 @@ public final class PlayTest {
                 .filter(e -> e.getEntityType() == EntityType.SULFUR_CUBE && !((EntityCreature) e).isDead())
                 .forEach(e -> ((EntityCreature) e).kill());
         tick(10);
-        check("size-1 sulfur cubes die without splitting (terminal — MIN_SIZE=1)", world.getEntities().stream()
+        check("size-1 sulfur cubes die without splitting (terminal, MIN_SIZE=1)", world.getEntities().stream()
                 .noneMatch(e -> e.getEntityType() == EntityType.SULFUR_CUBE && !((EntityCreature) e).isDead()));
         clearEntitiesExceptPlayer();
         resetPlayer();
@@ -9181,7 +9181,7 @@ public final class PlayTest {
      * BODY slot assigns whichever archetype's real item tag it matches, applying that
      * archetype's real attribute modifiers (mobs/SulfurCubes.java, new this pass). Exercises
      * {@code SulfurCubes.equipBody} directly rather than through a player-facing swallow
-     * interaction — that interaction doesn't exist yet (AUDIT.md), this pass is the data model
+     * interaction, that interaction doesn't exist yet (AUDIT.md), this pass is the data model
      * + assignment + stats only.
      */
     private static void scenarioSulfurCubeArchetype() {
@@ -9199,8 +9199,8 @@ public final class PlayTest {
         // stored as float same as vanilla's own decompiled constants) with no clamp-floor risk
         // at a typical base of 0.0, unlike KNOCKBACK_RESISTANCE's -speed term (bouncy's
         // speed=2.0 -> amount=-2.0), which real vanilla's own attribute range floor-clamps at 0
-        // for a base-0 mob — not a meaningful exact-value target. Comparing against
-        // baseBounciness + (double) 0.9f, not the double literal 0.9 — 0.9f's exact float bit
+        // for a base-0 mob, not a meaningful exact-value target. Comparing against
+        // baseBounciness + (double) 0.9f, not the double literal 0.9, 0.9f's exact float bit
         // pattern (~0.8999999762) widens to a different double than the double literal 0.9
         // would, and that's the real value the production code (float archetype constants
         // widened into a double AttributeModifier amount) actually produces.
@@ -9216,7 +9216,7 @@ public final class PlayTest {
         check("re-swallowing magma block replaces bouncy with the hot archetype (not both)",
                 dev.pointofpressure.minecom.mobs.SulfurCubes.archetypesOf(cube).size() == 1
                         && dev.pointofpressure.minecom.mobs.SulfurCubes.archetypesOf(cube).get(0).tagName().equals("hot"));
-        // hot's own bounce param is 0.5 (archetype(1.0,0.5,0.3,0.1)) — not 0.0 — so this proves
+        // hot's own bounce param is 0.5 (archetype(1.0,0.5,0.3,0.1)), not 0.0, so this proves
         // bouncy's +0.9 modifier was actually REMOVED (not left stacked underneath hot's own
         // +0.5): if it were still present the total would be +1.4, not +0.5.
         check("bouncy's BOUNCINESS modifier was removed, not stacked underneath hot's own (+0.5, not +1.4)",
@@ -9249,14 +9249,14 @@ public final class PlayTest {
     /**
      * Sulfur cube fuse-priming (SulfurCube.hurtServer/primeTime/tickFuse + PrimedTnt.
      * getRandomShortFuse, 26.2 decompile-verified): the "explosive" archetype's fire/explosion
-     * damage arms a fuse that counts down and detonates via Explosions.explode — landed with the
+     * damage arms a fuse that counts down and detonates via Explosions.explode, landed with the
      * thread-confined shape docs/HANDOFF.md's "Sulfur fuse-priming flake DIAGNOSED: cross-thread
      * race CONFIRMED" entry requires ({@code SulfurCubes.primeFuse} only ever records a
      * cross-thread REQUEST; {@code SulfurCubes.tickFuse}, always on the mob's own per-mob
      * TickThread, is the sole mutator of fuse state). Per that entry's own corollary, every
      * check below is an INVARIANT that holds under a free-running scheduler (armed -> detonates
      * within a tick-counted budget, fuse reads are monotonically non-increasing, detonation
-     * occurred) — never an exact instantaneous fuse value read with no elapsed tick, which is
+     * occurred), never an exact instantaneous fuse value read with no elapsed tick, which is
      * the precise shape of assertion the diagnosed race flaked on. Also sidesteps the earlier
      * (separate, already-real) reverted attempt's wandering-position issue entirely: nothing
      * here reads a fixed block position, only SulfurCubes' own state accessors.
@@ -9264,14 +9264,14 @@ public final class PlayTest {
     private static void scenarioSulfurCubeFusePriming() {
         clearEntitiesExceptPlayer();
         int bz = 286;
-        // Three well-separated spawn columns (80 blocks apart) — Explosions.explode's blast
+        // Three well-separated spawn columns (80 blocks apart), Explosions.explode's blast
         // radius only reaches ~16 blocks out, so a real detonation on one cube can never bleed
         // damage onto another cube spawned at a different column, regardless of any residual
         // in-flight timing on the exploding cube's own tick thread (see detonate()'s own note on
         // why detonatedOf() is now set only after the explosion fully finishes).
         int inertX = 50, fireX = 130, blastX = 210;
         // Explosions.explode's blast radius reaches ~16 blocks out (same note as scenarioBed's
-        // Nether case) — force-load a wide margin around each column so Redstone.tick's
+        // Nether case), force-load a wide margin around each column so Redstone.tick's
         // neighbor-changed queue never touches an unloaded chunk (that throws and permanently
         // kills the shared redstone scheduler for every later scenario in the suite).
         for (int bx : new int[] {inertX, fireX, blastX}) {
@@ -9327,7 +9327,7 @@ public final class PlayTest {
 
         boolean detonatedFire = waitFor(() -> dev.pointofpressure.minecom.mobs.SulfurCubes.detonatedOf(fireCube), 7000);
         check("a full (fire-armed) fuse detonates within its ~120-tick budget", detonatedFire);
-        check("the detonated cube is removed from the world (no split — getSplitCount=0 while primed)",
+        check("the detonated cube is removed from the world (no split, getSplitCount=0 while primed)",
                 world.getEntities().stream().noneMatch(e -> e == fireCube));
 
         // --- explosion damage arms a SHORT/"imminent" fuse (SulfurCube.primeTime(true) via
@@ -9346,7 +9346,7 @@ public final class PlayTest {
                 g1 <= g0 && g1 >= -1);
 
         // A tick-counted budget tight enough that only the SHORT branch (max 44 ticks) can
-        // satisfy it — the full-fuse case above needs up to ~120 — proving the imminent/
+        // satisfy it, the full-fuse case above needs up to ~120, proving the imminent/
         // explosion path is genuinely a different (shorter) fuse without ever asserting its
         // exact instantaneous value.
         boolean detonatedShortInBudget = waitFor(() -> dev.pointofpressure.minecom.mobs.SulfurCubes.detonatedOf(blastCube), 4000);
@@ -9369,7 +9369,7 @@ public final class PlayTest {
         int z = 270;
         clearEntitiesExceptPlayer();
         resetPlayer();
-        // 3x3 contained pool, 3 deep, column up the center — the boat hull is
+        // 3x3 contained pool, 3 deep, column up the center, the boat hull is
         // 1.375 wide, so a 1x1 shaft parks it on the glass rim (onGround) and it
         // never touches a column cell; it needs open water around the column
         for (int x = 48; x <= 52; x++) {
@@ -9433,15 +9433,15 @@ public final class PlayTest {
 
     /**
      * Exercises PistonStructureResolver.reorderListAtCollision (the one path no
-     * prior rig reached — see the HANDOFF entry). Rig derived from the ported
+     * prior rig reached, see the HANDOFF entry). Rig derived from the ported
      * algorithm: pushing east, the main slime line (A) claims the slime row C
      * via A1's branch; C2 branches to stone M whose forward walk claims honey
      * D3; D3's honey branch reaches honey row E whose back-walk claims E1..E3;
-     * E1's branch finally adds honey D1 — whose forward walk then hits M,
+     * E1's branch finally adds honey D1, whose forward walk then hits M,
      * already claimed by an earlier line, firing the reorder (D1 must move
      * before M). D1 is honey and C1 slime so the D row can't be entered early
      * (honey never sticks to slime); exactly 12 blocks, at the push limit.
-     * Asserts the exact final layout — a lost/duplicated/mis-ordered block
+     * Asserts the exact final layout, a lost/duplicated/mis-ordered block
      * (the failure modes of a wrong reorder) breaks the assertions.
      */
     private static void scenarioPistonReorderCollision() {
@@ -9452,8 +9452,8 @@ public final class PlayTest {
             rs(x, y0, z + 1, Block.SLIME_BLOCK);  // C1 C2 C3
             rs(x, y0, z + 3, Block.HONEY_BLOCK);  // E1 E2 E3
         }
-        rs(51, y0, z + 2, Block.HONEY_BLOCK);     // D1 — the colliding line
-        rs(52, y0, z + 2, Block.STONE);           // M  — the collision cell
+        rs(51, y0, z + 2, Block.HONEY_BLOCK);     // D1, the colliding line
+        rs(52, y0, z + 2, Block.STONE);           // M , the collision cell
         rs(53, y0, z + 2, Block.HONEY_BLOCK);     // D3
         tick(2);
         int reorderBefore = dev.pointofpressure.minecom.redstone.Redstone.pistonReorderFires();
@@ -9502,7 +9502,7 @@ public final class PlayTest {
     /**
      * Differential test against REAL vanilla 26.1.2: every case in
      * vanilla/piston_reorder_cases.json (captured by scripts/
-     * piston_vanilla_capture.py from a genuine dedicated server — reorder-rig
+     * piston_vanilla_capture.py from a genuine dedicated server, reorder-rig
      * mutations, structured/random slime-honey fills, over-limit and blocked
      * pushes) is rebuilt here, triggered through the real Pistons engine, and
      * the full post-extend and post-retract layouts are compared cell by cell.
@@ -9510,7 +9510,7 @@ public final class PlayTest {
      * order-invariant in both implementations, so what this falsifies is the
      * collision path's effect on resolve outcomes (membership, re-branch
      * bounds, push-limit failures, blocked-vs-moved), not the list order
-     * itself — plus every other divergence in the resolver port. The witness
+     * itself, plus every other divergence in the resolver port. The witness
      * check at the end proves the reorder path actually executed.
      */
     private static void scenarioPistonDifferential() {
@@ -9701,7 +9701,7 @@ public final class PlayTest {
         // DispenserBehavior for an empty bucket: scoop a source fluid block in front.
         // dispense()'s facing vector is the block's stated "facing" property INVERTED
         // (confirmed via debug instrumentation: a dispenser with facing=east actually
-        // outputs to the west) — same as the arrow test above, which only ever checked
+        // outputs to the west), same as the arrow test above, which only ever checked
         // proximity, never direction, so it silently tolerated the placement each way.
         world.setBlock(51, Y + 1, z, Block.WATER);
         rs(52, Y + 1, z, Block.DISPENSER.withProperty("facing", "east"));
@@ -9879,7 +9879,7 @@ public final class PlayTest {
         player.setItemInMainHand(sword);
         EventDispatcher.call(new EntityAttackEvent(player, zombie));
         // Combat.igniteFor sets isOnFire synchronously inside the same EntityAttackEvent
-        // dispatch, so this should already be true the instant EventDispatcher.call returns —
+        // dispatch, so this should already be true the instant EventDispatcher.call returns -
         // but HANDOFF logged a flake here (1000ms window, sibling "burning" check right below
         // already uses 3000ms), so widen to match rather than leave the tighter of two windows
         // guarding an equally cheap, already-synchronous state check.
@@ -9929,7 +9929,7 @@ public final class PlayTest {
     /**
      * FoodData.tick: two mutually-exclusive natural-regen paths. At full food (20) with
      * spare saturation, healing fires every 10 ticks (spending up to 6 saturation via
-     * exhaustion for up to 1 HP) — much faster than the general food>=18 path, which only
+     * exhaustion for up to 1 HP), much faster than the general food>=18 path, which only
      * fires every 80 ticks for a flat 1 HP. A short window should show the fast path
      * healing while the slow-path-only case (food=18, no saturation) stays untouched.
      */
@@ -9960,7 +9960,7 @@ public final class PlayTest {
      * The test harness's TestPlayer is a lightweight double that never registers with
      * MinecraftServer.getConnectionManager() (no real login/config/play handshake), so
      * name-based entity selectors (e.g. "TestSteve") that resolve against the online-players
-     * registry can never find it — a genuine test-harness limitation, not a bug in the
+     * registry can never find it, a genuine test-harness limitation, not a bug in the
      * commands themselves. Spawned mobs ARE real instance entities regardless of that
      * registry, so target-selector commands are exercised against those (via the bare "@e"
      * selector, matching whichever single mob is alive at the time) instead; the two
@@ -9996,7 +9996,7 @@ public final class PlayTest {
         check("/fill fills the whole requested cuboid (3x1x3)", allFilled);
 
         // gold_block (never naturally generated in this flat test world) rather than stone,
-        // which the flat generator ALREADY fills y=0..Y+1 with — checking against stone here
+        // which the flat generator ALREADY fills y=0..Y+1 with, checking against stone here
         // would trivially "pass" regardless of whether the cap rejection actually worked.
         commands.execute(player, "fill 0 0 0 200 200 200 gold_block");
         check("/fill refuses a region over the 32768-block cap (doesn't touch the world)",
@@ -10005,7 +10005,7 @@ public final class PlayTest {
         for (int x = sx; x <= sx + 2; x++) for (int z = sz; z <= sz + 2; z++) world.setBlock(x, sy, z, Block.AIR);
 
         check("/xp runs against a real command string without erroring (target resolution untestable "
-                + "in this harness — see class javadoc)", commands.execute(player, "xp TestSteve 50") != null);
+                + "in this harness, see class javadoc)", commands.execute(player, "xp TestSteve 50") != null);
 
         player.getInventory().addItemStack(ItemStack.of(Material.DIRT));
         commands.execute(player, "clear"); // no-arg: operates on the sender directly, no selector needed
@@ -10013,7 +10013,7 @@ public final class PlayTest {
                 player.getInventory().getItemStack(0).isAir() && player.getItemInMainHand().isAir());
 
         check("/tp <player> runs against a real command string without erroring (target resolution "
-                + "untestable in this harness — see class javadoc)", commands.execute(player, "tp TestSteve") != null);
+                + "untestable in this harness, see class javadoc)", commands.execute(player, "tp TestSteve") != null);
 
         EntityCreature killTarget = Mobs.spawn("cow", world, player.getPosition().add(2, 0, 0));
         tick(2);
@@ -10174,7 +10174,7 @@ public final class PlayTest {
 
     /**
      * BrewingStandBlock.getAnalogOutputSignal delegates straight to
-     * AbstractContainerMenu.getRedstoneSignalFromBlockEntity — the same generic
+     * AbstractContainerMenu.getRedstoneSignalFromBlockEntity, the same generic
      * slot-fill-fraction formula as chest, not a brew-progress-based signal.
      */
     private static void scenarioBrewingStandComparator() {
@@ -10276,7 +10276,7 @@ public final class PlayTest {
                 damage != null && damage < 200);
         check("anvil: equal enchants bump a level (efficiency " + efficiency + ")", efficiency == 4);
 
-        // AnvilMenu.createResult clamps to the enchantment's REAL max level, not a flat 5 —
+        // AnvilMenu.createResult clamps to the enchantment's REAL max level, not a flat 5 -
         // Unbreaking maxes at 3, so combining two Unbreaking III tools must NOT produce IV.
         ItemStack unbreakingA = dev.pointofpressure.minecom.data.Enchants.with(
                 ItemStack.of(Material.IRON_PICKAXE), net.minestom.server.item.enchant.Enchantment.UNBREAKING, 3);
@@ -10288,11 +10288,11 @@ public final class PlayTest {
                 + unbreakingLevel + ", must stay 3)", unbreakingLevel == 3);
 
         // AnvilMenu's "prior work penalty": REPAIR_COST starts at 0, and each combine sets the
-        // result's REPAIR_COST to max(inputs)*2+1 — a fresh pair costs 0 tax, but re-combining
+        // result's REPAIR_COST to max(inputs)*2+1, a fresh pair costs 0 tax, but re-combining
         // an already-once-combined item taxes the NEXT combine on top of its normal price. Real
-        // AnvilMenu.createResult only charges (price>0) when a combine actually DOES something —
+        // AnvilMenu.createResult only charges (price>0) when a combine actually DOES something -
         // two pristine unenchanted, undamaged items produce price=0 -> cost 0 even with a forged
-        // REPAIR_COST tax (finalPrice is `price<=0 ? 0 : tax+price`) — so these use damaged
+        // REPAIR_COST tax (finalPrice is `price<=0 ? 0 : tax+price`), so these use damaged
         // pickaxes (a genuine durability improvement, price 2) to keep the tax observable.
         ItemStack fresh1 = ItemStack.of(Material.IRON_PICKAXE).with(b -> b.set(DataComponents.DAMAGE, 200));
         ItemStack fresh2 = ItemStack.of(Material.IRON_PICKAXE).with(b -> b.set(DataComponents.DAMAGE, 200));
@@ -10346,7 +10346,7 @@ public final class PlayTest {
 
     /**
      * EnchantmentMenu, ported: real block + real bookshelf-power path (0 bookshelves here,
-     * so slot 0's cost is guaranteed nonzero — max(selected/3,1) is always >=1), a fixed
+     * so slot 0's cost is guaranteed nonzero, max(selected/3,1) is always >=1), a fixed
      * per-player seed for determinism, and the buttonId+1 xp/lapis quirk (NOT the displayed
      * level requirement).
      */
@@ -10404,7 +10404,7 @@ public final class PlayTest {
                 dev.pointofpressure.minecom.data.Enchants.level(cursor, "sharpness") == 0
                         && dev.pointofpressure.minecom.data.Enchants.level(cursor, "vanishing_curse") == 1);
         // GrindstoneMenu.onTake spawns a physical ExperienceOrb (ExperienceOrb.award) AT the
-        // player's position — and Minestom 26.2 auto-collects nearby orbs in Player#update,
+        // player's position, and Minestom 26.2 auto-collects nearby orbs in Player#update,
         // so the orb can be banked any tick after it lands (Entity#setInstance is async).
         // The conserved quantity is orb-in-flight XP + the player's total: accept either.
         boolean refunded = waitFor(() -> world.getEntities().stream()
@@ -10533,7 +10533,7 @@ public final class PlayTest {
     }
 
     /**
-     * FishingHook.calculateOpenWater (decompile-verified — see Fishing.isOpenWater's
+     * FishingHook.calculateOpenWater (decompile-verified, see Fishing.isOpenWater's
      * own javadoc): only real open water (a clear 5x5 water surface with clear air
      * above) lets the treasure pool of the real fishing loot table become eligible.
      * Previously the fishing table's is_open_water predicate was silently ignored by
@@ -10543,7 +10543,7 @@ public final class PlayTest {
     private static void scenarioFishingOpenWater() {
         clearEntitiesExceptPlayer();
         // The bobber's own block position is the anchor, and the layer BELOW it is
-        // also sampled — a 1-block-deep puddle sitting directly on the flat world's
+        // also sampled, a 1-block-deep puddle sitting directly on the flat world's
         // solid ground fails immediately (that layer is solid, not water), matching
         // real vanilla requiring actual pond depth, not just a fishable surface. Two
         // full water layers (Y and Y+1) give the bobber (resting at Y+1) real water
@@ -10625,7 +10625,7 @@ public final class PlayTest {
      */
     private static void scenarioPathAroundWall() {
         int bx = 200, bz = 200;
-        // 2-high wall at z=205 spanning x 197..203 — too tall to jump, so the only
+        // 2-high wall at z=205 spanning x 197..203, too tall to jump, so the only
         // route from z=200 to z=210 is around either open end (x<=196 or x>=204).
         for (int x = 197; x <= 203; x++) {
             world.setBlock(x, Y + 1, 205, Block.STONE);
@@ -10676,7 +10676,7 @@ public final class PlayTest {
     /**
      * Real vanilla (Mob.class burnUndead()/isSunBurnTick(), decompile-verified): a worn
      * helmet blocks the burn entirely, and standing in water or rain also blocks it
-     * (isInWaterOrRain()). Neither check existed before — sunburn used to ignore
+     * (isInWaterOrRain()). Neither check existed before, sunburn used to ignore
      * equipment and weather completely.
      */
     private static void scenarioSunburn() {
@@ -10687,11 +10687,11 @@ public final class PlayTest {
         float before = zombie.getHealth();
         // WeatherCycle.start runs continuously for the whole playtest, independent of whatever
         // scenario is currently executing, and rolls a fresh 1%-per-100-tick chance to spontaneously
-        // start raining any time rainTicksLeft is 0 (WeatherCycle.java) — a real, if rare, chance for
+        // start raining any time rainTicksLeft is 0 (WeatherCycle.java), a real, if rare, chance for
         // an unrelated background system to flip `wet` true mid-window and race this check's own
         // "stays clear" assumption, set only once at the top of the scenario. Re-pinning clear
         // weather on every poll (well inside that 100-tick cadence) keeps the precondition this
-        // check actually cares about — direct daylight, no other confound — invariant for its
+        // check actually cares about, direct daylight, no other confound, invariant for its
         // whole duration instead of sampling it once and hoping it holds.
         boolean burning = waitFor(() -> {
             dev.pointofpressure.minecom.survival.WeatherCycle.setRaining(world, false);
@@ -10827,7 +10827,7 @@ public final class PlayTest {
         tick(2);
 
         // ServerPlayer.getDimensionChangingDelay: creative/spectator cross instantly, skipping
-        // survival's ~4-second (80-tick) standing wait — exercised through the REAL tick()
+        // survival's ~4-second (80-tick) standing wait, exercised through the REAL tick()
         // scheduler this time (10gt period), not the debugTravel test bypass used above, so a
         // regression back to the flat 80-tick wait for everyone would actually be caught.
         int bx2 = 70;
@@ -10852,7 +10852,7 @@ public final class PlayTest {
                 + blockKey(player.getPosition().blockX(), player.getPosition().blockY(), player.getPosition().blockZ())
                 + ", gamemode=" + player.getGameMode() + ")", true);
         var nether2 = dev.pointofpressure.minecom.Bootstrap.netherOf(world);
-        // one scheduler period (10gt) plus slack for the async setInstance to land — nowhere
+        // one scheduler period (10gt) plus slack for the async setInstance to land, nowhere
         // near the 80gt survival wait, so this still proves the instant-crossing branch fired
         boolean crossed = waitFor(() -> player.getInstance() == nether2, 3000);
         check("a creative player crosses a portal instantly, no standing wait", crossed);
@@ -10955,7 +10955,7 @@ public final class PlayTest {
      * equipment slot independently rolls DropChances.DEFAULT_EQUIPMENT_DROP_CHANCE
      * (8.5%) when the kill is credited to a player. Mobs never dropped their own gear
      * at all before this. Statistical: with a fresh (non-enchanted) weapon the roll is
-     * exactly 8.5% per helmet, so a single kill can't reliably assert a drop — 60
+     * exactly 8.5% per helmet, so a single kill can't reliably assert a drop, 60
      * independent kills gives a >99% chance of at least one, matching the sampling
      * convention already used by scenarioMobEquipment for the same kind of roll.
      */
@@ -11018,9 +11018,9 @@ public final class PlayTest {
         // B: player hits (survives), dies from an unrelated source (fire) well within 100
         // ticks -> still credited
         player.setItemInMainHand(ItemStack.of(Material.DIAMOND_SWORD));
-        player.setOnGroundState(true); // no falling crit (1.5x) — the poke must never be lethal
+        player.setOnGroundState(true); // no falling crit (1.5x), the poke must never be lethal
         // 4-block grid spacing (not 1): a grounded sword hit also sweeps every OTHER living
-        // entity within 2 blocks (Combat.attack's sweep-attack branch) — packed 1 apart, each
+        // entity within 2 blocks (Combat.attack's sweep-attack branch), packed 1 apart, each
         // new poke would chip 1 flat sweep damage into every already-hit zombie still nearby,
         // eventually finishing one off via a genuine direct player kill and contaminating the
         // "should only die from fire" premise below.
@@ -11046,7 +11046,7 @@ public final class PlayTest {
         clearEntitiesExceptPlayer();
 
         // C: same setup, but past the 100-tick memory window -> no credit, no drops at all
-        player.setOnGroundState(true); // no falling crit (1.5x) — the poke must never be lethal
+        player.setOnGroundState(true); // no falling crit (1.5x), the poke must never be lethal
         java.util.List<EntityCreature> hitThenExpired = new java.util.ArrayList<>();
         for (int i = 0; i < 40; i++) {
             EntityCreature zombie = Mobs.spawn("zombie", world, new Pos(70 + (i % 10) * 4, Y + 1, 70 + (i / 10) * 4));
@@ -11064,7 +11064,7 @@ public final class PlayTest {
         long expiredDrops = world.getEntities().stream()
                 .filter(e -> e instanceof ItemEntity ie && ie.getItemStack().material() == Material.IRON_HELMET)
                 .count();
-        check("the credit expires after 100 ticks — a kill finished by fire that long after the "
+        check("the credit expires after 100 ticks, a kill finished by fire that long after the "
                 + "player's hit drops nothing (" + expiredDrops + "/40)", expiredDrops == 0);
         clearEntitiesExceptPlayer();
     }
@@ -11072,9 +11072,9 @@ public final class PlayTest {
     /**
      * Wolf + cat taming (mobs/Taming.java, decompile-verified against
      * Wolf/Cat/TamableAnimal 26.2): bone/fish taming is a flat 1-in-3 roll (retried
-     * up to 30x — (2/3)^30 ~= 5e-6 false-negative odds, same sampling convention as
+     * up to 30x, (2/3)^30 ~= 5e-6 false-negative odds, same sampling convention as
      * scenarioEquipmentDropChance's 8.5% roll), tamed wolves jump 8 -&gt; 40 max
-     * health (cats stay at 10 — no such side effect in vanilla), sit toggles on an
+     * health (cats stay at 10, no such side effect in vanilla), sit toggles on an
      * empty-hand right-click, feeding heals, collars dye, and a tamed wolf defends
      * its owner both ways (assists a hit the owner lands, retaliates against a hit
      * the owner takes) while cats have no combat AI at all in vanilla. Also covers
@@ -11200,7 +11200,7 @@ public final class PlayTest {
      * AbstractHorse/Horse/AbstractChestedHorse/Donkey/Mule 26.2): mounting an
      * untamed horse with an empty hand always succeeds, taming-by-riding is a
      * temper/maxTemper roll (forced deterministic here via the same public
-     * Riding.setTemper/tameRoll the RunAroundLikeCrazy goal itself calls — no
+     * Riding.setTemper/tameRoll the RunAroundLikeCrazy goal itself calls, no
      * separate test-only hook needed), saddling gates riding-with-steering, a
      * saddled tamed horse is player-steered (forward/strafe + a full-power jump
      * tap), donkeys with an equipped chest get a cargo inventory, and horse x
@@ -11467,7 +11467,7 @@ public final class PlayTest {
         // Speed check via a deterministic forced boost: the real boost() total is
         // randomized 140-980 ticks, so a short fixed sampling window can otherwise land
         // anywhere on the sin ramp-up (including near-zero right after arming) and flake
-        // through no fault of the boost math — Steering.testForceBoost pins a known-short
+        // through no fault of the boost math, Steering.testForceBoost pins a known-short
         // total purely for this timing-independent comparison (doesn't change production
         // behavior, same precedent as Riding.setTemper forcing a deterministic tame roll).
         Pos beforeBoost = pig.getPosition();
@@ -11479,7 +11479,7 @@ public final class PlayTest {
                         + String.format("%.2f", boostedMove) + "/20t)",
                 boostedMove > unboostedMove * 1.2);
         // Steering.tick's cleanup only fires once ticks > total, i.e. total+2 firings after
-        // arming at ticks=0 (0->1 is the first firing) — a plain tick(20) with total=20
+        // arming at ticks=0 (0->1 is the first firing), a plain tick(20) with total=20
         // leaves the forced boost still technically active, which would make the very next
         // real boost() below silently no-op (already-boosting) instead of arming for real.
         tick(5);

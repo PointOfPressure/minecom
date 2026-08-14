@@ -1,6 +1,6 @@
 # Scenario (a), MASTERPLAN §4 P0: N bots wandering at the default spawn point.
 # The rust-mc-bot connection bug (docs/HANDOFF.md, 2026-07-15) is fixed as of
-# commit 909d817 — what's left is this laptop's own chunk-pipeline ceiling
+# commit 909d817, what's left is this laptop's own chunk-pipeline ceiling
 # (same entry's "Remaining" section), so this config is sized for THAT: a
 # pregenerated+warm world, paced joins, and a realistic target instead of the
 # "does it fail loudly" 100-bot config from before the fix. Bump `bots` and
@@ -13,7 +13,7 @@ bots = 15
 world = "pregen"
 # 14, not 6: mobs (restored + natural spawns) roam past the forceload square
 # over a 3.5-min run; the frontier must be pregen'd DISK (cheap load), never
-# live generation — worldgen runs on the virtual-thread carriers and starves
+# live generation, worldgen runs on the virtual-thread carriers and starves
 # every connection read loop (2026-07-16 read-stall investigation, HANDOFF)
 pregen_radius_chunks = 14
 pregen_seed = 20260708
@@ -22,7 +22,7 @@ bench_scenario_env = "spawn"
 # STRICTLY LESS than pregen_radius_chunks (14): the forceload square is the
 # in-memory redstone-safety bubble; everything mobs can roam to beyond it must
 # still exist on DISK from pregen so boundary crossings are cheap loads, never
-# live generation (see pregen comment above). Original rationale —
+# live generation (see pregen comment above). Original rationale -
 # Redstone.tick's queue NPEs on a neighbor-changed notification that reaches a
 # chunk never loaded into memory, even if it's already on disk from pregen,
 # and permanently kills the shared redstone scheduler). Bigger than the pregen
@@ -35,12 +35,12 @@ join_timeout_seconds = 60
 # Ramp mode: find max bots before sub-20 TPS by joining in batches instead of
 # all at once (MASTERPLAN §4 P0's "max bots before <20 TPS" result field).
 # step=5 (not the pre-fix 20) is the "batches of ~5" pacing this laptop's
-# chunk-streaming ceiling needs — each wave gets a full interval to finish
+# chunk-streaming ceiling needs, each wave gets a full interval to finish
 # streaming before the next lands.
 ramp = true
 ramp_step = 5
 # 40s (not 20s): empirically, 20s wasn't enough recovery time between waves on
-# this HDD — a fresh join burst's chunk-streaming I/O was still delaying
+# this HDD, a fresh join burst's chunk-streaming I/O was still delaying
 # keep-alive service to the PREVIOUS wave's already-connected bots long enough
 # to trip their 15s kick threshold, a real (if narrow) manifestation of the
 # same chunk-pipeline ceiling this scenario exists to measure.

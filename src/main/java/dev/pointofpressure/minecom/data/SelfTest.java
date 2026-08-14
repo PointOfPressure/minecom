@@ -20,7 +20,7 @@ public final class SelfTest {
     private static int passed, failed;
     private static final StringBuilder REPORT = new StringBuilder();
 
-    /** Appends to the report AND streams the line immediately — a tail/CI
+    /** Appends to the report AND streams the line immediately, a tail/CI
      * watcher sees per-check progress instead of one dump at exit. */
     private static void emit(String s) {
         REPORT.append(s);
@@ -181,7 +181,7 @@ public final class SelfTest {
                 dev.pointofpressure.minecom.survival.Experience.mobXp(EntityType.ZOMBIE, true) == 12
                         && dev.pointofpressure.minecom.survival.Experience.mobXp(EntityType.ZOMBIE, false) == 5);
 
-        // Structure placement (layer 1) — grid RNG verified bit-exact vs vanilla's
+        // Structure placement (layer 1), grid RNG verified bit-exact vs vanilla's
         // own RandomSpreadStructurePlacement over 266k chunks (0 mismatch); these
         // are known candidate chunks for seed 20260708 (freq=1 sets, no reduction).
         var struct = new dev.pointofpressure.minecom.worldgen.vanilla.VStructures(20260708L);
@@ -197,7 +197,7 @@ public final class SelfTest {
                 !struct.isStructureChunk("minecraft:ancient_cities", -42, -43)
                         && !struct.isStructureChunk("minecraft:ancient_cities", -43, -42));
 
-        // Stronghold concentric-rings placement — verified bit-exact vs vanilla's own
+        // Stronghold concentric-rings placement, verified bit-exact vs vanilla's own
         // ChunkGeneratorStructureState.generateRingPositions (128/128 match, live world seed).
         var strongholdGen = new dev.pointofpressure.minecom.worldgen.vanilla.VanillaGen(20260708L);
         var ringPositions = strongholdGen.strongholds().positions();
@@ -207,7 +207,7 @@ public final class SelfTest {
 
         // Ancient city: real generation confirmed (not just placement-grid math) at a chunk
         // where the grid candidate ALSO has the required deep_dark biome (most grid
-        // candidates don't — deep_dark is rare, so placement-grid-only checks like the one
+        // candidates don't, deep_dark is rare, so placement-grid-only checks like the one
         // above can pass even where the structure never actually generates). Counts real
         // ancient-city-specific blocks (chiseled_deepslate, soul_lantern/fire/sand, candles,
         // reinforced_deepslate, sculk_sensor) around chunk (-105,-37), seed 20260708.
@@ -232,11 +232,11 @@ public final class SelfTest {
                 acMats > 0);
 
         // Trial chamber: real generation confirmed at the SAME chunk already used for the
-        // placement-grid check above (-26,-19) — unlike ancient_city, this chunk's biome
+        // placement-grid check above (-26,-19), unlike ancient_city, this chunk's biome
         // (plains, verified separately) genuinely satisfies trial_chambers' much broader
         // biome list, so the pre-existing placement-grid check was already at a valid
         // location. Counts real trial-chamber-specific blocks (tuff_bricks, chiseled_tuff,
-        // polished_tuff, waxed copper family — deliberately excluding plain "tuff", which is
+        // polished_tuff, waxed copper family, deliberately excluding plain "tuff", which is
         // also a naturally-occurring deepslate-adjacent stone unrelated to any structure).
         int tcMats = 0;
         for (int dx = -4; dx <= 4; dx++) {
@@ -258,15 +258,15 @@ public final class SelfTest {
         check("trial chamber real generation confirmed at (-26,-19): " + tcMats + " tuff_bricks/copper/vault blocks placed",
                 tcMats > 0);
 
-        // Village: real generation confirmed at chunk (-21,-33) — NOT the pre-existing
+        // Village: real generation confirmed at chunk (-21,-33), NOT the pre-existing
         // placement-grid check's chunk (-18,5), whose ACTUAL jigsaw-assembly-center biome
         // turned out to be stony_shore (not plains), so the village legitimately never
         // generates there (a naive chunk-corner/middle biome guess is NOT a reliable proxy
-        // for a jigsaw structure's real biome gate — the assembly's own center point is the
+        // for a jigsaw structure's real biome gate, the assembly's own center point is the
         // only correct thing to check; found via VJigsaw.assembleFull() directly). Counts
         // real village-specific blocks (oak_planks/door/stairs/slab/fence, cobblestone_wall,
         // composter, bell, hay_block, lectern, loom, cauldron, scaffolding, and the 6
-        // job-site blocks — deliberately excluding oak_log, which is also naturally-occurring
+        // job-site blocks, deliberately excluding oak_log, which is also naturally-occurring
         // and found ambiguous in an earlier probe this session).
         int vMats = 0;
         for (int dx = -4; dx <= 4; dx++) {
@@ -292,11 +292,11 @@ public final class SelfTest {
                 vMats > 0);
 
         // Trail ruins: had NO SelfTest coverage at all before this check (not even
-        // placement-grid math) — added using the CORRECT technique from the start (real
+        // placement-grid math), added using the CORRECT technique from the start (real
         // VJigsaw.assembleFull() center biome, not a naive chunk-corner/middle guess; see
         // the village entry above for why that distinction matters). Real match found at
         // chunk (13,-25), biome=taiga at the true assembly center, 19 pieces. Counts real
-        // trail-ruins-specific blocks (mud_bricks, packed_mud, cracked_stone_bricks —
+        // trail-ruins-specific blocks (mud_bricks, packed_mud, cracked_stone_bricks -
         // suspicious/archaeology sand and brush deliberately not required present, since
         // their placement is probabilistic per this project's established archaeology-skip
         // precedent elsewhere).
@@ -321,14 +321,14 @@ public final class SelfTest {
         check("trail ruins real generation confirmed at (13,-25): " + trMats + " mud_bricks/packed_mud blocks placed",
                 trMats > 0);
 
-        // Ruined portal (standard structure, both Setups — on_land_surface and underground —
+        // Ruined portal (standard structure, both Setups, on_land_surface and underground -
         // plus the desert flavor; see VStructureManager's RPPiece javadoc for what's still
         // unimplemented: jungle/swamp/mountain/ocean/nether, mirror, and postProcess
         // erosion/decoration). Real placement-point search at known-good chunks for seed
         // 20260708: template chosen, rotated, sized, and Y-placed via the decompiled
         // RuinedPortalStructure algorithm.
         // y values below reflect the findSuitableY 4-corner solid-ground refinement scan
-        // (added this session — see VStructureManager's refineRuinedPortalY javadoc); rotation/
+        // (added this session, see VStructureManager's refineRuinedPortalY javadoc); rotation/
         // size/blockCount are geometry-only and unaffected by the refinement.
         int[] rp1 = strongholdGen.structures().testRuinedPortalAt(-38, 5);
         check("ruined portal (on_land_surface) generates at (-38,5): rotation=CLOCKWISE_90, 10x8x9, 640 blocks, y=71",
@@ -405,10 +405,10 @@ public final class SelfTest {
         check("ruined portal decoration hook returns null for an unknown flavor",
                 strongholdGen.structures().testRuinedPortalDecoratedAt("nonexistent", -38, 5) == null);
 
-        // Ruined portal Mirror (Mirror.FRONT_BACK — position negated-X-before-rotation,
+        // Ruined portal Mirror (Mirror.FRONT_BACK, position negated-X-before-rotation,
         // blockstate facing/multiface/rotation-property flip): this chunk is one of the ~50%
         // that draws mirrored=true (confirmed via the geometry check above, rp2, whose y shifted
-        // 63->57 purely from the mirrored bbox) — decorated material counts differ from the
+        // 63->57 purely from the mirrored bbox), decorated material counts differ from the
         // pre-mirror baseline (198 solid blocks vs the un-mirrored template's raw content),
         // real evidence the transform is actually being applied, not just consumed for RNG order.
         int[] rdMirror = strongholdGen.structures().testRuinedPortalDecoratedAt("standard", -19, -39);
@@ -416,7 +416,7 @@ public final class SelfTest {
                 rdMirror != null && rdMirror[0] == 198 && rdMirror[1] == 1 && rdMirror[2] == 10 && rdMirror[3] == 0 && rdMirror[4] == 8
                         && rdMirror[5] == 1 && rdMirror[6] == 0);
 
-        // Mineshaft (all 4 real piece kinds — Room/Corridor/Crossing/Stairs — see
+        // Mineshaft (all 4 real piece kinds, Room/Corridor/Crossing/Stairs, see
         // VStructureManager's MSPiece javadoc). Real bit-exact piece-tree assembly at
         // known-good chunks for seed 20260708, decompiled from MineshaftStructure/MineshaftPieces.
         // Adding Stairs (kind=3, roll 70-79) recurses further than the corridor+crossing-only
@@ -454,7 +454,7 @@ public final class SelfTest {
                         && ms3p6[4] == -3181 && ms3p6[5] == -33 && ms3p6[6] == -2283
                         && (ms3p6[5] - ms3p6[2] + 1) <= 3);
 
-        // Stairs-specific: no RNG draws at all — a fixed direction-dependent box, single
+        // Stairs-specific: no RNG draws at all, a fixed direction-dependent box, single
         // collision check, exactly one recursive child (MineShaftStairs.findStairs).
         int[] ms4p13 = strongholdGen.structures().testMineshaftPieceAt("normal", -200, -139, 13);
         check("mineshaft (normal) (-200,-139) piece 13: stairs [-3145,-41,-2286 -> -3137,-34,-2284]",
@@ -522,7 +522,7 @@ public final class SelfTest {
         // Desert pyramid (10th structure set wired): the largest hand-coded structure this
         // project generates (21x15x21), decompiled from DesertPyramidStructure/
         // DesertPyramidPiece/SinglePieceStructure. 3 of 4 orientations verified (NORTH is
-        // genuinely rare for this seed — not found in a +-500 chunk scan). seed 20260708.
+        // genuinely rare for this seed, not found in a +-500 chunk scan). seed 20260708.
         int[] dp1 = strongholdGen.structures().testDesertPyramidAt(-148, 151);
         check("desert pyramid (SOUTH) at (-148,151): box=[-2368,60,2416 -> -2348,74,2436], 6722 blocks",
                 dp1 != null && dp1[0] == 1 && dp1[1] == -2368 && dp1[2] == 60 && dp1[3] == 2416
@@ -583,7 +583,7 @@ public final class SelfTest {
 
         // Nether fossil (14th structure set wired): the first Nether structure this project
         // generates, decompiled from NetherFossilStructure/NetherFossilPieces. Placed onto
-        // this project's approximate (non-bit-exact, non-seed-tied) Nether terrain — see
+        // this project's approximate (non-bit-exact, non-seed-tied) Nether terrain, see
         // NetherGen's netherFossils javadoc for why that's an accepted, pre-existing
         // simplification distinct from every overworld structure's bit-exact terrain base.
         int[] nf1 = dev.pointofpressure.minecom.worldgen.NetherGen.testNetherFossilAt(-60, 2);
@@ -604,7 +604,7 @@ public final class SelfTest {
         // Ocean ruin, both flavors, real BlockRotProcessor integrity now applied (warm was
         // originally "full integrity", cold newly added as a genuine 3-stacked-template
         // shape): decompiled from OceanRuinStructure/OceanRuinPieces. Uses OCEAN_FLOOR_WG.
-        // Cluster generation still NOT implemented — see VStructureManager's OceanRuinPiece
+        // Cluster generation still NOT implemented, see VStructureManager's OceanRuinPiece
         // javadoc. Test hook shape changed to {pieceCount, rot, sizeX, sizeY, sizeZ, blocks,
         // baseX, baseY, baseZ} to expose cold's 3-piece stack. seed 20260708.
         int[] or1 = strongholdGen.structures().testOceanRuinAt(-139, 49);
@@ -626,7 +626,7 @@ public final class SelfTest {
         // (0.9) roll passes, 4-8 additional small same-flavor ruins scatter around the parent's
         // footprint. Implementing this surfaced and fixed a genuine RNG-order bug in the
         // already-shipped code: clusterProbability was being drawn BEFORE the parent's own
-        // template-pool pick, but real addPieces draws it AFTER — only isLarge=true outcomes
+        // template-pool pick, but real addPieces draws it AFTER, only isLarge=true outcomes
         // were affected (or1/or3 above are non-large and unaffected; or2 above happens to be
         // large but byte-identical post-fix since all BIG_WARM_RUINS templates share the same
         // 16x16x16/4096-block footprint regardless of which specific one is picked).
@@ -657,15 +657,15 @@ public final class SelfTest {
         check("bastion remnant correctly excluded at a known fortress-footprint conflict chunk (-231,40)",
                 dev.pointofpressure.minecom.worldgen.NetherGen.testBastionAt(-231, 40) == null);
 
-        // Ruined portal, nether flavor (7th and final real flavor — ruined_portals structure
+        // Ruined portal, nether flavor (7th and final real flavor, ruined_portals structure
         // set is now fully complete). Implemented in NetherGen.java (nether-dimension
         // structure, like nether fossil/bastion), reusing the overworld's PORTAL_TEMPLATES
         // pool. Both normal and GIANT templates verified. seed 20260708.
         // y values below reflect BOTH the corner-scan (previous entry) and now Mirror (this
-        // entry) — mirroring changes which world positions the corner-scan's 4 corners land on,
+        // entry), mirroring changes which world positions the corner-scan's 4 corners land on,
         // so both chunks' Y shifted again; the GIANT chunk's corner-scan now bottoms out at the
         // real minY+15=15 floor (no solid ground found at the new, mirrored corner positions
-        // down to that bound) — a legitimate real-vanilla fallback outcome, not a bug (real
+        // down to that bound), a legitimate real-vanilla fallback outcome, not a bug (real
         // findSuitableY's corner-scan loop does exactly this when it never finds 3-of-4 solid).
         int[] rpn1 = dev.pointofpressure.minecom.worldgen.NetherGen.testRuinedPortalNetherAt(-75, -25);
         check("ruined portal (nether) at (-75,-25): rot=COUNTERCLOCKWISE_90, 9x7x9, 510 blocks, y=15",
@@ -678,7 +678,7 @@ public final class SelfTest {
 
         // Ruined portal (nether) decoration: same RuleProcessor/BlockAgeProcessor pipeline as the
         // overworld flavors, plus BlackstoneReplaceProcessor (real config: mossiness=0.0,
-        // can_be_cold=false, replace_with_blackstone=true) — the material swap that makes nether
+        // can_be_cold=false, replace_with_blackstone=true), the material swap that makes nether
         // ruined portals look like blackstone rather than plain stone. seed-independent (SEED constant).
         // Material counts below reflect the same Mirror-driven corner-scan shift as rpn1/rpn2
         // above (block positions moved, so their position-seeded RuleProcessor draws changed too).
@@ -798,11 +798,11 @@ public final class SelfTest {
         // End city (17th structure set wired). startHouseTower's fixed 4-piece base_floor/
         // second_floor_1/third_floor_1/third_roof chain PLUS the full recursive tower/bridge/
         // fat-tower/house-tower tree (genDepth<=8-bounded, real RNG branching + bounding-box
-        // collision detection) — see VEndGen's placeEndCities javadoc. Real placement-grid +
+        // collision detection), see VEndGen's placeEndCities javadoc. Real placement-grid +
         // 4-corner solid-ground Y-search + piece-linking via VTemplate.transform, decompiled
         // from EndCityStructure/EndCityPieces. Real chunks found via a +-80-chunk probe scan;
         // piece counts vary a lot by design (10-109 seen across 5 real instances) since they
-        // depend on how many towers/bridges/ships the recursive RNG branching produces — base
+        // depend on how many towers/bridges/ships the recursive RNG branching produces, base
         // position/rotation are geometry from the fixed first 4 pieces only, unaffected by depth.
         int[] ec1 = endGen.testEndCityAt(-78, -55);
         check("end city at (-78,-55): 109 pieces (full recursive tree), base=[-1241,62,-873], rotation=NONE",
@@ -817,7 +817,7 @@ public final class SelfTest {
         // ACTUAL generate() code path (VEndGen.materialCountAt, a synthetic GenerationUnit)
         // across a 7x7 chunk window around the known end city at (-78,-55) and tallies real
         // end-city-specific material blocks (purpur family, end_stone_bricks, magenta glass/
-        // banner, end_rod, chest/ender_chest) — matches the same real-generation verification
+        // banner, end_rod, chest/ender_chest), matches the same real-generation verification
         // rigor VanillaGen.decoratedData()-based checks already give ancient_city/trial_chambers.
         int ecMats = endGen.materialCountAt(-78, -55, 3, "purpur", "end_stone_bricks", "magenta", "end_rod", "chest");
         check("end city real generation confirmed at (-78,-55): " + ecMats + " purpur/end_stone_brick/magenta/end_rod/chest blocks placed",
@@ -834,7 +834,7 @@ public final class SelfTest {
         check("end city without a ship (-74,42) has no elytra marker", endGen.shipElytraMarker(-74, 42) == null);
 
         // Stronghold: the full real branching piece-tree (StrongholdPieces port, ~11 hand-coded
-        // procedural piece classes — this project's only non-NBT-template structure). Real
+        // procedural piece classes, this project's only non-NBT-template structure). Real
         // vanilla's generatePieces retries with an incrementing feature-seed salt until a portal
         // room actually landed somewhere in the tree, so every assembly is guaranteed to contain
         // exactly one PORTAL_ROOM piece.
@@ -862,7 +862,7 @@ public final class SelfTest {
             check("stronghold seed 20260710 (0,0): re-assembling the same (seed,chunk) reproduces an identical tree", identical);
 
             // real end-to-end generation: render every chunk the assembly touches into an
-            // in-memory sink and tally real stronghold-specific material blocks — matches the
+            // in-memory sink and tally real stronghold-specific material blocks, matches the
             // same materialCountAt-style real-generation rigor already used for end_city.
             var placed = new java.util.HashMap<String, Block>();
             var sink = new dev.pointofpressure.minecom.worldgen.vanilla.VStrongholdGen.Sink() {
@@ -902,7 +902,7 @@ public final class SelfTest {
         }
 
         // Ocean monument: the real room-graph maze-CLOSING algorithm (the opposite of stronghold's
-        // maze-carving walk — starts fully connected, randomly severs doorways while a
+        // maze-carving walk, starts fully connected, randomly severs doorways while a
         // findSource-based connectivity check keeps every room reachable) plus the fixed-priority
         // room-shape fitter chain. Geometry/decoration is a follow-up increment; this verifies the
         // algorithm stage in isolation, matching the same precedent used before porting stronghold's
@@ -917,7 +917,7 @@ public final class SelfTest {
                     coreCount == 1 && entryCount == 1 && graph.sourceRoom.isSource && graph.sourceRoom != graph.coreRoom);
 
             // real vanilla's own closing-loop connectivity check (findSource) guarantees every
-            // non-special room stays reachable from the source — verify externally via a fresh
+            // non-special room stays reachable from the source, verify externally via a fresh
             // BFS over the same hasOpening/connections edges.
             java.util.Set<Object> visited = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
             java.util.Deque<Object> stack = new java.util.ArrayDeque<>();
@@ -950,7 +950,7 @@ public final class SelfTest {
 
         // Ocean monument outer shell (MonumentBuilding.postProcess's own direct body: wings,
         // entrance archs/wall, roof, lower/middle/upper walls, corner pillars, 5-layer water
-        // moat) — real generation across every chunk the 58x58 footprint touches, tallied by
+        // moat), real generation across every chunk the 58x58 footprint touches, tallied by
         // material. None of these shell methods draw RNG-dependent geometry, so exact counts are
         // legitimate deterministic regression anchors (not just >0 checks), same rigor as the
         // end_city/stronghold real-generation checks.
@@ -1027,7 +1027,7 @@ public final class SelfTest {
             dev.pointofpressure.minecom.worldgen.vanilla.VMonumentGen.testRenderFull(20260710L, 0, 0, 0, 30, 0, sink2, 63);
             check("ocean monument full real generation: re-rendering the same chunk range is idempotent", placed.equals(placed2));
 
-            // gold_block invariant across 5 different seeds — a stronger cross-seed regression check
+            // gold_block invariant across 5 different seeds, a stronger cross-seed regression check
             // than a single-seed count, since CoreRoom's uniqueness is a structural guarantee, not
             // a seed-specific coincidence.
             boolean allGold8 = true;
@@ -1085,7 +1085,7 @@ public final class SelfTest {
                     monGold == 8);
             // Pin under the STRUCTURE-AWARE decoration canvas (fixes AUDIT's structure-blind
             // gap): decoration reads now see structure blocks, so ocean-floor disk features
-            // (sand/gravel) no longer overwrite the monument's ~58x58 foundation layer —
+            // (sand/gravel) no longer overwrite the monument's ~58x58 foundation layer -
             // that eaten foundation is why every earlier pin (10392, then 10383) was ~3.3k
             // low. 13671 is the recovered value; vanilla-truth authority is the r18 ratchet
             // (99.381792 -> 99.393668 with this fix).
@@ -1093,7 +1093,7 @@ public final class SelfTest {
                     monPrismarineFamily == 13671);
         }
 
-        // Woodland mansion: the real room-grid algorithm (MansionGrid/SimpleGrid) — a genuinely
+        // Woodland mansion: the real room-grid algorithm (MansionGrid/SimpleGrid), a genuinely
         // different shape again from every other structure ported this session: an 11x11 grid
         // seeded with a fixed entrance skeleton, a recursive randomized self-avoiding corridor
         // carve, an edge-cleanup fixpoint pass, then greedy room identification/merging with a
@@ -1126,7 +1126,7 @@ public final class SelfTest {
             }
             check("woodland mansion seed 20260710 (0,0): re-generating the same (seed,chunk) reproduces an identical grid", identical);
 
-            // crash/robustness sweep — this algorithm's recursive corridor carve + door-fallback
+            // crash/robustness sweep, this algorithm's recursive corridor carve + door-fallback
             // chain has enough branching that a single hand-picked seed isn't strong evidence of
             // correctness on its own.
             int crashes = 0;
@@ -1148,12 +1148,12 @@ public final class SelfTest {
         }
 
         // Woodland mansion piece placement: MansionPiecePlacer (the largest single class in the
-        // whole vanilla structure codebase) ported in full — real NBT-template dispatch across 3
+        // whole vanilla structure codebase) ported in full, real NBT-template dispatch across 3
         // floors (walls/corridors/carpets/doors/rooms of every size+orientation) plus roof
         // geometry, reusing this project's already bit-exact-verified VTemplate transform math.
         // Real vanilla's rotation-drawn-before-room-graph RNG order is honored here
         // (testGenerateMansion draws rotation first, then feeds the SAME stream into the room
-        // graph + placement, matching WoodlandMansionStructure.findGenerationPoint's real order —
+        // graph + placement, matching WoodlandMansionStructure.findGenerationPoint's real order -
         // fixing the ordering gap flagged when the room-graph-only stage was first ported).
         {
             var origin = new dev.pointofpressure.minecom.worldgen.vanilla.VMansionGen.Pos(0, 70, 0);
@@ -1238,7 +1238,7 @@ public final class SelfTest {
         // rather than re-derived), and the simple single-point dark_forest/pale_garden biome gate.
         // dark_forest+pale_garden cover only ~1% of sampled area near spawn for seed 20260710 (no
         // real mansion within 200 chunks for that seed, confirmed via a standalone probe before
-        // writing this check — expected given the low biome coverage x 80-chunk spacing), so seed=1
+        // writing this check, expected given the low biome coverage x 80-chunk spacing), so seed=1
         // is used here instead, which DOES have a real mansion at chunk (118,15) within 200 chunks.
         // Runs the ACTUAL VanillaGen.decoratedData() pipeline, matching the same real-generation
         // rigor as every other structure this session.
@@ -1436,7 +1436,7 @@ public final class SelfTest {
                             && !Enchants.exclusive(sharpness, unbreaking));
 
             // EnchantmentHelper.getEnchantmentCost: fixed-seed determinism (6 nextInt calls,
-            // 2 per slot, continuing stream — NOT reseeded per slot).
+            // 2 per slot, continuing stream, NOT reseeded per slot).
             int[] costsA = Enchants.tableCosts(new Random(42L), 7);
             int[] costsB = Enchants.tableCosts(new Random(42L), 7);
             check("tableCosts: same seed + bookcases -> identical 3 costs every run ("
@@ -1556,7 +1556,7 @@ public final class SelfTest {
 
         // MapColors: the fixed 62-entry id/RGB table + brightness/pack-id roundtrip, ported
         // verbatim from decompiled MapColor.java (a "perfect fixed-table" case per its own
-        // class doc — every value here is a literal transcription, not a formula).
+        // class doc, every value here is a literal transcription, not a formula).
         check("MapColor: id 0 is NONE (RGB 0, transparent)",
                 dev.pointofpressure.minecom.data.MapColors.NONE.id() == 0
                         && dev.pointofpressure.minecom.data.MapColors.NONE.rgb() == 0);
@@ -1643,7 +1643,7 @@ public final class SelfTest {
             var a = dev.pointofpressure.minecom.survival.Bundles.insert(List.of(), ItemStack.of(Material.STICK, 1));
             var ab = dev.pointofpressure.minecom.survival.Bundles.insert(a.contents(), ItemStack.of(Material.STRING, 1));
             var popped = dev.pointofpressure.minecom.survival.Bundles.removeTop(ab.contents());
-            check("Bundles.removeTop: LIFO — the most-recently-inserted entry (string) comes out first, matching "
+            check("Bundles.removeTop: LIFO, the most-recently-inserted entry (string) comes out first, matching "
                     + "vanilla's un-selected fallback to index 0",
                     popped.removed().material() == Material.STRING
                             && popped.contents().size() == 1
@@ -1704,7 +1704,7 @@ public final class SelfTest {
 
         emit(passed + " passed, " + failed + " failed\n");
         if (failed > 0) {
-            emit("FLAKE SLO (CONVENTIONS §10): every FAIL is a bug — root-cause it; never re-run until green.\n");
+            emit("FLAKE SLO (CONVENTIONS §10): every FAIL is a bug, root-cause it; never re-run until green.\n");
         }
         return REPORT.toString();
     }
@@ -1727,7 +1727,7 @@ public final class SelfTest {
                 dev.pointofpressure.minecom.Connections.exempt(trusted));
         check("admission: an ordinary public address is NOT exempt",
                 !dev.pointofpressure.minecom.Connections.exempt(pub));
-        check("admission: CIDR boundary — 10.255.255.255 in /8 exempt, 11.0.0.0 not",
+        check("admission: CIDR boundary, 10.255.255.255 in /8 exempt, 11.0.0.0 not",
                 dev.pointofpressure.minecom.Connections.exempt(ipv4(10, 255, 255, 255))
                         && !dev.pointofpressure.minecom.Connections.exempt(ipv4(11, 0, 0, 0)));
 
@@ -1738,7 +1738,7 @@ public final class SelfTest {
                 && dev.pointofpressure.minecom.Connections.rateAllow(pub, now)
                 && !dev.pointofpressure.minecom.Connections.rateAllow(pub, now);
         check("admission: accept-rate lets 3 through the window then denies the 4th", rateShape);
-        check("admission: the window slides — a later arrival past 1000ms is allowed again",
+        check("admission: the window slides, a later arrival past 1000ms is allowed again",
                 dev.pointofpressure.minecom.Connections.rateAllow(pub, now + 1001));
         // loopback ignores the rate entirely even under a flood
         boolean loopFlood = true;
@@ -1747,7 +1747,7 @@ public final class SelfTest {
         }
         check("admission: loopback is never rate-limited (50 rapid arrivals all pass)", loopFlood);
 
-        check("admission: per-IP concurrent cap — 0,1 allowed, 2 denied (maxPerIp=2)",
+        check("admission: per-IP concurrent cap, 0,1 allowed, 2 denied (maxPerIp=2)",
                 dev.pointofpressure.minecom.Connections.perIpConcurrentAllow(pub, 0)
                         && dev.pointofpressure.minecom.Connections.perIpConcurrentAllow(pub, 1)
                         && !dev.pointofpressure.minecom.Connections.perIpConcurrentAllow(pub, 2));
@@ -1756,11 +1756,11 @@ public final class SelfTest {
         check("admission: trusted CIDR bypasses the per-IP concurrent cap (proxy fan-in)",
                 dev.pointofpressure.minecom.Connections.perIpConcurrentAllow(trusted, 99));
 
-        check("admission: global player cap — under-max joins, at-max rejected (maxPlayers=3)",
+        check("admission: global player cap, under-max joins, at-max rejected (maxPlayers=3)",
                 dev.pointofpressure.minecom.Connections.globalAllow(2)
                         && !dev.pointofpressure.minecom.Connections.globalAllow(3));
 
-        // V6 command gating (SECURITY-HARDENING §4.4) — the sender-independent half.
+        // V6 command gating (SECURITY-HARDENING §4.4), the sender-independent half.
         dev.pointofpressure.minecom.Commands.configurePublicMode(false);
         check("gating: off public mode nothing is operator-gated (console sender allowed)",
                 dev.pointofpressure.minecom.Commands.mayUseOperator(
@@ -1829,7 +1829,7 @@ public final class SelfTest {
 
     /**
      * P2 region multi-core message layer (docs/MULTICORE.md §2, §5.3). These
-     * are the server-less invariants of the queue and executor primitives — the
+     * are the server-less invariants of the queue and executor primitives, the
      * deterministic-order and enqueue/apply-boundary rules the whole design
      * rests on. The wired scheduler (region=world active in a live server) is
      * verified in PlayTest.scenarioRegions.
@@ -1869,7 +1869,7 @@ public final class SelfTest {
         check("Regions: a message carries its target region id", new Msg("region-7", 0).targetRegionId().equals("region-7"));
 
         // The region=world executor runs work inline on the caller (the tick
-        // thread in a live server) — the zero-threading-change degenerate case.
+        // thread in a live server), the zero-threading-change degenerate case.
         RegionExecutor exec = RegionExecutor.sameThread();
         Thread caller = Thread.currentThread();
         var ranOn = new Thread[]{null};

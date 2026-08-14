@@ -29,8 +29,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Food enters the system two ways, as in vanilla: players toss it near a
  * villager (passive pickup), or Farmer villagers harvest mature crops and share
  * with the hungry. The farmer side is a bounded stand-in for the full
- * HarvestFarmland brain task — same crops, same drops, replants from held seeds
- * — without the walk-to-claimed-farmland choreography; food sharing mirrors
+ * HarvestFarmland brain task, same crops, same drops, replants from held seeds
+ *, without the walk-to-claimed-farmland choreography; food sharing mirrors
  * `hasExcessFood() >= 24 -> throw toward a villager with wantsMoreFood() < 12`.
  */
 public final class VillagerFood {
@@ -63,7 +63,7 @@ public final class VillagerFood {
         return points;
     }
 
-    /** Villager.canBreed (the sleep half is not modeled — these villagers don't sleep). */
+    /** Villager.canBreed (the sleep half is not modeled, these villagers don't sleep). */
     public static boolean canBreed(Entity villager) {
         boolean baby = villager.getEntityMeta() instanceof net.minestom.server.entity.metadata.AgeableMobMeta meta
                 && meta.isBaby();
@@ -137,7 +137,7 @@ public final class VillagerFood {
     /**
      * Mob.aiStep item pickup: villagers collect wanted items overlapping their box. Public so
      * tests can drive it directly (PlayTest.scenarioVillagerFood) instead of racing the real
-     * 10-tick scheduler with a sleep-based wait — same shape as Villagers.breedTick.
+     * 10-tick scheduler with a sleep-based wait, same shape as Villagers.breedTick.
      */
     public static void pickupSweep(Instance instance) {
         for (Entity v : instance.getEntities()) {

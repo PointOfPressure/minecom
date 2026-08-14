@@ -3,7 +3,7 @@
 # dependency of minecom (docs/TIER4-NETHER-DESIGN.md "ADOPT"; docs/AUDIT.md,
 # NOTICE). We adopt their nether generator through the region-diff harness only
 # (GenRegions "nether_vibenilla" token); their source is NEVER vendored into
-# src/ — it stays a pinned Maven artifact.
+# src/, it stays a pinned Maven artifact.
 #
 # Pin: github.com/vibenilla/worldgen @ ffaafa1 (Apache-2.0), the commit
 # independently measured on 2026-07-19 at nether 99.7650% blocks / 100% biomes

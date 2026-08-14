@@ -1,12 +1,12 @@
 # Parity scorecard
 
-*Generated 2026-07-17 05:40 by `python3 scripts/parity_scorecard.py` — do not hand-edit. Sources: `v029_gate_final.log`, `tier3batch4_selftest_1.log`, `regiondiff_dungeon_v020.log`.*
+*Generated 2026-07-17 05:40 by `python3 scripts/parity_scorecard.py`, do not hand-edit. Sources: `v029_gate_final.log`, `tier3batch4_selftest_1.log`, `regiondiff_dungeon_v020.log`.*
 
 ## Headline
 
 - **PlayTest (headless full server, fake player): 941 passed, 0 failed** across 142 scenario groups
 - **SelfTest (server-less data engine): 258 passed, 0 failed**
-- **Worldgen region diff: 99.3613% bit-exact** vs a real vanilla 26.2 server — 1296 chunks / 127,401,984 blocks, seed 20260708 (`scripts/worldgen_region_diff.py`, full-state comparison incl. block properties)
+- **Worldgen region diff: 99.3613% bit-exact** vs a real vanilla 26.2 server, 1296 chunks / 127,401,984 blocks, seed 20260708 (`scripts/worldgen_region_diff.py`, full-state comparison incl. block properties)
 - **Differential fixtures: 40 piston extend/retract cases** captured from a real vanilla server, replayed cell-by-cell every run (`scripts/piston_vanilla_capture.py`)
 - Documented simplifications/gaps (docs/AUDIT.md): 87 across 9 areas
 
@@ -181,8 +181,8 @@
 | mobs/ | 21 |
 | survival/ + data/ | 11 |
 | top-level / infra | 5 |
-| worldgen (documented deferrals only — core is verified elsewhere) | 8 |
-| 26.2 bump — deliberate simplifications (2026-07-13, Fable) | 2 |
+| worldgen (documented deferrals only, core is verified elsewhere) | 8 |
+| 26.2 bump, deliberate simplifications (2026-07-13) | 2 |
 | stale comments to clean up when touched | 2 |
 | Top 10 by player impact | 0 |
 

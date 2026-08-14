@@ -19,17 +19,17 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Goat horns, decompile-verified against {@code InstrumentItem}/{@code Instruments} (26.2,
- * freshly decompiled — no cached copy existed before this pass). Minestom's own raw-packet
+ * freshly decompiled, no cached copy existed before this pass). Minestom's own raw-packet
  * handler ({@code UseItemListener}, confirmed by reading its sources: it special-cases
  * {@code Material.GOAT_HORN} directly) already resolves the held item's
  * {@code DataComponents.INSTRUMENT} component against its own built-in
  * {@code MinecraftServer.getInstrumentRegistry()} (pre-populated with the real 8 goat-horn
  * tunes, ported from vanilla's {@code Instruments.bootstrap} with identical sound/duration/
  * range data) and fires {@code PlayerBeginItemUseEvent} with the correct 140-tick duration and
- * {@code ItemAnimation.TOOT_HORN} automatically — no per-item duration wiring needed the way
+ * {@code ItemAnimation.TOOT_HORN} automatically, no per-item duration wiring needed the way
  * {@code Crossbow.java} needs for its variable quick-charge duration. What real vanilla's
  * {@code InstrumentItem.use()} does that the engine does NOT do for us: play the actual sound
- * immediately (not on finish — {@code play()} runs inline inside {@code use()}, before the use
+ * immediately (not on finish, {@code play()} runs inline inside {@code use()}, before the use
  * animation even starts) and apply a cooldown for the tune's own duration. Both happen here on
  * {@link PlayerUseItemEvent}, the earliest point matching vanilla's timing, with the event
  * cancelled while on cooldown so Minestom's engine never starts the use-animation at all
@@ -37,11 +37,11 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>Cooldown is per-player, keyed by material only (not by tune): real vanilla's
  * {@code ItemCooldowns} defaults a stack's cooldown group to its base {@code Item} identity,
- * and every one of the 8 tunes shares the single {@code minecraft:goat_horn} item — so blowing
+ * and every one of the 8 tunes shares the single {@code minecraft:goat_horn} item, so blowing
  * any tune locks out every tune for the same duration, not just the one played.
  *
  * <p>Not modeled (AUDIT): acquiring a horn (goat ramming a wall with a rare drop chance and a
- * random tune) — this project has no goat-ramming AI yet (a separate mobs/ gap), so
+ * random tune), this project has no goat-ramming AI yet (a separate mobs/ gap), so
  * {@link #withTune} is exposed as the entry point a future ramming implementation (or a test)
  * calls to produce a tuned stack, the same shape {@code InstrumentItem.create} is in vanilla;
  * the {@code CriteriaTriggers}-style "admire goat horn" advancement hook (no advancement system
@@ -84,7 +84,7 @@ public final class GoatHorns {
         Holder<Instrument> holder = stack.get(DataComponents.INSTRUMENT);
         if (holder == null) return; // matches getInstrument().isPresent()'s gate; unreachable via withTune/normal item defaults, kept for a corrupt/modded stack
         Instrument instrument = holder.resolve(MinecraftServer.getInstrumentRegistry());
-        if (instrument == null) return; // an unresolvable registry key (corrupt/modded stack) — same defensive gate
+        if (instrument == null) return; // an unresolvable registry key (corrupt/modded stack), same defensive gate
 
         Instance instance = player.getInstance();
         float volume = instrument.range() / 16.0f; // InstrumentItem.play

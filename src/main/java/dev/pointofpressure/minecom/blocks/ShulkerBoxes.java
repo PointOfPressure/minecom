@@ -27,13 +27,13 @@ import java.util.function.BiConsumer;
  * whose contents travel with the ITEM, not the block position. Placing a shulker_box item that
  * carries DataComponents.CONTAINER (a raw List&lt;ItemStack&gt; component) hydrates a fresh
  * 27-slot inventory from it. Breaking a non-empty one in survival (playerWillDestroy, gated on
- * !preventsBlockDrops — i.e. not a creative instamine) drops a shulker_box item with its current
+ * !preventsBlockDrops, i.e. not a creative instamine) drops a shulker_box item with its current
  * contents packed right back into that same component instead of spilling them on the ground;
  * breaking an empty one, or a creative instamine of either, just discards/never-drops like any
  * other block, with no contents to lose. Comparator reads the same generic slot-fullness formula
  * as a chest (AbstractContainerMenu.getRedstoneSignalFromBlockEntity is the identical formula
  * under a different name). Not modelled: the open-lid physical obstruction check (a real shulker
- * box refuses to open if something's blocking its swing-open animation box) — this project opens
+ * box refuses to open if something's blocking its swing-open animation box), this project opens
  * unconditionally, a narrow simplification of a rarely-hit placement edge case.
  */
 public final class ShulkerBoxes {
@@ -70,7 +70,7 @@ public final class ShulkerBoxes {
     }
 
     /**
-     * Called from BlockRules.onBreak in place of the generic loot-table drop for shulker boxes —
+     * Called from BlockRules.onBreak in place of the generic loot-table drop for shulker boxes -
      * always forgets the position's inventory; only spawns a componented replacement item when
      * {@code drop} is true (survival-harvested) and it actually held something.
      */
@@ -81,7 +81,7 @@ public final class ShulkerBoxes {
         if (mat == null) return;
         // Minestom's CONTAINER component is a plain List<ItemStack> with no per-entry slot
         // index (unlike real vanilla's sparse {slot, item} format), so slot position can only
-        // survive the round trip if list index IS slot index — every slot goes in, air or not.
+        // survive the round trip if list index IS slot index, every slot goes in, air or not.
         List<ItemStack> contents = new ArrayList<>();
         boolean anyItems = false;
         if (inv != null) {

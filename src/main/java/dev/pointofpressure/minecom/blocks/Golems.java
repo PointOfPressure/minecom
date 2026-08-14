@@ -11,8 +11,8 @@ import net.minestom.server.instance.block.Block;
 /**
  * Player-built golem construction (CarvedPumpkinBlock.trySpawnGolem, decompiled): placing a
  * carved pumpkin (or jack o'lantern) as the last block of a golem pattern turns the pattern
- * into a mob. Snow golem — pumpkin over two vertically-stacked snow blocks — is checked
- * first, then iron golem — pumpkin over a T of 4 iron blocks (a central column of two, with
+ * into a mob. Snow golem, pumpkin over two vertically-stacked snow blocks, is checked
+ * first, then iron golem, pumpkin over a T of 4 iron blocks (a central column of two, with
  * an arm to either side of the upper block, along either horizontal axis). The pattern
  * blocks are consumed and the golem spawns where its feet were.
  *

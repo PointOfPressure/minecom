@@ -1,7 +1,7 @@
 # Persistence design
 
 Status: DESIGN ACCEPTED, implementation in progress (2026-07-12).
-Owner: Fable. Prereq reading: docs/COMMUNITY-INTEL.md (multi-core intel),
+Prereq reading: docs/COMMUNITY-INTEL.md (multi-core intel),
 docs/AUDIT.md "Session-scoped block-entity/mob state".
 
 ## Problem
@@ -9,7 +9,7 @@ docs/AUDIT.md "Session-scoped block-entity/mob state".
 Blocks round-trip through Minestom's AnvilLoader today (saved on shutdown,
 `Main.java`), and `Persist.java` saves a single `world/minecom_state.json`
 with world extras (time/weather/difficulty), chests, ender chests, furnaces,
-crops and player snapshots. Everything else is session-scoped static maps —
+crops and player snapshots. Everything else is session-scoped static maps -
 30+ registries across `blocks/` and `redstone/` (hoppers, crafters + locked
 slots, brewing stands, campfires, composters, jukeboxes, lecterns, decorated
 pots, chiseled bookshelves, trial-chamber spawner/vault state, tracked
@@ -30,7 +30,7 @@ otherwise-done features from being honest).
 2. **Don't fork the block store.** Minestom's AnvilLoader keeps owning
    block/biome data. Verified against minestom-2026.07.01: AnvilLoader
    *loads* block entities from vanilla worlds (`loadBlockEntities` → block
-   NBT) but its save path writes sections only — no block-entity save, no
+   NBT) but its save path writes sections only, no block-entity save, no
    entities/*.mca support in either direction. So vanilla-Anvil fidelity on
    the write side does not exist upstream; minecom needs its own store for
    everything that isn't a block state.
@@ -48,13 +48,13 @@ with a small adapter SPI that each stateful subsystem implements. Vanilla
 (AUDIT.md): the sidecar is authoritative for minecom state; the Anvil
 region files stay authoritative for blocks. (A vanilla-world *import* pass
 can later map loaded block-entity NBT into the registries via the same
-adapters — AnvilLoader already parses it for us on load.)
+adapters, AnvilLoader already parses it for us on load.)
 
 ### Layout
 
 ```
 world/
-  region/                      # Minestom AnvilLoader (blocks/biomes) — untouched
+  region/                      # Minestom AnvilLoader (blocks/biomes), untouched
   minecom_state.json           # world-level: time, weather, difficulty,
                                # ender chests, player snapshots (v0 format kept)
   minecom/
@@ -65,7 +65,7 @@ world/
 Region shards are versioned (`"v": 1`) and gzipped (JSON is the project's
 existing persistence idiom; shards keep any one file small; a binary format
 is a premature optimization the versioned envelope lets us adopt later
-without migration pain). The world-level monolith keeps its v0 name/format —
+without migration pain). The world-level monolith keeps its v0 name/format -
 splitting players into per-uuid files adds nothing architectural today and
 is deferred until player state grows; the multi-core-critical part is the
 shard layer, which is fully as designed.
@@ -92,11 +92,11 @@ shard layer, which is fully as designed.
   adapter-applied `data` (profession, trades, food inventory, size, tags,
   equipment, breeding cooldowns). Brains/goals rebuild from scratch exactly
   like vanilla rebuilds AI on chunk load; in-flight AI state is not saved
-  (vanilla saves only select memories — noted per-mob in AUDIT.md).
+  (vanilla saves only select memories, noted per-mob in AUDIT.md).
 - `ticks` = pending scheduled actions anchored to a position, saved as
   relative delays. Only actions that are (a) position-anchored and (b)
   meaningful across a restart are saved (shrieker reset, observer pulse
-  decay, pending piston finish is NOT — pistons complete instantly here).
+  decay, pending piston finish is NOT, pistons complete instantly here).
 
 ### Adapter SPI
 
@@ -116,7 +116,7 @@ one adapter (typically 20-40 lines) registered in `Bootstrap`. `Persist`
 becomes the coordinator: walk loaded chunks → group by region → write
 shards. Load side: `InstanceChunkLoadEvent` restores that chunk's entries
 lazily (plus an eager pass at boot for spawn chunks), so state returns
-exactly when its chunk does — same lifecycle vanilla has.
+exactly when its chunk does, same lifecycle vanilla has.
 
 ### Why this survives multi-core
 
@@ -124,13 +124,13 @@ The unit of save/load is the region shard, and the unit of runtime
 ownership in the planned threading model is also the region. When region
 threads land, each thread serializes its own shard from its own data with
 zero cross-thread reads; the coordinator only gathers finished files. The
-adapter SPI does not change — only who calls it. This is the property the
+adapter SPI does not change, only who calls it. This is the property the
 MCHPRS precedent demands and what a single global JSON (status quo) would
 have made impossible without a stop-the-world save.
 
 ### Save triggers
 
-Shutdown (existing hook), every 5 minutes (existing cadence), and — new —
+Shutdown (existing hook), every 5 minutes (existing cadence), and, new -
 chunk unload once view-distance chunk unloading actually happens (today the
 playtest/dev instances keep chunks loaded; the hook is wired but is a no-op
 in practice). Saves are atomic per file (write `.tmp`, move over).
@@ -139,11 +139,11 @@ in practice). Saves are atomic per file (write `.tmp`, move over).
 
 `minecom_state.json` keeps carrying world-level keys. Its legacy
 chests/furnaces/crops sections still load (once, at boot) but are no longer
-written — the next save re-anchors that state into region shards, so old
+written, the next save re-anchors that state into region shards, so old
 files upgrade themselves. The legacy load fallback deletes after one
 release.
 
-## Implementation status (2026-07-12, Fable)
+## Implementation status (2026-07-12)
 
 DONE in the first pass:
 - Core: `StateAdapter` SPI + `RegionStore` (gzipped versioned shards, atomic
@@ -158,25 +158,25 @@ DONE in the first pass:
   villager profession/food level/8-slot inventory; restore via Mobs.spawn.
   Warden anger deliberately not saved (session-scoped, AUDIT).
 - Chunk inhabited time (closes the Difficulty AUDIT note).
-- Item serialization upgraded to full NBT (toItemNBT/fromItemNBT SNBT) —
+- Item serialization upgraded to full NBT (toItemNBT/fromItemNBT SNBT) -
   potions, enchants, names now survive; m/a/d kept as legacy fallback.
 - Tests: SelfTest item/pos round-trips; PlayTest scenarioPersistence
   (save → wipe → reload → data AND behavior assertions).
 
-DONE 2026-07-12 (Sonnet), small block entities: campfire, jukebox, lectern,
-decorated pot, chiseled bookshelf, shulker-box contents — 6 new adapters,
+DONE 2026-07-12, small block entities: campfire, jukebox, lectern,
+decorated pot, chiseled bookshelf, shulker-box contents, 6 new adapters,
 same `StateAdapter` shape as the reference implementations. Composter,
 bells, and note blocks needed no adapter (fill level/pitch already live in
 Anvil-persisted block state; bells have no real persistent state).
 
-DONE 2026-07-12 (Sonnet), per-mob extras: sheep color/sheared, baby state,
-breeding cooldown (as a relative ticks-remaining delta — Breeding.java's
+DONE 2026-07-12, per-mob extras: sheep color/sheared, baby state,
+breeding cooldown (as a relative ticks-remaining delta, Breeding.java's
 COOLDOWN map keys on the entity's ephemeral runtime id), and slime/magma
 cube size (via the explicit-size factory, bypassing Mobs.spawn's
 fresh-random-roll path).
 
-REMAINING (Sonnet-sized now the SPI exists — see HANDOFF):
-- Trial chambers (defs + runtime state) — larger, has its own session-scoped
+REMAINING (small):
+- Trial chambers (defs + runtime state), larger, has its own session-scoped
   caveat in AUDIT.
 - Position-anchored scheduled ticks (shrieker reset et al).
 
@@ -186,5 +186,5 @@ REMAINING (Sonnet-sized now the SPI exists — see HANDOFF):
   via AnvilLoader's load path + adapters; export is a compatibility feature
   for later, tracked in AUDIT.md).
 - Item entities / projectiles in flight (vanilla saves them; low value,
-  short-lived — AUDIT note).
+  short-lived, AUDIT note).
 - Cross-instance state beyond the three dimensions already booted.

@@ -2,7 +2,7 @@
 """Regenerate src/main/resources/vanilla/block_map_colors.json.
 
 Source of truth: vanilla-src/net/minecraft/world/level/block/Blocks.java
-(decompiled from ~/mc-26.2/versions/26.2/server-26.2.jar per CLAUDE.md rule 7 —
+(decompiled from ~/mc-26.2/versions/26.2/server-26.2.jar per CONVENTIONS.md rule 7 -
 re-decompile before regenerating if the jar has moved on). Mojang's data
 generator "reports" don't include block map colors (it's a client-rendering
 property, not part of the blockstate report), so this walks the actual
@@ -10,11 +10,11 @@ registration call `public static final Block NAME = register(BlockItemIds.X,
 [factory,] Properties.of()....mapColor(MapColor.COLOR)...)` and records
 NAME.lowercase() -> the MapColor enum constant name, for every block that
 sets one explicitly. Blocks with no `mapColor(...)` call inherit vanilla's
-default (MapColor.NONE, id 0) and are simply absent from the output — callers
+default (MapColor.NONE, id 0) and are simply absent from the output, callers
 should treat a missing key as NONE.
 
 The Java field name (e.g. `GRASS_BLOCK`) lowercases to the actual block
-registry id (`grass_block`) for every vanilla block — this is the same
+registry id (`grass_block`) for every vanilla block, this is the same
 identifier Minestom uses in `block.key().value()`, matching the pattern
 already used throughout this codebase (e.g. blocks/Conduits.java).
 
@@ -42,11 +42,11 @@ DYECOLOR_ENUM_RE = re.compile(
 # `ColorCollection.registerBlocks` families: Blocks.java registers 16 blocks per
 # family (one per DyeColor) via a loop keyed off `color.getMapColor()` or
 # `color.getTerracottaColor()` rather than a literal `mapColor(MapColor.X)` call
-# per block — see e.g. Blocks.java's WOOL/CONCRETE/DYED_TERRACOTTA fields. The
+# per block, see e.g. Blocks.java's WOOL/CONCRETE/DYED_TERRACOTTA fields. The
 # resulting block id is always `{dyeColorName}_{suffix}` (stable vanilla naming
 # since 1.13, no ambiguity to resolve from source). "field" selects which of
 # DyeColor's two per-color MapColor slots (map vs. terracotta) that family uses
-# — confirmed per-family against Blocks.java: WOOL/CARPET/STAINED_GLASS/
+#, confirmed per-family against Blocks.java: WOOL/CARPET/STAINED_GLASS/
 # STAINED_GLASS_PANE/CONCRETE/CONCRETE_POWDER/GLAZED_TERRACOTTA/BANNER/
 # WALL_BANNER/CANDLE use `color.getMapColor()`; DYED_TERRACOTTA (block id
 # suffix "terracotta") uses `color.getTerracottaColor()`. Stained-glass panes
@@ -102,7 +102,7 @@ def build() -> dict:
         else:
             log_m = LOG_PROPERTIES_RE.search(call)
             if log_m:
-                # logProperties(topColor, sideColor, soundType) — the map only
+                # logProperties(topColor, sideColor, soundType), the map only
                 # ever samples one MapColor per block, so use the top color
                 # (matches real vanilla: e.g. every oak log tile on the map is
                 # the same wood-brown regardless of the log's placed axis).
@@ -128,7 +128,7 @@ def main():
     validate = "--validate" in sys.argv
     result = build()
     if not result:
-        print("ERROR: extracted zero entries — Blocks.java parsing broke", file=sys.stderr)
+        print("ERROR: extracted zero entries, Blocks.java parsing broke", file=sys.stderr)
         sys.exit(1)
     if validate:
         known = known_mapcolor_names()

@@ -39,7 +39,7 @@ import java.util.function.LongConsumer;
  * light queries Minestom's real {@link net.minestom.server.instance.LightingChunk}
  * propagation directly (torches/lanterns/etc. correctly suppress nearby spawns). The
  * per-chunk decision phase is embarrassingly parallel (see {@link #spawnTickParallel})
- * — the project's multithreading thesis in action.
+ *, the project's multithreading thesis in action.
  */
 public final class VNaturalSpawner {
 
@@ -242,7 +242,7 @@ public final class VNaturalSpawner {
         return requests;
     }
 
-    /** Public spawn request (kind, pos) — materialised by {@link #spawnTick}. */
+    /** Public spawn request (kind, pos), materialised by {@link #spawnTick}. */
     public record SpawnReq(String kind, Pos pos) {}
 
     // ---- spawnable chunk set ----
@@ -326,7 +326,7 @@ public final class VNaturalSpawner {
                 z += rng.nextInt(6) - rng.nextInt(6);
                 // this cluster-drift walk can wander ~20 blocks from the starting chunk
                 // (mirrors real vanilla's NaturalSpawner, which never needs this guard
-                // because production chunk loading always keeps well ahead of it — see
+                // because production chunk loading always keeps well ahead of it, see
                 // docs/AUDIT.md's Portals.tryLight precedent for this project's own
                 // established fix for that same class of gap); one guard here protects
                 // every downstream check (weightedPick/isValidSpawnPositionForType/
@@ -441,7 +441,7 @@ public final class VNaturalSpawner {
 
     /**
      * Monster.isDarkEnoughToSpawn (behavioural light model). Gate 1 uses the raw sky
-     * LAYER (15 if sky-exposed) — culls ~half of open positions like vanilla. The
+     * LAYER (15 if sky-exposed), culls ~half of open positions like vanilla. The
      * final gate uses TIME-ADJUSTED brightness (≈0 at night, 15 by day) so hostiles
      * spawn freely underground, at a reduced rate on the night surface, never by day.
      */
@@ -523,7 +523,7 @@ public final class VNaturalSpawner {
 
     // ---- weighted biome pick ----
 
-    /** NetherFortressStructure.FORTRESS_ENEMIES — monsters that spawn on nether brick. */
+    /** NetherFortressStructure.FORTRESS_ENEMIES, monsters that spawn on nether brick. */
     private static final List<Entry> FORTRESS_ENEMIES = List.of(
             new Entry("minecraft:blaze", 10, 2, 3),
             new Entry("minecraft:zombified_piglin", 5, 4, 4),
@@ -536,7 +536,7 @@ public final class VNaturalSpawner {
         // spawnCategoryForPosition's own cluster-drift loop can walk the candidate
         // position up to ~20 blocks from its starting chunk (mirrors real vanilla's
         // NaturalSpawner, which never needs this guard because production chunk
-        // loading always keeps well ahead of it — see docs/AUDIT.md's Portals.tryLight
+        // loading always keeps well ahead of it, see docs/AUDIT.md's Portals.tryLight
         // precedent for this project's own established fix for that same class of gap).
         if (cat == Cat.MONSTER && instance.isChunkLoaded(x >> 4, z >> 4)) {
             Block below = instance.getBlock(x, y - 1, z);
@@ -602,7 +602,7 @@ public final class VNaturalSpawner {
         for (Entity e : instance.getEntities()) {
             if (!(e instanceof EntityCreature mob) || mob.isDead()) continue;
             // TamableAnimal / AbstractHorse: a tame pet or mount never despawns and is
-            // never a Peaceful-mode casualty, regardless of category — checked first
+            // never a Peaceful-mode casualty, regardless of category, checked first
             // since untamed cats have no TYPE_CATEGORY entry at all (they only ever
             // spawn manually; real vanilla spawns them from villages, which this
             // project doesn't generate) and would otherwise wrongly fall into the
@@ -611,7 +611,7 @@ public final class VNaturalSpawner {
             Cat c = TYPE_CATEGORY.getOrDefault(e.getEntityType().key().asString(), Cat.MONSTER);
             // Mob.checkDespawn: hostiles discard instantly on Peaceful
             if (peaceful && !c.friendly) { mob.remove(); continue; }
-            if (c.persistent) continue; // creatures persist? no — CREATURE.persistent=true handled by removeWhenFarAway
+            if (c.persistent) continue; // creatures persist? no, CREATURE.persistent=true handled by removeWhenFarAway
             Player near = null;
             double d2 = Double.MAX_VALUE;
             for (Player p : players) {

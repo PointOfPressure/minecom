@@ -24,13 +24,13 @@ import java.util.function.BiConsumer;
 /**
  * ChiseledBookShelfBlock: 6 slots (2 rows x 3 columns), each tracked by its own
  * slot_N_occupied blockstate boolean. SelectableSlotContainer.getHitSlot: the clicked face
- * must equal the block's own FACING — clicking the back/sides/top/bottom never selects a
- * slot at all — then the relative hit position within that face maps to a row/column via
+ * must equal the block's own FACING, clicking the back/sides/top/bottom never selects a
+ * slot at all, then the relative hit position within that face maps to a row/column via
  * 16-pixel sections (row 0 = top, since Y is inverted; column = x-third). Right-click with a
  * bookshelf-tagged item (book/written_book/writable_book/enchanted_book/knowledge_book) on an
  * EMPTY slot inserts it; right-click empty-handed on an OCCUPIED slot removes it and gives it
  * to the player. Comparator output is real vanilla's genuinely odd mechanic here: NOT a count
- * of stored books, but lastInteractedSlot+1 — literally which slot was most recently touched.
+ * of stored books, but lastInteractedSlot+1, literally which slot was most recently touched.
  */
 public final class ChiseledBookshelf {
     private ChiseledBookshelf() {}
@@ -179,7 +179,7 @@ public final class ChiseledBookshelf {
         }
     }
 
-    /** ChiseledBookShelfBlock.getAnalogOutputSignal: NOT a book count — the last-touched slot+1. */
+    /** ChiseledBookShelfBlock.getAnalogOutputSignal: NOT a book count, the last-touched slot+1. */
     public static int comparatorOutput(Point pos) {
         State state = SHELVES.get(Containers.posKey(pos));
         return state == null ? 0 : state.lastInteractedSlot + 1;

@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  * ({@link VDensity}) driven by {@code noise_settings_end.json}: the end-island
  * simplex terrain (verified bit-exact) plus the shared {@code end/sloped_cheese}
  * graph, evaluated on the End's 8x4x8 noise cells. Solid where final density &gt; 0
- * (end_stone), air elsewhere — the floating islands of The End.
+ * (end_stone), air elsewhere, the floating islands of The End.
  *
  * <p>Biomes, the end-stone surface nuances, and features (chorus, obsidian spikes,
  * the exit portal/gateway) are layered on separately; this class is the terrain base.
@@ -62,7 +62,7 @@ public final class VEndGen implements Generator {
 
         VDensity.Builder builder = new VDensity.Builder(named, noises, seed);
         builder.setCellSize(8, 4);   // End: size_horizontal 2 -> 8, size_vertical 1 -> 4
-        // noise_settings_end.json: legacy_random_source=true — base_3d_noise is seeded from a
+        // noise_settings_end.json: legacy_random_source=true, base_3d_noise is seeded from a
         // LegacyRandomSource, not Xoroshiro (RandomState.random selection). Without this the End's
         // blended noise is wrong, over-filling island edges with end_stone.
         builder.setLegacyRandomSource(settings.has("legacy_random_source")
@@ -119,16 +119,16 @@ public final class VEndGen implements Generator {
      * the recursive tree (`TOWER_GENERATOR`/`TOWER_BRIDGE_GENERATOR`/`HOUSE_TOWER_GENERATOR`/
      * `FAT_TOWER_GENERATOR`, mutually recursive, `genDepth<=8`-bounded, real RNG-driven
      * tower-height/bridge/ship branching, with `StructurePiece.findCollisionPiece`-equivalent
-     * bounding-box collision detection) are both ported — see {@link #recursiveChildren} for
+     * bounding-box collision detection) are both ported, see {@link #recursiveChildren} for
      * the batch-buffering/collision-scoping semantics this required getting right. Real
      * vanilla's generation-point algorithm (`Structure.getLowestYIn5by5BoxOffset7Blocks` ->
      * `getLowestY` -> `getCornerHeights`, 4-corner {@code WORLD_SURFACE_WG} minimum at a fixed
      * 5x5-box-offset-7-blocks footprint whose direction depends on rotation) and piece-linking
-     * (`StructureTemplate.calculateConnectedPosition`, which — since no EndCityPiece ever sets an
-     * explicit rotation pivot — collapses to `childPos = parentPos + transform(fixedOffset,
+     * (`StructureTemplate.calculateConnectedPosition`, which, since no EndCityPiece ever sets an
+     * explicit rotation pivot, collapses to `childPos = parentPos + transform(fixedOffset,
      * parentRotation, pivotX=0, pivotZ=0)`, directly reusing this project's already-bit-exact-
      * verified {@link VTemplate#transform}) are both ported precisely. No blockstate decoration
-     * processors (mossiness/protected-blocks/etc — none of which real vanilla even applies to
+     * processors (mossiness/protected-blocks/etc, none of which real vanilla even applies to
      * end_city anyway; its own `BlockIgnoreProcessor` handling is the only per-block processor,
      * already reimplemented via the existing name-check convention used by every other NBT-
      * template structure this session). `handleDataMarker` decoration is split out: its two
@@ -139,10 +139,10 @@ public final class VEndGen implements Generator {
      * loot-contents skip.
      */
     /**
-     * {@code overwrite}: real vanilla's {@code BlockIgnoreProcessor} choice — true=STRUCTURE_BLOCK
+     * {@code overwrite}: real vanilla's {@code BlockIgnoreProcessor} choice, true=STRUCTURE_BLOCK
      * only (template air IS placed, blending nothing), false=STRUCTURE_AND_AIR (template air is
      * skipped, so existing terrain/earlier pieces show through gaps). {@code genDepth}:
-     * {@code StructurePiece.getGenDepth} — used ONLY for collision-group exemption (a batch of
+     * {@code StructurePiece.getGenDepth}, used ONLY for collision-group exemption (a batch of
      * children sharing one random {@code childTag} value are exempt from colliding with a piece
      * whose genDepth equals their PARENT's, i.e. the piece they're directly attached to; -1 is a
      * sentinel real vanilla applies to specific bridge endpoint pieces to force them to always
@@ -257,14 +257,14 @@ public final class VEndGen implements Generator {
     }
 
     /**
-     * Test hook: real end-to-end material verification (not just assembled-piece geometry) —
+     * Test hook: real end-to-end material verification (not just assembled-piece geometry) -
      * runs the ACTUAL {@link #generate} code path across a chunk window around the given
      * center, through a synthetic {@link GenerationUnit}/{@link UnitModifier} implementing only
      * what {@code generate} actually calls ({@code setBlock}/{@code setBiome}; every other
      * abstract method is a no-op since this project's generation loop never calls them), and
      * tallies how many placed blocks contain any of the given name substrings. Matches the same
      * real-generation verification rigor `VanillaGen.decoratedData()`-based checks give
-     * ancient_city/trial_chambers elsewhere in this project's SelfTest — end_city had no
+     * ancient_city/trial_chambers elsewhere in this project's SelfTest, end_city had no
      * equivalent until this hook, since {@code VEndGen} doesn't have a cached-chunk-data
      * accessor the way `VanillaGen` does.
      */
@@ -365,17 +365,17 @@ public final class VEndGen implements Generator {
 
     /**
      * EndCityPieces.recursiveChildren: {@code gen} populates a FRESH local buffer (its own
-     * "pieces" parameter — NOT the {@code pieces} argument this method received), every piece
+     * "pieces" parameter, NOT the {@code pieces} argument this method received), every piece
      * in that buffer is tagged with ONE shared random {@code childTag}, then EACH is checked for
-     * bounding-box collision against {@code pieces} (the argument this method received — i.e.
+     * bounding-box collision against {@code pieces} (the argument this method received, i.e.
      * whatever's already accumulated at THIS level, not the true global list once nesting is
      * involved: a nested {@code recursiveChildren} call inside a generator receives THAT
      * generator's own local buffer as ITS "pieces" argument, so collision-checking naturally
-     * narrows to "this branch's own pieces so far" the deeper the recursion goes) — a collision
+     * narrows to "this branch's own pieces so far" the deeper the recursion goes), a collision
      * against any piece whose genDepth differs from {@code parent}'s aborts the WHOLE batch (not
      * just the colliding piece); only on full success does the batch merge into {@code pieces}.
      * The real -1 genDepth sentinel {@code TOWER_BRIDGE_GENERATOR} applies to its bridge_piece/
-     * bridge_end pieces is NOT reproduced — tracing the real code shows THIS wrapper's own
+     * bridge_end pieces is NOT reproduced, tracing the real code shows THIS wrapper's own
      * childTag-tagging loop runs immediately after generate() returns and unconditionally
      * overwrites it, so the sentinel has no observable effect on the real algorithm either.
      */
@@ -434,7 +434,7 @@ public final class VEndGen implements Generator {
      * EndCityPieces.HOUSE_TOWER_GENERATOR/TOWER_GENERATOR/TOWER_BRIDGE_GENERATOR/
      * FAT_TOWER_GENERATOR, all taking a shared {@code shipCreated} flag. Real vanilla's
      * {@code shipCreated} is an instance field on the SINGLETON {@code TOWER_BRIDGE_GENERATOR}
-     * object, reset once via {@code .init()} per {@code startHouseTower} call — meaning it's
+     * object, reset once via {@code .init()} per {@code startHouseTower} call, meaning it's
      * shared across the WHOLE recursive tree for one end city (at most one ship total, never
      * per-branch); reimplemented as a single {@code boolean[1]} created ONCE in
      * {@link #assembleEndCity} and threaded through every one of these methods as an explicit

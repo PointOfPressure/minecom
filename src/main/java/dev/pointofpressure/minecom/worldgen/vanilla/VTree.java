@@ -16,12 +16,12 @@ import java.util.Set;
  * Vanilla TreeFeature: trunk placers (straight, fancy, giant, dark_oak, cherry,
  * forking, mega_jungle, bending), foliage placers (blob, fancy, spruce, pine,
  * mega_pine, dark_oak, cherry, acacia, random_spread, bush, jungle), two/three-
- * layer feature sizes, and the beehive + alter_ground decorators — with
+ * layer feature sizes, and the beehive + alter_ground decorators, with
  * vanilla's exact random-draw order, including the HashSet-iteration-then-sort
  * ordering of decorator position lists (our Pos record reproduces
  * BlockPos.hashCode so java.util.HashSet iterates identically).
  *
- * <p>Root placers (mangrove) are not modeled — TreeFeature.doPlace's
+ * <p>Root placers (mangrove) are not modeled, TreeFeature.doPlace's
  * config.rootPlacer branch (getTrunkOrigin draw + placeRoots) is absent, so any
  * config with a {@code root_placer} is skipped (see docs/HANDOFF.md).
  */
@@ -83,7 +83,7 @@ final class VTree {
         JsonObject foliagePlacer = config.getAsJsonObject("foliage_placer");
         String trunkType = path(trunkPlacer.get("type").getAsString());
         String foliageType = path(foliagePlacer.get("type").getAsString());
-        // Root placers (mangrove) are unmodeled — the getTrunkOrigin draw and
+        // Root placers (mangrove) are unmodeled, the getTrunkOrigin draw and
         // placeRoots branch of TreeFeature.doPlace are absent, so skipping keeps
         // RNG aligned for any later tree in the count-loop.
         if (config.has("root_placer")) return false;
@@ -160,7 +160,7 @@ final class VTree {
 
         if (trunks.isEmpty() && foliage.isEmpty()) return false;
 
-        // decorators — writes recorded like vanilla's decorationSetter, so
+        // decorators, writes recorded like vanilla's decorationSetter, so
         // updateLeaves can pre-mark them visited
         Set<Pos> decorations = new LinkedHashSet<>();
         JsonArray decorators = config.getAsJsonArray("decorators");
@@ -184,7 +184,7 @@ final class VTree {
     /**
      * TreeFeature.updateLeaves (26.2 decompile): after placing, vanilla rewrites
      * every reachable leaf's distance property via a bucketed BFS from the logs.
-     * Any block in #prevents_nearby_leaf_decay (= #logs) is distance 0 — including
+     * Any block in #prevents_nearby_leaf_decay (= #logs) is distance 0, including
      * a NEIGHBORING tree's logs inside the bounding box; a leaf's distance is
      * min(its current distance value, parent+1), capped below 7. Decoration
      * positions are pre-marked visited so they are never traversed or rewritten.
@@ -213,7 +213,7 @@ final class VTree {
             if (inside(p, minX, minY, minZ, maxX, maxY, maxZ)) visited.add(p);
         }
         // vanilla's trunks set is a HashSet built by incremental insert; the BFS pops
-        // via its iterator, so bucket order matters — rebuild the same table shape
+        // via its iterator, so bucket order matters, rebuild the same table shape
         // (Pos.hashCode == BlockPos.hashCode) before seeding bucket 0
         java.util.HashSet<Pos> seed = new java.util.HashSet<>();
         for (Pos p : logs) seed.add(p);
@@ -269,7 +269,7 @@ final class VTree {
         return value == null ? null : Integer.valueOf(value);
     }
 
-    /** vanilla builds a HashSet then sorts by Y (stable) — reproduce both steps. */
+    /** vanilla builds a HashSet then sorts by Y (stable), reproduce both steps. */
     private static List<Pos> hashOrderedSorted(Set<Pos> insertionOrdered) {
         // vanilla accumulates into a HashSet: reproduce its iteration order, then stable-sort
         java.util.HashSet<Pos> vanillaSet = new java.util.HashSet<>();
@@ -844,7 +844,7 @@ final class VTree {
     /**
      * CherryFoliagePlacer.placeLeavesRowWithHangingLeavesBelow: places the row, then walks the
      * ring one block below it hanging leaves down where a leaf sits above (each hang is a
-     * distManhattan(<7) gate + nextFloat probability draw — draw order matters for parity).
+     * distManhattan(<7) gate + nextFloat probability draw, draw order matters for parity).
      */
     private void placeLeavesRowHanging(VFeature.Canvas canvas, VFeature.XWorldgenRandom random, JsonObject placer,
                                        int ax, int ay, int az, int currentRadius, int yRow,
@@ -964,10 +964,10 @@ final class VTree {
     private static final int[][] HORIZONTAL = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
     /**
-     * FallenTreeFeature — exact random-draw parity (this feature is a rare
+     * FallenTreeFeature, exact random-draw parity (this feature is a rare
      * selector branch, so any draw mismatch desyncs every later tree in the
      * count-loop): stump + stump decorators, then direction, logLength, start
-     * offset, and — only when the whole log fits — the log decorators.
+     * offset, and, only when the whole log fits, the log decorators.
      */
     boolean placeFallen(VFeature.Canvas canvas, JsonObject config, VFeature.XWorldgenRandom random,
                         int ox, int oy, int oz) {

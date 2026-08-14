@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Drowning: holding your breath underwater has a limit. Air starts full (300 ticks/15s),
  * drains 1/tick while the eyes are submerged (Respiration reduces the chance of losing a
- * tick, extending the effective time — LivingEntity.tickBreathing), refills once
+ * tick, extending the effective time, LivingEntity.tickBreathing), refills once
  * surfaced, and once air is depleted you take 2 damage every second until you come up
  * for air. There was previously no consequence at all for staying underwater.
  */

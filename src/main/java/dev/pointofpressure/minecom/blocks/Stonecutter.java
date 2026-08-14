@@ -27,14 +27,14 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Stonecutter: ported from decompiled StonecutterMenu (26.2, cached under vanilla-src/). Unlike
  * every other station in this codebase, its result depends on a THIRD input the player picks
- * interactively — which of the (possibly several) recipes matching the current input block they
- * want — via a client-side button click ({@link InventoryButtonClickEvent}, button id = list
+ * interactively, which of the (possibly several) recipes matching the current input block they
+ * want, via a client-side button click ({@link InventoryButtonClickEvent}, button id = list
  * index), not just item placement. That button list only renders at all because
  * {@link #declareRecipes} registers every {@code stonecutting} recipe with Minestom's
  * {@link net.minestom.server.recipe.RecipeManager} at startup: real vanilla's stonecutter
  * button UI is built client-side from ITS OWN known recipe registry filtered by the current
  * input, and Minestom mirrors that exactly via {@code DeclareRecipesPacket.stonecutterRecipes}
- * (sent automatically on join, see {@code Player#549-553}) — without declaring the recipes here
+ * (sent automatically on join, see {@code Player#549-553}), without declaring the recipes here
  * first, the client would show zero buttons for every input, no matter what
  * {@link Recipes#stonecuttingFor} says server-side. Declaring them ourselves also sidesteps any
  * risk of our recipe order disagreeing with real vanilla's: the client learns the list FROM us,
@@ -43,12 +43,12 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <ul>
  * <li><b>slot 0 changes material</b> (StonecutterMenu.slotsChanged: {@code !input.is(...)},
- * not just count): reset the selection and clear the result — a same-material count change
+ * not just count): reset the selection and clear the result, a same-material count change
  * (e.g. from taking a result) does neither.
  * <li><b>button click</b> selects a recipe index into {@link Recipes#stonecuttingFor}'s list for
  * the current input and previews its exact result (StonecutterMenu.setupResultSlot).
  * <li><b>taking the result</b> consumes exactly 1 from the input and, if any remains (same
- * material), re-populates the SAME selected recipe's result for a repeat take — the input
+ * material), re-populates the SAME selected recipe's result for a repeat take, the input
  * material didn't change, so the slot-0 listener above doesn't fire, matching real vanilla's own
  * redundant re-{@code setupResultSlot} call after every take.
  * </ul>
@@ -133,7 +133,7 @@ public final class Stonecutter {
     }
 
     /** Registers every bundled {@code stonecutting} recipe with Minestom so the client actually
-     * renders the button list — see the class doc. Called once, at startup. */
+     * renders the button list, see the class doc. Called once, at startup. */
     private static void declareRecipes() {
         var manager = MinecraftServer.getRecipeManager();
         for (String key : Recipes.stonecuttingInputs()) {

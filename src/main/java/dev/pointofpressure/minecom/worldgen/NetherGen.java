@@ -97,7 +97,7 @@ public final class NetherGen implements Generator {
 
     /**
      * A bounded nether fortress: a nether-brick platform + railed bridges, plus one blaze
-     * spawner ({@code ClassicSpawners.registerSpawnerNether}) at the platform's own center —
+     * spawner ({@code ClassicSpawners.registerSpawnerNether}) at the platform's own center -
      * real vanilla places a blaze spawner in a specific "nether_bridge" piece variant that has
      * no equivalent here (this platform is a documented stand-in, not a piece-tree port, see the
      * class javadoc), so a single fixed position is used instead of a real piece-driven one; this
@@ -132,7 +132,7 @@ public final class NetherGen implements Generator {
         }
     }
 
-    /** Test hook: the world position of the blaze spawner in the fortress cell containing (worldX, worldZ) — pure math, matches {@link #fortress}'s own center calc. */
+    /** Test hook: the world position of the blaze spawner in the fortress cell containing (worldX, worldZ), pure math, matches {@link #fortress}'s own center calc. */
     public static int[] testFortressSpawnerPos(int worldX, int worldZ) {
         int fcx = Math.floorDiv(worldX, FORTRESS_SPACING) * FORTRESS_SPACING + FORTRESS_SPACING / 2;
         int fcz = Math.floorDiv(worldZ, FORTRESS_SPACING) * FORTRESS_SPACING + FORTRESS_SPACING / 2;
@@ -145,27 +145,27 @@ public final class NetherGen implements Generator {
      * Single NBT-template structure, decompiled from `NetherFossilStructure`/
      * `NetherFossilPieces`. Unlike every overworld structure this project generates, this
      * project's Nether terrain (`NetherGen`, this whole file) is NOT a bit-exact decompiled
-     * port of real vanilla — it's a deterministic-but-approximate cavern-noise generator
+     * port of real vanilla, it's a deterministic-but-approximate cavern-noise generator
      * keyed off its own internal `SEED` constant, not the user's actual world seed (the
      * SAME simplification already accepted for this file's pre-existing `fortress(...)`
      * method, which also ignores the world seed and uses pure positional math). Nether
      * fossil PLACEMENT reuses the real vanilla algorithm and RNG mechanics faithfully
      * (`VStructures`' random-spread placement grid, `VSurface.LegacyRandom`'s real
      * `setLargeFeatureSeed` LCG, the real chunk-relative-X/Z + uniform-height-then-scan-down
-     * generation-point search, the real rotation + 14-template weighted pool draw) — only
+     * generation-point search, the real rotation + 14-template weighted pool draw), only
      * the underlying TERRAIN it's placed onto is approximate, consistent with everything
      * else already generated in this dimension. Real vanilla's height search decrements Y
      * from a uniform `[32, belowTop(2)]` sample until finding `current.isAir() &&
      * (below.is(SOUL_SAND) || below.isFaceSturdy(UP))`; reimplemented using this project's
      * own `carved(x,y,z)` cavern predicate (carved=air, not-carved=solid) as the substance
-     * check, treating ANY solid block as qualifying (not just soul sand specifically — a
+     * check, treating ANY solid block as qualifying (not just soul sand specifically, a
      * reasonable simplification given `carved()` doesn't distinguish material types, the
      * same coarse-substance tradeoff already used for buried treasure's `SAND`/`SANDSTONE`
      * stand-ins). Real vanilla's sea-level floor for this scan is the Nether's own sea level;
      * this project's Nether has no separate "sea level" concept, so the existing
      * `LAVA_SEA`(31) constant is reused as the scan floor, matching its real role as this
      * dimension's liquid-surface analog. NOT implemented: the dried ghast entity spawn
-     * (`placeDriedGhast`'s positional-random entity placement — this project's Nether
+     * (`placeDriedGhast`'s positional-random entity placement, this project's Nether
      * generation is entirely block-based with no entity-spawn-at-worldgen-time mechanism,
      * matching every other structure's established "no worldgen-time entity spawns"
      * precedent this session).
@@ -244,9 +244,9 @@ public final class NetherGen implements Generator {
 
     /**
      * Reuses the general `VJigsaw` engine directly (like `pillager_outpost`, not through
-     * `VStructureManager` since that's overworld-only) — real vanilla's `bastion_remnant`
+     * `VStructureManager` since that's overworld-only), real vanilla's `bastion_remnant`
      * config is `type: minecraft:jigsaw`, `start_height.absolute=33` (a fixed Y, no
-     * heightmap projection — matches `VJigsaw.Def.constant`, the same shape already proven
+     * heightmap projection, matches `VJigsaw.Def.constant`, the same shape already proven
      * for `ancient_city`). `size=6` -> maxDepth=6, `max_distance_from_center=80` ->
      * maxDistH=maxDistV=80, `use_expansion_hack=false`. 167 real NBT templates extracted
      * (bridge/hoglin_stable/units/treasure/mobs/blocks subtrees) plus 5 named processor
@@ -255,19 +255,19 @@ public final class NetherGen implements Generator {
      * `rampart_degradation`, `entrance_replacement`, `stable_degradation` extracted this
      * entry). **A real, verified-safe simplification, not a guess**: all 5 of these
      * processor lists exclusively use `minecraft:rule` processors whose
-     * `location_predicate` is `minecraft:always_true` in every single rule — confirmed by
-     * grepping every extracted file before relying on this — meaning the real predicate
+     * `location_predicate` is `minecraft:always_true` in every single rule, confirmed by
+     * grepping every extracted file before relying on this, meaning the real predicate
      * NEVER actually inspects the existing-world-block read (`Sink.get(x,y,z)`) it's
      * technically passed. This project's Nether generator has no terrain read-back
      * capability at all (`UnitModifier` is write-only, unlike the overworld's
-     * `VanillaGen`/`decoratedData` cache), so a trivial constant-`AIR` `Sink` is used here —
+     * `VanillaGen`/`decoratedData` cache), so a trivial constant-`AIR` `Sink` is used here -
      * verified behaviorally equivalent to a real read-back Sink for bastion specifically,
      * NOT a general-purpose claim about arbitrary future processor lists. **The
      * fortress/bastion placement-grid conflict, investigated and confirmed real**: real
      * vanilla's `nether_complexes` structure_set weights fortress(2) and bastion_remnant(3)
      * as MUTUALLY EXCLUSIVE picks per placement-grid cell, but this project's pre-existing
      * `fortress(...)` method (predates this session) places a fortress UNCONDITIONALLY at
-     * every `FORTRESS_SPACING`(432)-block grid cell, with no placement-grid gate at all — a
+     * every `FORTRESS_SPACING`(432)-block grid cell, with no placement-grid gate at all, a
      * probe (`ProbeBastionFortressConflict.java`) scanning a 600x600-chunk area for seed
      * 20260708 found a real, non-negligible 1.44% collision rate (7 of 487 real bastion
      * candidates geometrically overlapped the ALWAYS-PRESENT fortress footprint of their
@@ -278,7 +278,7 @@ public final class NetherGen implements Generator {
      * platform/bridge-shape check `fortress()` itself uses), touching zero pre-existing
      * fortress code. NOT implemented: fine-grained bastion sub-structure content that would
      * need real terrain reads for correctness beyond the `always_true` degradation rules
-     * (there is none, per the analysis above — this is a complete structural placement, not
+     * (there is none, per the analysis above, this is a complete structural placement, not
      * a partial slice, modulo the terrain-read caveat itself).
      */
     private static final String BASTION_SET = "minecraft:nether_complexes";
@@ -350,25 +350,25 @@ public final class NetherGen implements Generator {
      * The 7th and final real vanilla `ruined_portal` biome flavor, closing out the
      * `ruined_portals` structure set (6/7 flavors were already wired via
      * `VStructureManager`'s overworld `RPFlavor`/`RPSetup` scaffolding earlier this
-     * session). `ruined_portal_nether` generates IN the Nether dimension, so — like
-     * `nether_fossil`/`bastion_remnant` — it's implemented directly here rather than
+     * session). `ruined_portal_nether` generates IN the Nether dimension, so, like
+     * `nether_fossil`/`bastion_remnant`, it's implemented directly here rather than
      * through `VStructureManager` (overworld-only). Reuses the SAME `PORTAL_TEMPLATES`
      * (10)/`GIANT_PORTAL_TEMPLATES`(3) NBT template pools and `RUINED_PORTAL_SET`
-     * placement grid already extracted/wired for the overworld flavors — no new resources
-     * needed. Single-Setup list (weight 1.0, `air_pocket_probability=0.5` — a real
+     * placement grid already extracted/wired for the overworld flavors, no new resources
+     * needed. Single-Setup list (weight 1.0, `air_pocket_probability=0.5`, a real
      * consumed draw, not a fast-path 0/1), decompiled precisely from
-     * `RuinedPortalStructure.findSuitableY`'s `IN_NETHER` branch — **genuinely simpler
+     * `RuinedPortalStructure.findSuitableY`'s `IN_NETHER` branch, **genuinely simpler
      * than the overworld flavors, not harder**: it's a PURE RNG Y-range pick with NO
      * heightmap/terrain read at all (unlike `ON_LAND_SURFACE`/`ON_OCEAN_FLOOR`/
      * `UNDERGROUND`/`PARTLY_BURIED`/`IN_MOUNTAIN`, which all consult `surfaceYAtCenter`):
      * if `airPocket`, uniform `[32,100]`; else 50/50 between `[27,29]` (a "sunken in lava"
      * placement) and `[29,100]`. NOT implemented: `replace_with_blackstone=true` (a
-     * material-substitution decoration pass — cobblestone-family blocks in the template
-     * swap to blackstone-family for the nether-appropriate "ruined" look — matches the
+     * material-substitution decoration pass, cobblestone-family blocks in the template
+     * swap to blackstone-family for the nether-appropriate "ruined" look, matches the
      * established "moss/vines skipped for other flavors" simplification precedent, same
      * class of detail), the 4-corner solid-ground Y refinement scan (matches every other
      * ruined portal flavor's identical documented simplification), and Mirror application
-     * (drawn from RNG for stream-order correctness, never applied — matches every other
+     * (drawn from RNG for stream-order correctness, never applied, matches every other
      * flavor).
      */
     private static final String RUINED_PORTAL_SET = "minecraft:ruined_portals";
@@ -391,12 +391,12 @@ public final class NetherGen implements Generator {
 
     /**
      * Pure, no-write replica of {@link #generate}'s main per-column terrain decision (bedrock
-     * shells, carved cavern/lava-sea, else {@link #material}) — lets ruined_portal_nether do
+     * shells, carved cavern/lava-sea, else {@link #material}), lets ruined_portal_nether do
      * real terrain reads (ProtectedBlockProcessor/LavaSubmergedBlockProcessor) despite
      * Minestom's {@code UnitModifier} being write-only, the same limitation every other Nether
      * structure feature this session has been blocked on. Deliberately does NOT account for
      * decoration (ores/glowstone/etc) or earlier-placed structures within the SAME chunk render
-     * — a real, bounded simplification (base terrain substance only), sufficient for what
+     *, a real, bounded simplification (base terrain substance only), sufficient for what
      * Protected/LavaSubmerged actually need to check (is there a protected block or lava here),
      * not a full read-back of everything this generator could ever write.
      */
@@ -428,7 +428,7 @@ public final class NetherGen implements Generator {
                     if (!piece.airPocket() && name.equals("minecraft:air")) continue;
                     Block preExisting = netherBaseTerrainAt(wx, wy, wz);
                     if (VStructureManager.RP_PROTECTED_BLOCKS.contains(preExisting.name())) continue;
-                    // BlockState.mirror() is applied BEFORE rotate() in real vanilla — same order as the overworld flavors.
+                    // BlockState.mirror() is applied BEFORE rotate() in real vanilla, same order as the overworld flavors.
                     Block block = piece.mirrored() ? VStructureManager.mirrorFrontBack(b.state) : b.state;
                     block = VBlockRotate.rotate(block, piece.rotation());
                     block = applyRuinedPortalNetherRules(block, new VSurface.LegacyRandom(XRandom.blockSeed(wx, wy, wz)));
@@ -532,7 +532,7 @@ public final class NetherGen implements Generator {
         }
 
         // findSuitableY's trailing 4-corner solid-ground corner-scan DOES still apply after the
-        // above (real vanilla runs it unconditionally for every VerticalPlacement) — now
+        // above (real vanilla runs it unconditionally for every VerticalPlacement), now
         // reachable thanks to netherBaseTerrainAt (see its own javadoc), matching the overworld
         // flavors' refineRuinedPortalY (VStructureManager) exactly, just using real Nether
         // terrain substances (bedrock/netherrack/soul_sand/gravel/blackstone = solid; air/lava =

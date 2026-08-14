@@ -14,27 +14,27 @@ import java.util.Map;
  *
  * <p>Architecture: {@link #assemble} runs the whole real generatePieces() retry loop (regenerate
  * from scratch with an incrementing feature-seed salt until a portal room actually got placed
- * somewhere in the tree — real vanilla guarantees this) and returns the full piece list, cached
+ * somewhere in the tree, real vanilla guarantees this) and returns the full piece list, cached
  * per stronghold position by the caller (same cache-full-assembly-then-clip-per-chunk pattern
  * already established for end_city/bastion). {@link #render} then clips that list to a single
  * loading chunk's 16-wide column (Y unbounded), exactly mirroring real vanilla's postProcess
- * {@code chunkBB} parameter — a piece whose footprint crosses a chunk boundary gets rendered
+ * {@code chunkBB} parameter, a piece whose footprint crosses a chunk boundary gets rendered
  * once per intersecting chunk, each call independently clipped.
  *
  * <p>RNG note: real vanilla's postProcess random stream is shared and continuously-advancing
  * across every piece placed while iterating ONE chunk's intersecting pieces (in list order), fed
  * by a RandomSource threaded in from the caller. That per-chunk-call ordering is not
  * reproducible bit-exactly under this project's per-structure (not per-chunk-multi-structure)
- * architecture — same documented chunk-render-order-independence tradeoff already established
+ * architecture, same documented chunk-render-order-independence tradeoff already established
  * for ruined portal's spreadNetherrack/vines and mineshaft's corridor decoration. Each piece's
  * decoration RNG here is instead freshly seeded from that piece's own identity (world position +
  * kind) before every render call, so repeated renders of the same piece (from different
  * intersecting chunks) stay internally self-consistent.
  *
  * <p>Established project-wide precedents followed: chest LOOT-TABLE CONTENTS are skipped (the
- * chest block itself is placed) — matching every other structure's container handling. The
+ * chest block itself is placed), matching every other structure's container handling. The
  * portal room's silverfish spawner mob-type IS wired ({@code ClassicSpawners}, see
- * {@link #ppPortalRoom}) — the classic-spawner block-entity system this precedent note used to
+ * {@link #ppPortalRoom}), the classic-spawner block-entity system this precedent note used to
  * defer on now exists.
  */
 public final class VStrongholdGen {
@@ -1057,7 +1057,7 @@ public final class VStrongholdGen {
         if (!p.placedSpawner && insideClip(p, clip, 5, 3, 6)) {
             p.placedSpawner = true;
             // real vanilla: level.setBlock(pos, SPAWNER) then spawner.setEntityId(SILVERFISH,
-            // random) — the mob-type API now exists (ClassicSpawners), see class javadoc.
+            // random), the mob-type API now exists (ClassicSpawners), see class javadoc.
             place(p, sink, clip, Block.SPAWNER, 5, 3, 6);
             dev.pointofpressure.minecom.blocks.ClassicSpawners.registerSpawnerOverworld(
                     worldX(p, 5, 6), worldY(p, 3), worldZ(p, 5, 6), "minecraft:silverfish");

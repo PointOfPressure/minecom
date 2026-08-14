@@ -13,8 +13,8 @@ import net.minestom.server.item.Material;
 
 /**
  * End-crystal placement, ported from {@code EndCrystalItem.useOn}: right-clicking the top of an
- * obsidian or bedrock block with an end crystal — when the block directly above is empty and no
- * entity occupies the 1x2 space there — spawns an {@code end_crystal} entity centred on that block
+ * obsidian or bedrock block with an end crystal, when the block directly above is empty and no
+ * entity occupies the 1x2 space there, spawns an {@code end_crystal} entity centred on that block
  * (bottom plate hidden) and consumes one. In the End this then calls
  * {@link EnderDragonFight#tryRespawn(Instance)}, the trigger for the four-crystals-on-the-exit-
  * portal respawn ritual. Crystal explosion-on-attack (the bed/anvil-style detonation) is a

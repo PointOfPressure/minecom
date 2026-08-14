@@ -22,7 +22,7 @@ import java.util.Random;
 
 /**
  * Vanilla mob brain: two goal selectors (behaviour + targeting) with the exact
- * arbitration model from the reference — running goals stop when they can't
+ * arbitration model from the reference, running goals stop when they can't
  * continue or get preempted by a higher-priority goal sharing a control flag.
  * Also carries the vanilla per-mob state: target, last-hurt-by, aggression.
  */
@@ -91,11 +91,11 @@ public final class VBrain {
             // The entry check above narrows but can't close a genuine cross-thread race:
             // something outside this tick thread (test teardown, or any other code calling
             // entity.remove() directly rather than through the tick thread's own task
-            // queue) can null the mob's instance at any point during this method — inside
+            // queue) can null the mob's instance at any point during this method, inside
             // any goal's canContinueToUse/canUse/start/tick, or inside followPath. Chasing
             // every individual dereference site with its own pre-check or try-catch doesn't
             // scale (goal implementations call arbitrary Minestom APIs that assume a live
-            // instance) — one catch around the whole tick body treats "mob vanished mid-
+            // instance), one catch around the whole tick body treats "mob vanished mid-
             // tick" uniformly as "nothing to do this tick" instead of crashing the tick
             // thread. Real logic bugs that happen to throw NPE are the accepted tradeoff;
             // none have shown up here since every prior occurrence traced to this exact race.
@@ -245,9 +245,9 @@ public final class VBrain {
             waypoint = vanillaPath.get(pathIndex);
         }
         // jump up a full block (step-up beyond the 0.6 auto-step) when the next
-        // waypoint sits above the mob and it is grounded — mirrors vanilla. (A concurrent
+        // waypoint sits above the mob and it is grounded, mirrors vanilla. (A concurrent
         // removal here surfaces as NullPointerException, caught by tick()'s single
-        // top-level catch — see its comment for why that's the right place for it.)
+        // top-level catch, see its comment for why that's the right place for it.)
         if (waypoint.y() - mob.getPosition().y() >= 1.0 && mob.isOnGround()) {
             follower.jump(waypoint, waypoint);
         }

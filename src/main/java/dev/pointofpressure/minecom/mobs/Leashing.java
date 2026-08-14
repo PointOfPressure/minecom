@@ -28,19 +28,19 @@ import java.util.concurrent.ConcurrentHashMap;
  * Leads, verified against decompiled Leashable/LeashFenceKnotEntity (26.2), with one
  * deliberate engine-level gap: Minestom's animal entity metadata has no "leash
  * holder" field at all (only {@code LeashKnotMeta.IS_LEASH_HOLDER}, a marker on the
- * knot itself) — grep-confirmed against the decompiled Minestom sources, not this
- * project's own choice — so nothing here can make the client render the tether line
+ * knot itself), grep-confirmed against the decompiled Minestom sources, not this
+ * project's own choice, so nothing here can make the client render the tether line
  * to a leashed mob. The gameplay mechanics are still real: right-clicking an
  * unleashed mob with a lead attaches it to the player (consuming the lead);
  * right-clicking a fence re-homes every mob currently leashed to that player within
  * 10 blocks onto a {@code LeashFenceKnotEntity} at that post (spawned once per
- * block, reused on repeat clicks — {@code LeashFenceKnotEntity.getOrCreateKnot});
+ * block, reused on repeat clicks, {@code LeashFenceKnotEntity.getOrCreateKnot});
  * right-clicking a leashed mob with an empty hand detaches it and drops a lead item.
  * Distance handling is a simplified port of Leashable's real constants
  * (LEASH_TOO_FAR_DIST=12: pull toward the holder; MAXIMUM_ALLOWED_LEASHED_DIST=16:
  * snap, dropping a lead at the mob) as a plain velocity impulse rather than the full
  * spring/wrench/angular-momentum physics real vanilla 26.2 uses for the visual rope
- * — another instance of this project's established "simplify the physics, keep the
+ *, another instance of this project's established "simplify the physics, keep the
  * gameplay outcome" precedent (see HappyGhastMob's own leash note). A short denylist
  * excludes boss-scale mobs vanilla itself refuses to leash.
  */
@@ -141,7 +141,7 @@ public final class Leashing {
                 continue;
             }
             if (dist > TOO_FAR_DIST) {
-                // Set (not accumulate) the horizontal pull each tick — an additive
+                // Set (not accumulate) the horizontal pull each tick, an additive
                 // impulse here would compound every tick the mob stays past the
                 // threshold and run away to absurd speeds, unlike Riding/Steering's
                 // ridden-velocity writes which are already re-derived fresh each tick.

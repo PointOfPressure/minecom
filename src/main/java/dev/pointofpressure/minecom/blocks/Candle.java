@@ -12,11 +12,11 @@ import net.minestom.server.item.Material;
 
 /**
  * Candles: 1-4 stack per block (CandleBlock.getStateForPlacement's cycle-on-right-click, only
- * with a matching-color candle item — different colors are different block types in real
+ * with a matching-color candle item, different colors are different block types in real
  * vanilla, not a shared color property, so stacking requires an exact block-key match), real
  * light emission of {@code 3 * candles} while lit (AbstractCandleBlock.LIGHT_EMISSION) needs
  * no extra code here since Minestom already bakes registered per-blockstate luminance into
- * its lighting engine — setting "lit"/"candles" is enough, the same way a redstone_lamp's
+ * its lighting engine, setting "lit"/"candles" is enough, the same way a redstone_lamp's
  * light just works from its own "lit" property. Lit via flint-and-steel (matching the
  * project's existing TNT/portal precedent), extinguished via an empty-hand right-click while
  * lit (AbstractCandleBlock.extinguish). NOT modeled: water auto-extinguishing a lit candle

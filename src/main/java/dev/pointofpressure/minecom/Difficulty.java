@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * World difficulty. The base setting is world-level exactly as in vanilla Java
- * (level.dat {@code Difficulty}; Java has no per-player difficulty — that's a
+ * (level.dat {@code Difficulty}; Java has no per-player difficulty, that's a
  * Bedrock concept), persisted in minecom_state.json and switched with /difficulty.
  *
  * Regional ("local") difficulty is DifficultyInstance.calculateDifficulty
@@ -21,9 +21,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * moon-phase bonus clamped to the global ramp, all halved on Easy. The special
  * multiplier ((effective-2)/2 clamped to 0..1) gates mob armor/enchant rolls.
  *
- * Chunk inhabited time is tracked in memory only — chunks within 8 chunks of a
+ * Chunk inhabited time is tracked in memory only, chunks within 8 chunks of a
  * player accrue 20 ticks per second, matching vanilla's entity-ticking-chunk
- * accrual — and is not persisted (vanilla stores it per chunk in region data;
+ * accrual, and is not persisted (vanilla stores it per chunk in region data;
  * this project's persistence layer has no per-chunk custom fields yet).
  */
 public enum Difficulty {
@@ -121,7 +121,7 @@ public enum Difficulty {
                 .put(pack(pos.chunkX(), pos.chunkZ()), ticks);
     }
 
-    /** Per-chunk inhabited-ticks snapshot, keyed (chunkX<<32|chunkZ) — persistence. */
+    /** Per-chunk inhabited-ticks snapshot, keyed (chunkX<<32|chunkZ), persistence. */
     public static Map<Long, Long> inhabitedSnapshot(Instance instance) {
         var map = INHABITED.get(instance);
         return map == null ? Map.of() : Map.copyOf(map);

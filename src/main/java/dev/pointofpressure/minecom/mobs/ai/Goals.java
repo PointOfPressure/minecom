@@ -537,7 +537,7 @@ public final class Goals {
 
     // ---------------------------------------------------------------- owner (taming)
 
-    /** SitWhenOrderedToGoal: while ordered to sit, hold MOVE and stay put — priority 2
+    /** SitWhenOrderedToGoal: while ordered to sit, hold MOVE and stay put, priority 2
      *  outranks LeapAtTarget/MeleeAttack/FollowOwner so a sitting wolf never chases. */
     public static class SitWhenOrdered extends VGoal {
         private final VBrain brain;
@@ -573,7 +573,7 @@ public final class Goals {
      * FollowOwnerGoal + TamableAnimal.tryToTeleportToOwner folded together: follow the
      * tamed mob's owner once farther than startDistance, teleport into a 7x3x7 box
      * around the owner (skipping the inner 3x3) once past TELEPORT_WHEN_DISTANCE_IS_SQ
-     * (144, i.e. 12 blocks — decompile-verified constant), stop within stopDistance.
+     * (144, i.e. 12 blocks, decompile-verified constant), stop within stopDistance.
      * Never runs while sitting (mirrors unableToMoveToOwner's isOrderedToSit check).
      */
     public static class FollowOwner extends VGoal {
@@ -666,7 +666,7 @@ public final class Goals {
     /**
      * RunAroundLikeCrazyGoal: while ridden and untamed, run wild toward a random
      * nearby point; every ~50 ticks (1-in-50 roll, matching adjustedTickDelay(50))
-     * the rider rolls temper/maxTemper — success tames via Riding.tameRoll, failure
+     * the rider rolls temper/maxTemper, success tames via Riding.tameRoll, failure
      * ejects them with +5 temper. Horse-family only (Riding.HORSE_FAMILY gate lives
      * in the factory that adds this goal, not here).
      */
@@ -855,7 +855,7 @@ public final class Goals {
     /**
      * RangedCrossbowAttackGoal: unlike a bow's fixed-interval shot, a crossbow visibly charges
      * (25 ticks, CrossbowItem.getChargeDuration at 1.25s/no enchant) before a 20-39 tick
-     * (20+random.nextInt(20)) post-charge delay, then fires once ready and back in sight —
+     * (20+random.nextInt(20)) post-charge delay, then fires once ready and back in sight -
      * a real vanilla pillager/illusioner/witch-adjacent AI shape, not a skeleton's bow rhythm.
      * setChargingCrossbow drives the client-visible raised-crossbow pose during CHARGING.
      */

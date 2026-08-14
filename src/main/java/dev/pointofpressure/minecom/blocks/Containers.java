@@ -36,13 +36,13 @@ public final class Containers {
     public static final Map<String, Inventory> CHESTS = new ConcurrentHashMap<>();
 
     /** Trapped-chest inventories, reverse-keyed by Inventory so a close event can find its
-     *  block position — TrappedChestBlock.isSignalSource needs the live viewer count, which
+     *  block position, TrappedChestBlock.isSignalSource needs the live viewer count, which
      *  only changes on open/close, not on any block update Redstone.java would otherwise see. */
     private static final Map<Inventory, Point> TRAPPED_CHEST_POS = new ConcurrentHashMap<>();
 
     /** Structure-placed container positions ("x,y,z") awaiting their first-open loot roll,
      *  mapped to a chests/* loot table id path (RandomizableContainer/ContainerHelper's
-     *  LootTable NBT field — real vanilla resolves this the same way, on first interact,
+     *  LootTable NBT field, real vanilla resolves this the same way, on first interact,
      *  not at generation time). */
     private static final Map<String, String> PENDING_LOOT = new ConcurrentHashMap<>();
 
@@ -62,11 +62,11 @@ public final class Containers {
 
     /**
      * ChestBlockEntity/ContainerOpenersCounter's actionId-1 "viewer count" BlockActionPacket:
-     * this is what actually drives the client-side lid-opening animation — {@code
+     * this is what actually drives the client-side lid-opening animation, {@code
      * player.openInventory} only manages the inventory window, it never touches the physical
      * block's visual state. Shared by chest/trapped_chest/ender_chest (real vanilla uses the
      * exact same mechanism for all three); barrel is different (a real "open" blockstate
-     * property swap instead — see {@link #barrelToggle}). The open/close sound only plays on
+     * property swap instead, see {@link #barrelToggle}). The open/close sound only plays on
      * the 0-&gt;1 / 1-&gt;0 transition, matching vanilla not re-triggering it for every
      * additional/departing viewer.
      */
@@ -81,7 +81,7 @@ public final class Containers {
         }
     }
 
-    /** Just the lid-animation packet, no sound — for callers (EnderChest) that play their own
+    /** Just the lid-animation packet, no sound, for callers (EnderChest) that play their own
      *  distinct open/close sound instead of the plain chest one. */
     public static void sendChestAction(Instance instance, Point pos, int viewers) {
         instance.sendGroupedPacket(new net.minestom.server.network.packet.server.play.BlockActionPacket(
@@ -94,7 +94,7 @@ public final class Containers {
                 pos.blockX() + 0.5, pos.blockY() + 0.5, pos.blockZ() + 0.5);
     }
 
-    /** BarrelBlock: no BlockActionPacket at all in real vanilla — the "open" blockstate property
+    /** BarrelBlock: no BlockActionPacket at all in real vanilla, the "open" blockstate property
      *  itself swaps the model, driven by ContainerOpenersCounter the same 0-&lt;-&gt;1+ way. */
     public static void barrelToggle(Instance instance, Point pos, boolean open, net.minestom.server.entity.Entity source) {
         Block block = instance.getBlock(pos);
@@ -108,7 +108,7 @@ public final class Containers {
     }
 
     /** Reverse lookup so a close event (which only knows the Inventory) can find the physical
-     *  block position(s) to animate — a double chest animates both halves together. */
+     *  block position(s) to animate, a double chest animates both halves together. */
     private static final Map<Inventory, Point[]> ANIM_POS = new ConcurrentHashMap<>();
 
     private static void trackAnim(Inventory inv, Point... positions) {
@@ -137,8 +137,8 @@ public final class Containers {
         events.addListener(InventoryCloseEvent.class, e -> {
             Point pos = TRAPPED_CHEST_POS.get(e.getInventory());
             if (pos != null) dev.pointofpressure.minecom.redstone.Redstone.neighborsChanged(pos);
-            // the closing player is still in this inventory's viewer set at listener time —
-            // Player.closeInventory only calls removeViewer AFTER dispatching this event —
+            // the closing player is still in this inventory's viewer set at listener time -
+            // Player.closeInventory only calls removeViewer AFTER dispatching this event -
             // so exclude them by hand to get the count as it'll be once the close completes.
             int viewersAfterClose = (int) e.getInventory().getViewers().stream()
                     .filter(v -> v != e.getPlayer()).count();
@@ -330,7 +330,7 @@ public final class Containers {
 
     /**
      * ChestBlock.getContainer/DoubleBlockCombiner (decompile-verified): a chest whose "type" is
-     * left/right shares ONE 54-slot Inventory with its partner half — whichever half is opened
+     * left/right shares ONE 54-slot Inventory with its partner half, whichever half is opened
      * first creates it and stores it under BOTH positions' keys, so the other half's own open
      * (or a comparator reading either position) reuses the exact same merged inventory.
      */

@@ -16,7 +16,7 @@ import net.minestom.server.item.component.PotionContents;
 import net.minestom.server.tag.Tag;
 
 /**
- * Player-fired bows: previously only mobs (skeletons) could shoot arrows — there was no
+ * Player-fired bows: previously only mobs (skeletons) could shoot arrows, there was no
  * way for the PLAYER to draw and release a bow at all. BowItem.releaseUsing (decompiled):
  * charge fraction {@code pow = clamp(((t/20)^2 + 2*(t/20))/3, 0, 1)} where t is ticks
  * held, minimum 0.1 to loose a shot; velocity and damage scale with that fraction.
@@ -24,7 +24,7 @@ import net.minestom.server.tag.Tag;
  * back by {@code Combat.projectileHit} on impact (mob-fired arrows have no tags and
  * keep their existing flat random damage). Tipped/spectral arrows (ArrowItem/
  * TippedArrowItem/SpectralArrowItem, 26.2 decompile-verified) are nocked the same way
- * as a plain arrow — real vanilla's {@code ItemTags.ARROWS} covers all three — and
+ * as a plain arrow, real vanilla's {@code ItemTags.ARROWS} covers all three, and
  * carry their potion/spectral identity onto the fired projectile via {@link #POTION}
  * (read back by {@code Combat.projectileHit}).
  */
@@ -89,7 +89,7 @@ public final class Bow {
     }
 
     /** ArrowItem/TippedArrowItem/SpectralArrowItem all satisfy real vanilla's
-     *  {@code ItemTags.ARROWS} — any of the three counts as valid bow/crossbow ammo. */
+     *  {@code ItemTags.ARROWS}, any of the three counts as valid bow/crossbow ammo. */
     static boolean isArrowFamily(Material m) {
         return m == Material.ARROW || m == Material.TIPPED_ARROW || m == Material.SPECTRAL_ARROW;
     }
@@ -98,7 +98,7 @@ public final class Bow {
      * Finds and removes 1 arrow-family item, returning the stack it came from (a single
      * copy, pre-decrement) or AIR if none. ProjectileWeaponItem.getHeldProjectile
      * (decompile-verified) checks the offhand first, then falls back to a plain
-     * inventory scan — previously this only ever scanned the general inventory, so an
+     * inventory scan, previously this only ever scanned the general inventory, so an
      * arrow held in the offhand was invisible to it (and, worse, NOT what got consumed
      * even when a bow-in-mainhand/arrows-in-offhand player also happened to have arrows
      * elsewhere in their inventory).

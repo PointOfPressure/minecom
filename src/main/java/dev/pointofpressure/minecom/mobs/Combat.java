@@ -45,7 +45,7 @@ public final class Combat {
     /** LivingEntity.resolvePlayerResponsibleForDamage's 100-tick memory window
      *  (decompile-verified): a mob hit by a player, or by that player's tamed wolf, still
      *  counts as "killed by a player" for equipment drops even if the actual killing blow
-     *  came from something else in between (fire, fall, a different mob) — as long as the
+     *  came from something else in between (fire, fall, a different mob), as long as the
      *  death happens within 100 ticks of that hit. Keyed by the mob's entity id (session-
      *  scoped like Steering.BOOST_TICKS' identical shape; cleared on death, otherwise a
      *  harmless residual entry for a mob that's hit but never dies). */
@@ -55,7 +55,7 @@ public final class Combat {
 
     /** Player.attackStrengthTicker (decompile-verified): counts ticks since the last swing,
      *  reset to 0 by Player.onAttack() on every swing and otherwise incrementing every tick
-     *  forever (uncapped — getAttackStrengthScale clamps the ratio, not the counter). Modeled
+     *  forever (uncapped, getAttackStrengthScale clamps the ratio, not the counter). Modeled
      *  here as "world age at last swing" rather than a live per-tick counter: since the ticker
      *  only ever matters as (currentTick - lastResetTick), the two are equivalent without
      *  needing a scheduled per-tick task. Missing entry = never swung = treated as fully
@@ -65,7 +65,7 @@ public final class Combat {
     private static final Map<Integer, Long> LAST_ATTACK_TICK = new ConcurrentHashMap<>();
 
     /** Test control: force the next swing to read as fully charged. PlayTest scenarios that
-     *  assert an exact melee-damage number now need this now that charge affects damage —
+     *  assert an exact melee-damage number now need this now that charge affects damage -
      *  same idiom as a scenario explicitly pinning world time or on-ground state before it
      *  measures something charge/gravity/time-sensitive. */
     public static void resetAttackCharge(Entity player) {
@@ -102,7 +102,7 @@ public final class Combat {
 
             // Player.getAttackStrengthScale(0.5F) (decompile-verified): 0 right after a swing,
             // ramping linearly back to 1 over getCurrentItemAttackStrengthDelay ticks
-            // (20 / attack_speed attribute — a fast weapon like a dagger-speed axe recovers
+            // (20 / attack_speed attribute, a fast weapon like a dagger-speed axe recovers
             // slower than a sword, since axes carry a steeper attack_speed penalty).
             long worldAge = player.getInstance() != null ? player.getInstance().getWorldAge() : 0;
             long lastAttack = LAST_ATTACK_TICK.getOrDefault(player.getEntityId(), Long.MIN_VALUE / 2);
@@ -114,9 +114,9 @@ public final class Combat {
             // Player.attack (decompile-verified): the raw weapon/attribute damage (including
             // Strength/Weakness, which are themselves attribute modifiers on ATTACK_DAMAGE in
             // real vanilla) is scaled by charge FIRST via baseDamageScaleFactor
-            // (0.2 + scale^2*0.8 — quadratic, so a bare-tap hit still deals 20% damage, not 0);
+            // (0.2 + scale^2*0.8, quadratic, so a bare-tap hit still deals 20% damage, not 0);
             // enchantment flat bonuses (Sharpness/Impaling, ItemStack.getAttackDamageBonus) are
-            // added AFTER that scaling and are NOT further charge-scaled — a weak, uncharged hit
+            // added AFTER that scaling and are NOT further charge-scaled, a weak, uncharged hit
             // still gets its full Sharpness bonus, only the base weapon number is diminished.
             float baseDamage = Items.attackDamage(weapon);
             int strength = dev.pointofpressure.minecom.survival.Potions.effectLevel(player,
@@ -140,7 +140,7 @@ public final class Combat {
 
             target.damage(Damage.fromPlayer(player, damage));
             // Player.attack's knockbackAttack: sprinting on a full-charge hit adds a real,
-            // separate extra knockback() call (not a bigger single call — vanilla's
+            // separate extra knockback() call (not a bigger single call, vanilla's
             // LivingEntity.knockback halves existing momentum each call, so two sequential
             // calls compound rather than just summing their strengths).
             boolean knockbackAttack = player.isSprinting() && fullStrengthAttack;
@@ -159,11 +159,11 @@ public final class Combat {
             }
 
             // Player.isSweepAttack (decompile-verified): full-charge, non-critical, non-sprint
-            // hit, grounded, sword — this project doesn't track the additional real
+            // hit, grounded, sword, this project doesn't track the additional real
             // "not moving faster than 2.5x walk speed" gate (no tracked horizontal-speed state
             // to check it against), everything else is exact. Formula confirmed against
             // decompiled Player.doSweepAttack: `(1.0F + SWEEPING_DAMAGE_RATIO * baseDamage) *
-            // attackStrengthScale` — the flat "+1" is the real vanilla base sweep constant.
+            // attackStrengthScale`, the flat "+1" is the real vanilla base sweep constant.
             if (fullStrengthAttack && !criticalAttack && !knockbackAttack && player.isOnGround()
                     && weapon.material().key().value().endsWith("_sword")) {
                 int sweepingEdge = dev.pointofpressure.minecom.data.Enchants.level(weapon, "sweeping_edge");
@@ -180,7 +180,7 @@ public final class Combat {
         } else if (e.getEntity() instanceof EntityCreature mob && mob.getEntityType() == EntityType.IRON_GOLEM
                 && target instanceof LivingEntity) {
             // IronGolem.doHurtTarget: a real variable range (attackDamage/2 + random(attackDamage),
-            // attackDamage=15) plus an UPWARD launch instead of horizontal knockback — this mob
+            // attackDamage=15) plus an UPWARD launch instead of horizontal knockback, this mob
             // targets other mobs too (village defense), not just players, unlike the generic branch below.
             float atk = (float) mob.getAttributeValue(net.minestom.server.entity.attribute.Attribute.ATTACK_DAMAGE);
             float golemDamage = (int) atk > 0 ? atk / 2f + RANDOM.nextInt((int) atk) : atk;
@@ -189,10 +189,10 @@ public final class Combat {
             double scale = Math.max(0.0, 1.0 - kbResistance);
             target.setVelocity(target.getVelocity().add(0, 0.4 * scale * 20, 0));
         } else if (e.getEntity() instanceof EntityCreature mob) {
-            // Mob.doHurtTarget (decompile-verified): target-type-agnostic in real vanilla —
+            // Mob.doHurtTarget (decompile-verified): target-type-agnostic in real vanilla -
             // a zombie hurts a villager exactly the same way it hurts a player. This project's
             // gate used to require a Player target specifically, which meant NO mob could ever
-            // actually kill another mob (e.g. a zombie could never kill a villager) — a
+            // actually kill another mob (e.g. a zombie could never kill a villager), a
             // pre-existing gap surfaced while wiring villager zombie-conversion, since that
             // whole feature depends on a zombie being able to kill a villager in the first
             // place. Iron Golem is handled above with its own real formula/knockback and never
@@ -229,14 +229,14 @@ public final class Combat {
 
     /**
      * Player.deflectProjectile (decompile-verified): attacking a redirectable
-     * projectile instead deflects it — ProjectileDeflection.AIM_DEFLECT sets its
+     * projectile instead deflects it, ProjectileDeflection.AIM_DEFLECT sets its
      * velocity to the player's exact look direction. Real vanilla additionally
      * reassigns the projectile's owner to the deflecting player (so a returning
      * ghast fireball can then hit the ghast that fired it, and death messages
      * credit the player); this codebase has no player-vs-mob kill-attribution/
      * death-message system at all to make that reassignment meaningful, and
      * EntityProjectile's shooter is set once at construction with no setter, so
-     * full ownership reassignment isn't modeled — only the DEFLECTED tag, just
+     * full ownership reassignment isn't modeled, only the DEFLECTED tag, just
      * enough to let a deflected fireball hit the ghast that fired it (the
      * player-facing point of deflecting one in the first place), same as the
      * self-hit exclusion below would otherwise still block that hit.
@@ -256,7 +256,7 @@ public final class Combat {
         Entity projectile = e.getEntity();
         // EnderMan.hurtServer (decompile-verified): any IS_PROJECTILE-tagged damage
         // source against an enderman skips normal damage/effects entirely and instead
-        // rerolls its teleport-dodge — arrows (and every other projectile type this
+        // rerolls its teleport-dodge, arrows (and every other projectile type this
         // method handles) simply never hit an enderman at all, dodge or no dodge.
         // Previously endermen took ordinary arrow/projectile damage like anything else.
         if (target instanceof EntityCreature endermanTarget && target.getEntityType() == EntityType.ENDERMAN) {
@@ -268,11 +268,11 @@ public final class Combat {
             // Projectile.canHitEntity excludes the shooter from its own projectile in
             // real vanilla (found via debug instrumentation: without this, a fireball
             // spawned overlapping its own ghast's hitbox immediately self-hit and
-            // exploded on the ghast at launch, before ever reaching a target — Minestom
+            // exploded on the ghast at launch, before ever reaching a target, Minestom
             // doesn't provide this exclusion automatically for a manually-constructed
             // EntityProjectile, unlike this project's arrow/trident code paths which
             // apparently don't hit this because bow arrows spawn already clear of the
-            // shooter's own hitbox). A deflected fireball is the one exception — real
+            // shooter's own hitbox). A deflected fireball is the one exception, real
             // vanilla lets it hit its original shooter once the player has redirected
             // it, which is the entire point of deflecting one back at a ghast.
             boolean selfHit = projectile instanceof net.minestom.server.entity.EntityProjectile fireballEp
@@ -281,7 +281,7 @@ public final class Combat {
             if (!selfHit) {
                 // LargeFireball (decompile-verified): onHitEntity deals a flat 6 direct
                 // damage; the shared onHit() separately ALSO triggers a real power-1
-                // explosion at the impact point (Level.explode(..., MOB)) — both happen
+                // explosion at the impact point (Level.explode(..., MOB)), both happen
                 // together for an entity hit, reusing this project's own explosion engine.
                 target.damage(Damage.fromProjectile(projectile, projectile, 6f));
                 explodeFireball(projectile);
@@ -334,7 +334,7 @@ public final class Combat {
             return;
         }
         if (projectile.getEntityType() == EntityType.TRIDENT) {
-            // A returning Loyalty trident flies back through its own owner's hitbox —
+            // A returning Loyalty trident flies back through its own owner's hitbox -
             // must not re-damage (or re-trigger another return chain on) the thrower.
             if (projectile instanceof net.minestom.server.entity.EntityProjectile tridentEp
                     && target == tridentEp.getShooter()) {
@@ -388,7 +388,7 @@ public final class Combat {
         }
         // Arrow.doPostHurtEffects/SpectralArrow.doPostHurtEffects (26.2 decompile-verified):
         // a tipped arrow applies its carried potion at the real bundled tipped_arrow item's
-        // potion_duration_scale of 0.125 (1/8 duration — the same Potions.apply scaling
+        // potion_duration_scale of 0.125 (1/8 duration, the same Potions.apply scaling
         // ThrownPotions already uses for splash/lingering); a spectral arrow always grants
         // Glowing for a flat 200 ticks. Runs on every successful hit, including each of a
         // piercing arrow's multiple hits, same as real vanilla.
@@ -490,7 +490,7 @@ public final class Combat {
         target.scheduler().buildTask(() -> burnTick(target, ticksLeft - 1)).delay(TaskSchedule.tick(1)).schedule();
     }
 
-    // data/minecraft/tags/entity_type/aquatic.json — Impaling's "sensitive_to_impaling" gate.
+    // data/minecraft/tags/entity_type/aquatic.json, Impaling's "sensitive_to_impaling" gate.
     private static final java.util.Set<EntityType> AQUATIC = java.util.Set.of(
             EntityType.TURTLE, EntityType.AXOLOTL, EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN,
             EntityType.COD, EntityType.PUFFERFISH, EntityType.SALMON, EntityType.TROPICAL_FISH,
@@ -506,7 +506,7 @@ public final class Combat {
 
     /** LivingEntity.hurt's always-on 0.4-strength knockback, plus (for a sprinting full-charge
      *  player hit) a real SECOND, separate knockback() call for Player.attack's causeExtraKnockback
-     *  — decompile-verified as sequential calls, not one combined-strength call, since
+     * , decompile-verified as sequential calls, not one combined-strength call, since
      *  LivingEntity.knockback halves existing momentum on each call before adding the new push. */
     private static void knockback(LivingEntity target, Pos source, float extra) {
         double dx = target.getPosition().x() - source.x();
@@ -633,7 +633,7 @@ public final class Combat {
         Pos pos = mob.getPosition();
         Entity attacker = mob.getLastDamageSource() != null ? mob.getLastDamageSource().getAttacker() : null;
         // Zombie.killedEntity: a converted villager never runs the rest of death() (no loot,
-        // no equipment drop, no xp) — see VillagerConversion.tryConvert.
+        // no equipment drop, no xp), see VillagerConversion.tryConvert.
         if (mob.getEntityType() == EntityType.VILLAGER
                 && dev.pointofpressure.minecom.mobs.VillagerConversion.tryConvert(mob, instance, pos, attacker)) {
             return;
@@ -669,14 +669,14 @@ public final class Combat {
     /**
      * Mob.dropCustomDeathLoot's equipment-drop pass (decompile-verified against
      * Mob.class): every worn/held slot independently rolls DropChances.DEFAULT_EQUIPMENT_
-     * DROP_CHANCE (8.5%), gated on killedByPlayer at the call site (death()) — real vanilla's
+     * DROP_CHANCE (8.5%), gated on killedByPlayer at the call site (death()), real vanilla's
      * lastHurtByPlayerMemoryTime > 0, i.e. hit by a player or that player's tamed wolf within
      * the last 100 ticks, not merely "the literal killing blow was a player's" (the "preserve"
-     * guaranteed-drop path — skeleton pumpkin heads etc. — isn't modeled by any factory in
+     * guaranteed-drop path, skeleton pumpkin heads etc., isn't modeled by any factory in
      * this codebase, so isPreserved() is always false here). The killer's Looting level raises
      * the chance
      * additively per data/minecraft/enchantment/looting.json's equipment_drops effect
-     * (base 0.01, +0.01 per level above 1 — i.e. flat +1%/level, max level 3), which is
+     * (base 0.01, +0.01 per level above 1, i.e. flat +1%/level, max level 3), which is
      * the one concrete case pulled out of the otherwise-unported generic enchantment-
      * effect-component system (real EnchantmentHelper.processEquipmentDropChance is
      * fully data-driven over ALL equipment_drops effects on the killer's gear; porting
@@ -708,7 +708,7 @@ public final class Combat {
     }
 
     /** LivingEntity.resolvePlayerResponsibleForDamage: a direct player hit, or a tamed wolf's
-     *  hit credited to its owner (real vanilla's other branch — an untamed/ownerless wolf's
+     *  hit credited to its owner (real vanilla's other branch, an untamed/ownerless wolf's
      *  hit credits nobody, same as here). */
     private static UUID creditedPlayer(Entity damager) {
         if (damager instanceof Player p) return p.getUuid();

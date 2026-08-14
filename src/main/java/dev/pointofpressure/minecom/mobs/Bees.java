@@ -25,17 +25,17 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Bee entity, ported from decompiled Bee.java (26.2), condensed from its dozen individual
  * vanilla Goal classes into one per-tick state machine driven at the same priorities (sting
- * while angry outranks everything; then return-to-hive/pollinate/wander — matching
+ * while angry outranks everything; then return-to-hive/pollinate/wander, matching
  * registerGoals' 0=attack, 1=enter-hive, 5=go-to-hive, 4=pollinate, 8=wander ordering).
  * hasNectar/hasStung are real vanilla flag bits; a stung bee's death roll is the exact formula
  * from {@code customServerAiStep} ({@code timeSinceSting % 5 == 0 && random.nextInt(clamp(1200
  * - timeSinceSting, 1, 1200)) == 0}, a rising death chance over the 1200-tick
  * STING_DEATH_COUNTDOWN). Pollination needs {@code BlockTags.BEE_ATTRACTIVE} (bundled as
  * {@code bee_attractive}) within Manhattan radius 5 and MIN_POLLINATION_TICKS=400 hovering
- * ticks before nectar is granted (real vanilla then keeps rolling 20%/tick to end early — same
+ * ticks before nectar is granted (real vanilla then keeps rolling 20%/tick to end early, same
  * shape kept here); wantsToEnterHive fires once nectar is carried or
  * TICKS_WITHOUT_NECTAR_BEFORE_GOING_HOME=3600 ticks pass with none found (isTiredOfLookingFor
- * Nectar) — 26.2 moved the old "always return at night" idea behind a data-driven
+ * Nectar), 26.2 moved the old "always return at night" idea behind a data-driven
  * {@code EnvironmentAttributes.BEES_STAY_IN_HIVE} attribute that defaults false and has no
  * biome override wired in this project (no environment-attribute system exists here), so it's
  * omitted; there is no explicit day/night gate anywhere in the decompiled source to port.
@@ -146,7 +146,7 @@ public final class Bees {
     }
 
     /** Test hook: drive one state-machine step without waiting on the mob's own real-time
-     * per-tick scheduler (CLAUDE.md rule: no wall-clock waits in PlayTest). */
+     * per-tick scheduler (CONVENTIONS.md rule: no wall-clock waits in PlayTest). */
     public static void tickForTest(EntityCreature bee) {
         State s = BEES.get(bee.getEntityId());
         if (s != null) tickOne(bee, s);
@@ -217,7 +217,7 @@ public final class Bees {
                         bee.remove();
                         return;
                     }
-                    s.hivePos = null; // full — drop it and look elsewhere later
+                    s.hivePos = null; // full, drop it and look elsewhere later
                 } else {
                     flyToward(bee, centerOf(s.hivePos), FLY_SPEED);
                     return;

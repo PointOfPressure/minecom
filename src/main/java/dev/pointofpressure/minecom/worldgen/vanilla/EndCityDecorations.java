@@ -18,14 +18,14 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * End-ship data-marker decorations (EndCityPieces.handleDataMarker): the framed elytra and the
  * shulker guards. The block-only worldgen {@code generate} pass places the ship's blocks (hull,
- * the two treasure chests, brewing stand, etc.) but cannot spawn entities, so — exactly like
- * VChorus/VEndSpikes/EndGateways — these are decorated onto the live End instance once the chunk
+ * the two treasure chests, brewing stand, etc.) but cannot spawn entities, so, exactly like
+ * VChorus/VEndSpikes/EndGateways, these are decorated onto the live End instance once the chunk
  * holding a marker loads. Faithful to the decompiled handler:
  * <ul>
- *   <li><b>Elytra</b> — an item frame at the marker position holding one elytra, facing
+ *   <li><b>Elytra</b>, an item frame at the marker position holding one elytra, facing
  *       {@code rotation.rotate(SOUTH)}. This is the only in-world source of elytra.</li>
- *   <li><b>Sentry</b> — a shulker at {@code (x+0.5, y, z+0.5)} guarding the ship.</li>
- *   <li><b>Chest</b> — vanilla only sets the END_CITY_TREASURE loot table on the chest block one
+ *   <li><b>Sentry</b>, a shulker at {@code (x+0.5, y, z+0.5)} guarding the ship.</li>
+ *   <li><b>Chest</b>, vanilla only sets the END_CITY_TREASURE loot table on the chest block one
  *       below the marker; loot-table population is the project-wide established skip (AUDIT.md),
  *       so the (empty) chest block placed by the template is all that lands here.</li>
  * </ul>

@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Beacon block entity + menu, ported from decompiled BeaconBlockEntity / BeaconMenu
  * (26.2). updateBase walks up to four widening (2*step+1)^2 layers of BEACON_BASE_BLOCKS
  * directly beneath the beacon; the highest fully-solid layer is the level (0-4). The beam
- * only carries — and effects only apply — when the column above the beacon reaches the sky
+ * only carries, and effects only apply, when the column above the beacon reaches the sky
  * with no light-blocking (lightBlocked>=15, bedrock excepted) block; glass/stained glass
  * (BeaconBeamBlock, lightBlocked 0) pass. On the vanilla gameTime%80 cadence an active
  * beacon reapplies its primary effect to every player within a (level*10+10)-block box
@@ -157,7 +157,7 @@ public final class Beacons {
         return true;
     }
 
-    /** BeaconBlockEntity.validateEffects — the exact level-gating rules. */
+    /** BeaconBlockEntity.validateEffects, the exact level-gating rules. */
     public static boolean validateEffects(PotionEffect primary, PotionEffect secondary, int levels) {
         if (secondary != null && levels < 4) return false;
         int primaryLevel = requiredLevel(primary);

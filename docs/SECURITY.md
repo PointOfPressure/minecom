@@ -32,12 +32,12 @@ issues are for non-sensitive bugs only.
 
 Report privately through **either** of:
 
-1. **GitHub private security advisories** (preferred) — on the
+1. **GitHub private security advisories** (preferred), on the
    `PointOfPressure/minecom` repository, use
    *Security → Advisories → Report a vulnerability*. This opens a private
    thread visible only to the maintainer and you, and supports coordinated
    disclosure and CVE assignment.
-2. **Email** — `s4yerh4rris0n@gmail.com` with a subject beginning
+2. **Email**, `s4yerh4rris0n@gmail.com` with a subject beginning
    `[minecom-security]`. If you want to encrypt, ask in a first plaintext
    message with no sensitive detail and we will exchange a key.
 
@@ -47,7 +47,7 @@ Please include:
 - What the issue is and the impact (crash, resource exhaustion, data loss,
   auth bypass, RCE, …).
 - The minimum steps or conditions to reproduce. A description of the
-  mechanism is enough — **you do not need to send a weaponized exploit**,
+  mechanism is enough, **you do not need to send a weaponized exploit**,
   and please do not attach anything designed to harm a live third party.
 - Whether you have already told anyone else (including Minestom or Mojang).
 
@@ -60,7 +60,7 @@ Please include:
 - **Credit** in the advisory and release notes if you want it (or a
   strictly anonymous handling if you prefer).
 
-We are a small, single-maintainer project — timelines are targets made in
+We are a small, single-maintainer project, timelines are targets made in
 good faith, not an SLA. If a report is complex or depends on an upstream
 fix, we will say so and keep you informed rather than go quiet.
 
@@ -80,7 +80,7 @@ a collaborator, not an adversary.
 
 ## Scope
 
-**In scope** — report these:
+**In scope**, report these:
 
 - Remote crashes, hangs, or resource exhaustion (CPU, memory, threads,
   file descriptors, disk) reachable from an unauthenticated network
@@ -95,7 +95,7 @@ a collaborator, not an adversary.
 **Out of scope / handled elsewhere:**
 
 - Vulnerabilities in **Minestom**, the **JVM**, or **Mojang's client or
-  protocol** — we will forward or co-report these upstream (see below), but
+  protocol**, we will forward or co-report these upstream (see below), but
   the fix is theirs. Report Minestom-only issues to Minestom directly if you
   can; tell us too so we can pin a fixed build.
 - Issues that require operating-system, hosting-panel, or network

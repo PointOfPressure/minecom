@@ -24,7 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * roll) and mark it sheared, damaging the shears by 1 durability. Sheep colors are assigned at
  * spawn from real vanilla's SheepColorSpawnRules (biome-tiered weighted pick, including the
  * classic 1/500 pink sheep). NOT modeled: eating grass to regrow wool / grow up faster
- * (Sheep.ate) — this project has no EatBlockGoal-equivalent grazing AI yet, a separate,
+ * (Sheep.ate), this project has no EatBlockGoal-equivalent grazing AI yet, a separate,
  * smaller follow-up once that exists.
  */
 public final class Shearing {

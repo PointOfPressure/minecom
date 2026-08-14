@@ -13,11 +13,11 @@ Usage:
 
 Requires: Python 3 stdlib only. Two files additionally need the jar's own data
 generator (see DATAGEN below), which needs `java` and the Mojang bundler library
-tree next to the jar (~/libraries beside ~/versions/<v>/server-<v>.jar — the
+tree next to the jar (~/libraries beside ~/versions/<v>/server-<v>.jar, the
 layout a bundler unpack produces). The generated report is cached under
 ~/.cache/minecom/ so repeat runs are pure zip reads (< 10 s total).
 
-PROVENANCE — every bundled file and the jar path(s) it is derived from
+PROVENANCE, every bundled file and the jar path(s) it is derived from
 ======================================================================
 Aggregates (one JSON object merging a whole jar directory; key = file path
 relative to that directory, ".json" stripped; value = parsed file content):
@@ -31,19 +31,19 @@ relative to that directory, ".json" stripped; value = parsed file content):
                           + data/minecraft/loot_table/spawners/**         (keys
                           relative to loot_table/; overlaps loot_chests by design)
   loot_archaeology.json   data/minecraft/loot_table/archaeology/**        (all 6; keys
-                          are the bare filename, e.g. "desert_pyramid" —
+                          are the bare filename, e.g. "desert_pyramid" -
                           LootTables.archaeology's own lookup, blocks/Archaeology.java)
   trial_spawner.json      data/minecraft/trial_spawner/**                 (all 28)
   tags_block.json         data/minecraft/tags/block/**                    (all 248, raw:
-                          "#..." tag refs NOT resolved — VanillaData resolves at runtime)
+                          "#..." tag refs NOT resolved, VanillaData resolves at runtime)
   tags_item.json          data/minecraft/tags/item/**                     (all 207, raw)
   tags_damage_type.json   data/minecraft/tags/damage_type/**              (all 33, raw)
   worldgen_density.json   data/minecraft/worldgen/density_function/**     (all 35)
-  worldgen_noise.json     data/minecraft/worldgen/noise/**                (60 of 62 —
+  worldgen_noise.json     data/minecraft/worldgen/noise/**                (60 of 62 -
                           SUBSET: nether/temperature + nether/vegetation excluded;
                           minecom only generates overworld + end)
 Aggregates keyed "minecraft:<name>" (namespace prefix ADDED):
-  carvers.json            data/minecraft/worldgen/configured_carver/*.json — SUBSET:
+  carvers.json            data/minecraft/worldgen/configured_carver/*.json, SUBSET:
                           only carvers referenced by overworld biomes (cave,
                           cave_extra_underground, canyon; excludes nether_cave),
                           with the debug-only config.debug_settings key stripped
@@ -51,10 +51,10 @@ Aggregates keyed "minecraft:<name>" (namespace prefix ADDED):
   placed_features.json    data/minecraft/worldgen/placed_feature/**       (all 258)
   structure_sets.json     data/minecraft/worldgen/structure_set/**        (all 20)
   enchantment.json        data/minecraft/enchantment/**                   (all 43; data-driven
-                          enchantment defs — weight, cost curves, max_level, slots,
+                          enchantment defs, weight, cost curves, max_level, slots,
                           supported_items/primary_items tag refs, exclusive_set)
   enchantment_provider.json data/minecraft/enchantment_provider/**        (all 8, incl. raid/**;
-                          not consumed by the table/anvil/grindstone engine itself —
+                          not consumed by the table/anvil/grindstone engine itself -
                           bundled for the future mob-equipment-enchant work, AUDIT item 7)
 Aggregate keyed by bare relative path (no namespace prefix, matches tags_item/tags_block):
   tags_enchantment.json   data/minecraft/tags/enchantment/**              (all 15 incl.
@@ -65,7 +65,7 @@ Biome projections (fields of data/minecraft/worldgen/biome/<b>.json, keyed
   biome_carvers.json      "carvers" field, all 65 biomes
   biome_climate.json      [temperature, temperature_modifier or "none",
                            has_precipitation, downfall], all 65 biomes
-  biome_features.json     "features" field — SUBSET: the 54 overworld biomes only
+  biome_features.json     "features" field, SUBSET: the 54 overworld biomes only
   spawners.json           {"biomes": {biome: {category: [{type, weight,
                            min<-minCount, max<-maxCount}]}}, "spawn_costs": {...}};
                           empty categories, all-empty biomes (deep_dark, the_void)
@@ -78,20 +78,20 @@ Verbatim single-file copies:
 Directory trees (file-per-file verbatim):
   template_pool/**        data/minecraft/worldgen/template_pool/**        (all 186)
   processor_list/**       data/minecraft/worldgen/processor_list/**       (all 40)
-  structure/**.nbt        data/minecraft/structure/**.nbt — SUBSET: all 1185 except
+  structure/**.nbt        data/minecraft/structure/**.nbt, SUBSET: all 1185 except
                           empty.nbt and fossil/** (17 files; overworld fossils are a
-                          *feature*, not a jigsaw structure — minecom doesn't use them)
-  structure_def/*.json    data/minecraft/worldgen/structure/<n>.json — SUBSET: the 5
+                          *feature*, not a jigsaw structure, minecom doesn't use them)
+  structure_def/*.json    data/minecraft/worldgen/structure/<n>.json, SUBSET: the 5
                           jigsaw structures minecom generates (ancient_city,
                           ruined_portal, ruined_portal_mountain, trail_ruins,
                           trial_chambers); the other 29 are hand-ported Java
 Resolved biome tags (structure_biomes/<n>.json = {"values": [...]} with every
 "#minecraft:..." ref recursively expanded in place against
-data/minecraft/tags/worldgen/biome/** — vanilla TagLoader resolution order,
+data/minecraft/tags/worldgen/biome/**, vanilla TagLoader resolution order,
 duplicates keep the first occurrence. VStructureManager reads them pre-resolved.
 ORDER CAVEAT: the bundled trees' value ORDER is an artifact of (at least) two
 different past hand-extractions and is provably not reproducible by any single
-traversal — bundled pillager_outpost moves a trailing direct value ("grove")
+traversal, bundled pillager_outpost moves a trailing direct value ("grove")
 ahead of a "#is_mountain" expansion (breadth-first), while bundled mineshaft
 keeps its trailing direct values after all tag expansions (depth-first/in-place);
 no one rule does both. The order is semantically dead: VStructureManager.loadBiomes
@@ -104,10 +104,10 @@ else in the tree is compared by strict parsed equality):
     mineshaft_blocking.json        <- data/minecraft/tags/worldgen/biome/mineshaft_blocking.json
     ocean_monument_surrounding.json <- data/minecraft/tags/worldgen/biome/required_ocean_monument_surrounding.json
     stronghold_biased_to.json      <- data/minecraft/tags/worldgen/biome/stronghold_biased_to.json
-  (has_structure tags for structures minecom hasn't ported — nether_fortress,
-   nether_fossil, ocean_monument, stronghold — are not bundled)
+  (has_structure tags for structures minecom hasn't ported, nether_fortress,
+   nether_fossil, ocean_monument, stronghold, are not bundled)
 
-DATAGEN-derived files (jar code, not jar data — the jar's
+DATAGEN-derived files (jar code, not jar data, the jar's
 data/minecraft/worldgen/multi_noise_biome_source_parameter_list/overworld.json is just
 {"preset": "minecraft:overworld"}; the actual parameter table lives in
 net.minecraft.world.level.biome.OverworldBiomeBuilder and is dumped by the jar's own
@@ -124,18 +124,18 @@ data generator: `java -cp <jar>:<libraries...> net.minecraft.data.Main --reports
       graph, post-order reversed, then split by step. Deterministic; matches vanilla's
       feature-index decoration salts exactly.
   item_enchantability.json {item id: minecraft:enchantable component's "value"} for
-      the 77 items that carry one — reports/minecraft/components/item/*.json
+      the 77 items that carry one, reports/minecraft/components/item/*.json
       ("Default Components" datagen report). Item component defaults live in
       Items.java CODE, not jar JSON data, so this datagen report (same --reports
-      invocation as biome_parameters, now cached as a whole reports/ tree — see
+      invocation as biome_parameters, now cached as a whole reports/ tree, see
       find_reports_root) is the only reproducible extraction path. Absence from
       this map means the item can't roll enchantments from the table at all
-      (e.g. elytra/shears — real vanilla behavior, not an omission).
+      (e.g. elytra/shears, real vanilla behavior, not an omission).
   item_repairable.json    {item id: item-tag ref} from the same report's
-      minecraft:repairable component — which raw materials repair an item on
+      minecraft:repairable component, which raw materials repair an item on
       the anvil (e.g. diamond_sword -> "#minecraft:diamond_tool_materials").
 
-NETHER inputs (Tier 4 S0, docs/TIER4-NETHER-DESIGN.md §4/§5 — staged so nether
+NETHER inputs (Tier 4 S0, docs/TIER4-NETHER-DESIGN.md §4/§5, staged so nether
 parity is *measurable* from day one; nothing consumes them yet, the live server
 keeps the approximate NetherGen until the S5 cutover). All are NEW files that
 mirror an existing overworld/end analog's provenance; no existing bundled file
@@ -144,11 +144,11 @@ is touched:
       (verbatim copy, sibling of noise_settings_overworld/end.json; CARRIES the
       nether surface_rule, sea_level 32, netherrack/lava, aquifers_enabled=false)
   worldgen_noise_nether.json   data/minecraft/worldgen/noise/nether/**  (the 2
-      NormalNoise params — temperature, vegetation — the nether noise_router
+      NormalNoise params, temperature, vegetation, the nether noise_router
       references; worldgen_noise.json excludes nether/* by design, so they get
       their own file, keyed "nether/<name>" like the overworld aggregate would)
   biome_parameters_nether.json reports/biome_parameters/minecraft/nether.json
-      (5 rows; same datagen source + quantize as biome_parameters_overworld —
+      (5 rows; same datagen source + quantize as biome_parameters_overworld -
       the jar's multi_noise .../nether.json is just {"preset":"minecraft:nether"})
   carvers_nether.json          data/minecraft/worldgen/configured_carver/nether_cave.json
       keyed "minecraft:nether_cave" (carvers.json is an overworld-only subset;
@@ -158,9 +158,9 @@ is touched:
   structure_biomes/nether_fortress.json  <- has_structure/nether_fortress.json
   structure_biomes/nether_fossil.json    <- has_structure/nether_fossil.json
       (same resolve() as the other structure_biomes/; previously excluded because
-      the structures were unported — now bundled as nether structure biome-gates)
+      the structures were unported, now bundled as nether structure biome-gates)
 
-NOT COVERED (deliberately): piston_reorder_cases.json is not jar-derived — it is a
+NOT COVERED (deliberately): piston_reorder_cases.json is not jar-derived, it is a
 behavior capture recorded from a live vanilla server by scripts/piston_vanilla_capture.py.
 """
 
@@ -210,7 +210,7 @@ STRUCTURE_BIOMES_DIRECT = [
     "shipwreck", "shipwreck_beached", "swamp_hut", "trail_ruins",
     "trial_chambers", "village_desert", "village_plains", "village_savanna",
     "village_snowy", "village_taiga", "woodland_mansion",
-    # Nether structure biome-gates (Tier 4 S0) — previously excluded as unported.
+    # Nether structure biome-gates (Tier 4 S0), previously excluded as unported.
     "nether_fortress", "nether_fossil",
 ]
 
@@ -228,7 +228,7 @@ class Jar:
 
     def under(self, prefix, suffix=""):
         """Sorted file paths under prefix (never descends into data/minecraft/datapacks/
-        because those live under a different prefix — the bundle uses BASE data only)."""
+        because those live under a different prefix, the bundle uses BASE data only)."""
         return sorted(n for n in self.names if n.startswith(prefix) and n.endswith(suffix))
 
 
@@ -338,7 +338,7 @@ def build_structure_biomes(jar):
 def find_reports_root(jar_path, reports_dir):
     """Locate (or generate + cache) a full datagen reports/ dir. Used for
     biome_parameters/minecraft/overworld.json AND minecraft/components/item/*.json
-    (item enchantability + repairable — see build_item_data)."""
+    (item enchantability + repairable, see build_item_data)."""
     marker = os.path.join("biome_parameters", "minecraft", "overworld.json")
     if reports_dir:
         if not os.path.isfile(os.path.join(reports_dir, marker)):
@@ -371,7 +371,7 @@ def find_reports_root(jar_path, reports_dir):
 def build_item_data(reports_root):
     """Per-item minecraft:enchantable value + minecraft:repairable tag ref, from
     reports/minecraft/components/item/*.json (the "Default Components" datagen
-    report — item component defaults are set in Items.java code, not jar JSON
+    report, item component defaults are set in Items.java code, not jar JSON
     data, so this report is the only reproducible extraction path; see
     Enchantable.java / Repairable.java in the decompiled reference)."""
     item_dir = os.path.join(reports_root, "minecraft", "components", "item")
@@ -519,7 +519,7 @@ NETHER_BIOMES = ("nether_wastes", "soul_sand_valley", "crimson_forest",
 
 
 def build_nether(jar, nether_report):
-    """Nether worldgen inputs (Tier 4 S0 — see this module's docstring NETHER
+    """Nether worldgen inputs (Tier 4 S0, see this module's docstring NETHER
     block). All NEW files paralleling their overworld/end analogs; nothing
     consumes them yet (staged for VNetherGen, S1+). No existing file is touched."""
     # nether_cave carver defs (carvers.json is an overworld-only subset)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Worldgen region-diff harness (MASTERPLAN §2 item 1 — the north-star number).
+"""Worldgen region-diff harness (MASTERPLAN §2 item 1, the north-star number).
 
 ONE command that answers "how bit-exact is minecom's overworld?":
 
@@ -35,11 +35,11 @@ properties, so palettes are completed from the vanilla data generator's
 blocks.json (auto-generated once into the work dir) before comparing.
 
 Baseline for the historical 99.38% number: seed 20260708, radius 18, center
-(0,0) — 1,296 chunks / 127,401,984 blocks (the defaults). Output is teed to
+(0,0), 1,296 chunks / 127,401,984 blocks (the defaults). Output is teed to
 test-logs/regiondiff_seed<seed>_r<radius>_<timestamp>.log.
 
 Work dir: ~/minecom-region-diff/<seed>_r<radius>_<cx>x<cz>/ (disposable, NOT
-inside the repo). The vanilla world is cached there — after a worldgen change,
+inside the repo). The vanilla world is cached there, after a worldgen change,
 re-running only regenerates the minecom side (~10 min on the dev laptop) and
 re-compares. --fresh wipes both sides; --reuse-minecom skips the minecom
 regen too (compare-only).
@@ -69,7 +69,7 @@ REPO = Path(__file__).resolve().parent.parent
 TILE = 12                                  # chunks per forceload tile (144 < vanilla's 256 cap)
 
 # Per-dimension harness config (docs/TIER4-NETHER-DESIGN.md §4). The overworld
-# row reproduces the historical setup exactly — minecom writes world/region and
+# row reproduces the historical setup exactly, minecom writes world/region and
 # the comparator scans sections -4..19 (y -64..319). The nether writes into the
 # per-dimension subtree on BOTH sides and scans sections 0..7 (y 0..127): the
 # nether noise_settings height is 128 and a bedrock roof caps content near y=127,
@@ -78,7 +78,7 @@ TILE = 12                                  # chunks per forceload tile (144 < va
 # vanilla side: it defaults to the dimension's own name but can point at another
 # dimension's cache. nether_vibenilla reuses the `nether` vanilla ground truth
 # unchanged (same seed/section-window/subtree) and only regenerates the minecom
-# side with the adopted generator — so the two nether numbers are measured
+# side with the adopted generator, so the two nether numbers are measured
 # against byte-identical vanilla, and --fresh on nether_vibenilla never touches
 # the nether vanilla cache (docs/TIER4-NETHER-DESIGN.md "ADOPT").
 DIMENSIONS = {
@@ -126,7 +126,7 @@ def gen_vanilla(work, seed, cx0, cx1, cz0, cz1, port, dim, log):
     # main thread >60s on an HDD, and the watchdog would crash the server.
     # sync-chunk-writes=false: no per-chunk fsync (crash-safety only, and the
     # world is disposable + resumable). fresh=False: vanilla gen is
-    # deterministic per seed, so an interrupted run resumes where it stopped —
+    # deterministic per seed, so an interrupted run resumes where it stopped -
     # already-full chunks satisfy the tile poll instantly.
     prepare_workdir(work,
         "online-mode=false\ndifficulty=peaceful\n"
@@ -255,7 +255,7 @@ def compare(vanilla_region, minecom_region, chunks, top, defaults,
         if not vstatus.endswith("full") or not msecs:
             bad_chunks += 1
             log(f"WARN chunk ({cx},{cz}): vanilla status={vstatus!r}, "
-                f"minecom sections={len(msecs)} — skipped")
+                f"minecom sections={len(msecs)}, skipped")
             continue
         vsecs = vr.sections(cx, cz)
         compared_chunks += 1
@@ -331,7 +331,7 @@ def main():
     if not JAR.exists():
         sys.exit(f"missing vanilla server jar {JAR}")
     if not args.jar.exists():
-        sys.exit(f"missing {args.jar} — build it first: mvn -q -DskipTests package")
+        sys.exit(f"missing {args.jar}, build it first: mvn -q -DskipTests package")
 
     # Per-MC-version work dirs: the vanilla world cache is only valid for the
     # server version that generated it (the 26.1.2 cache lives in the

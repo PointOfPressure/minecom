@@ -16,15 +16,15 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Server-side scenario setup for the P0 benchmark harness (MASTERPLAN §4,
- * scripts/bench/). Entirely gated on {@code MINECOM_BENCH_SCENARIO} — unset
+ * scripts/bench/). Entirely gated on {@code MINECOM_BENCH_SCENARIO}, unset
  * (the production/playtest default), every method here is a no-op, so this
  * never touches a non-bench run's behavior.
  *
  * rust-mc-bot has no "spread across a region" or "build a structure"
- * capability (scripts/bench/rust-mc-bot/VENDOR.md) — scattering bots and
+ * capability (scripts/bench/rust-mc-bot/VENDOR.md), scattering bots and
  * populating a redstone/mob-farm world happens here instead, directly
  * against the same APIs Bootstrap/Commands use, not through a console
- * command reader (minecom has none — see HANDOFF for why that wasn't added
+ * command reader (minecom has none, see HANDOFF for why that wasn't added
  * just for this).
  */
 public final class BenchSetup {
@@ -52,7 +52,7 @@ public final class BenchSetup {
     /**
      * Force-loads a square of chunks around spawn before any player can join
      * (same pattern as {@link #stampRedstoneClocks}/{@link #stampMobFarm}'s own
-     * pre-join loadChunk loops, and PlayTest's own explosion-safety forceload —
+     * pre-join loadChunk loops, and PlayTest's own explosion-safety forceload -
      * see its class comment at the sleep/explosion test). A vanilla-parity
      * world's natural terrain can contain redstone-reactive structures
      * (dispenser traps, etc.); {@code Redstone.tick}'s queue does a synchronous
@@ -71,7 +71,7 @@ public final class BenchSetup {
     private static void forceloadSquare(InstanceContainer instance, int radiusChunks) {
         // INCLUSIVE bounds: -r..r. The old -r..<r exclusive upper edge left
         // chunk +r unloaded, so bots wandering near it triggered runtime
-        // worldgen — which runs on the virtual-thread carrier pool and, on a
+        // worldgen, which runs on the virtual-thread carrier pool and, on a
         // low-core box, starves every connection read loop into a mass
         // "Timeout" kick (2026-07-16 read-stall investigation, HANDOFF).
         java.util.List<CompletableFuture<?>> loads = new java.util.ArrayList<>();
@@ -88,7 +88,7 @@ public final class BenchSetup {
         int radiusChunks = envInt("MINECOM_BENCH_SPREAD_RADIUS", 50);
         var gen = Bootstrap.vanillaGen();
         if (gen == null) {
-            LOGGER.warn("MINECOM_BENCH_SCENARIO=spread but no vanilla generator is active (flat world?) — skipping");
+            LOGGER.warn("MINECOM_BENCH_SCENARIO=spread but no vanilla generator is active (flat world?), skipping");
             return;
         }
         forceloadSquare(overworld, radiusChunks);
@@ -103,12 +103,12 @@ public final class BenchSetup {
     }
 
     /**
-     * A grid of double-observer clocks (two observers facing each other —
+     * A grid of double-observer clocks (two observers facing each other -
      * the minimal self-starting vanilla redstone clock, well-known in the
      * community as a lag-test rig) on a flat platform at y={@value RIG_Y}.
      * Each pair pulses forever once kicked with one neighborsChanged call;
      * no lamps/wiring needed for tick load, so this stays deliberately
-     * coarse (MASTERPLAN §4 P0 note — a per-contraption-type breakdown is
+     * coarse (MASTERPLAN §4 P0 note, a per-contraption-type breakdown is
      * P1 territory, not this one).
      */
     private static void stampRedstoneClocks(InstanceContainer overworld, int count) {
@@ -158,7 +158,7 @@ public final class BenchSetup {
         CompletableFuture.allOf(loads.toArray(new CompletableFuture[0])).join();
 
         // walls + a roof: an unroofed pen lets sunlight in and the hostiles burn to
-        // ash instead of sustaining AI/pathfinding load — real vanilla mob farms are
+        // ash instead of sustaining AI/pathfinding load, real vanilla mob farms are
         // enclosed for the same reason, so a roof is the accurate shape here, not a
         // simplification.
         for (int x = -half; x <= half; x++) {

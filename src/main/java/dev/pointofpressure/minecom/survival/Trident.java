@@ -20,14 +20,14 @@ import net.minestom.server.timer.TaskSchedule;
 /**
  * Tridents: melee stats (8 attack damage, -2.9 attack speed) already come for free
  * from the item's real ATTRIBUTE_MODIFIERS component (same generic path every other
- * weapon uses — see {@code Items.attackDamage}); this class adds the throw/riptide
+ * weapon uses, see {@code Items.attackDamage}); this class adds the throw/riptide
  * mechanic, which {@code TridentItem.releaseUsing} (decompiled) models as: release
- * after >=10 ticks held (THROW_THRESHOLD_TIME) either throws a real projectile, or —
- * if Riptide is enchanted AND the player is in water/rain — launches the player
+ * after >=10 ticks held (THROW_THRESHOLD_TIME) either throws a real projectile, or -
+ * if Riptide is enchanted AND the player is in water/rain, launches the player
  * instead and does NOT throw (a Riptide trident literally cannot be thrown on dry
  * land at all: vanilla's outer release guard is
  * {@code !(riptide>0) || (inWaterOrRain && !isPassenger)}). Real vanilla's riptide
- * launch also starts a 20-tick spin-attack with damage immunity/AoE — bounded here
+ * launch also starts a 20-tick spin-attack with damage immunity/AoE, bounded here
  * to just the directional push, same "real but not full-fidelity" line drawn for
  * sweep attack's missing attack-cooldown gate.
  */

@@ -23,12 +23,12 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Pig + strider saddle riding, verified against decompiled Pig/Strider/
  * ItemBasedSteering (26.2). Unlike the horse family, saddling needs no taming (any
- * adult pig or strider takes a saddle), and the rider only steers by FACING — real
+ * adult pig or strider takes a saddle), and the rider only steers by FACING, real
  * vanilla's {@code getRiddenInput} is a flat forward vector fed through the mob's
  * yaw, which itself snaps to the rider's yaw every tick (Pig/Strider.tickRidden's
  * {@code setRot}); there is no strafe, no reverse, no jump (neither implements
  * PlayerRideableJumping). Speed is {@code MOVEMENT_SPEED attribute * a flat
- * per-species factor * boostFactor} — pigs a flat 0.225, striders 0.55 in lava /
+ * per-species factor * boostFactor}, pigs a flat 0.225, striders 0.55 in lava /
  * 0.35 out of it (Strider.getRiddenSpeed's isSuffocating check, approximated here as
  * "standing in a lava block"). Right-clicking the mount while riding it with the
  * matching stick (carrot-on-a-stick for pigs, warped-fungus-on-a-stick for striders)
@@ -89,7 +89,7 @@ public final class Steering {
      * Test hook: arms a boost with an exact, non-random total (production always
      * randomizes via {@link #boost}). Real boost totals are 140-980 ticks, so a
      * short fixed-length PlayTest sampling window can otherwise land anywhere on
-     * the {@code sin} ramp-up — including near-zero right after arming — making a
+     * the {@code sin} ramp-up, including near-zero right after arming, making a
      * distance-moved comparison flaky through no fault of the boost math itself.
      */
     public static void testForceBoost(EntityCreature mob, int total) {

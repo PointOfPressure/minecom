@@ -28,14 +28,14 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Loom: ported from decompiled LoomMenu (26.2, cached under vanilla-src/) — the only way real
+ * Loom: ported from decompiled LoomMenu (26.2, cached under vanilla-src/), the only way real
  * vanilla lets a player ORIGINATE a pattern layer onto a banner, previously entirely unmodeled
  * (Banners.java's own class doc named this exact gap). Slots: 0 banner, 1 dye, 2 pattern (a
- * stencil item like {@code creeper_banner_pattern} — optional; empty means "one of the base
+ * stencil item like {@code creeper_banner_pattern}, optional; empty means "one of the base
  * patterns that need no item"), 3 result.
  *
  * <p>The selectable-pattern list comes straight from Minestom's own built-in banner-pattern
- * registry/tags ({@link MinecraftServer#getBannerPatternRegistry()}, {@link BannerPatternTags}) —
+ * registry/tags ({@link MinecraftServer#getBannerPatternRegistry()}, {@link BannerPatternTags}) -
  * the same data the real client ships, so button indices need no server-side declaration the
  * way {@link Stonecutter}'s data-pack-defined recipes do (LoomMenu.clickMenuButton is a plain
  * index into whatever list {@code getSelectablePatterns} last computed).
@@ -43,16 +43,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Recompute ({@link #recompute}, LoomMenu.slotsChanged) fires whenever ANY of the 3 input
  * slots changes (real vanilla: all three share one {@code SimpleContainer}). Its trickiest bit,
  * ported faithfully: swapping the pattern item tries to CARRY the previous selection forward by
- * VALUE, not index — if the exact same {@code BannerPattern} the player had selected is still
+ * VALUE, not index, if the exact same {@code BannerPattern} the player had selected is still
  * among the new candidates (just possibly at a different list position), it stays selected;
  * otherwise the selection resets. A result exceeding the real 6-layer cap
  * (LoomMenu.slotsChanged's inline {@code >= 6}, distinct from the network cap
  * {@link BannerPatterns#MAX_LAYERS}) is refused everywhere a preview or button click could
- * otherwise build one — a small hardening beyond the exact decompile (which only checks it in
+ * otherwise build one, a small hardening beyond the exact decompile (which only checks it in
  * {@code slotsChanged}, not {@code clickMenuButton}) rather than risk a >6-layer result via
  * click ordering.
  *
- * <p>Taking the result consumes exactly 1 banner and 1 dye — NOT the pattern item
+ * <p>Taking the result consumes exactly 1 banner and 1 dye, NOT the pattern item
  * (LoomMenu's result-slot {@code onTake} only calls {@code bannerSlot.remove(1)}/
  * {@code dyeSlot.remove(1)}): pattern items are reusable stencils, dipped in a fresh dye each
  * time, not single-use.
@@ -101,7 +101,7 @@ public final class Loom {
             inv.setCursorItem(player, result);
             inv.setItemStack(0, inv.getItemStack(0).consume(1));
             inv.setItemStack(1, inv.getItemStack(1).consume(1));
-            // the pattern slot (2) is deliberately untouched — see the class doc.
+            // the pattern slot (2) is deliberately untouched, see the class doc.
         });
         events.addListener(InventoryCloseEvent.class, e -> {
             if (e.getInventory() instanceof Inventory inv && OPEN.remove(inv)) {

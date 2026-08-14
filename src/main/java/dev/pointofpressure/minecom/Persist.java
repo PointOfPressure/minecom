@@ -120,7 +120,7 @@ public final class Persist {
             }
 
             // legacy v0 sections (chests/furnaces/crops): loaded once here, saved
-            // back out as region shards — the sections vanish on the next save
+            // back out as region shards, the sections vanish on the next save
             if (root.has("chests")) {
                 for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("chests").entrySet()) {
                     Inventory inv = new Inventory(InventoryType.CHEST_3_ROW, Component.text("Chest"));
@@ -284,7 +284,7 @@ public final class Persist {
 
     /**
      * One item without a slot. "nbt" (SNBT via toItemNBT) carries full component
-     * fidelity — potions, enchants, names; "m"/"a" stay for debuggability and as
+     * fidelity, potions, enchants, names; "m"/"a" stay for debuggability and as
      * the legacy fallback readItem still accepts.
      */
     public static JsonObject writeItem(ItemStack stack) {
@@ -296,7 +296,7 @@ public final class Persist {
         try {
             item.addProperty("nbt", TagStringIO.tagStringIO().asString(stack.toItemNBT()));
         } catch (Exception e) {
-            LOGGER.warn("Item NBT serialization failed for {} — saving material+amount only",
+            LOGGER.warn("Item NBT serialization failed for {}, saving material+amount only",
                     stack.material().key(), e);
         }
         return item;
@@ -331,7 +331,7 @@ public final class Persist {
                 return ItemStack.fromItemNBT(
                         TagStringIO.tagStringIO().asCompound(item.get("nbt").getAsString()));
             } catch (Exception e) {
-                LOGGER.warn("Item NBT parse failed — falling back to material+amount", e);
+                LOGGER.warn("Item NBT parse failed, falling back to material+amount", e);
             }
         }
         Material mat = Material.fromKey(item.get("m").getAsString());

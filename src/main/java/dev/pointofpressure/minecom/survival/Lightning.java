@@ -17,7 +17,7 @@ import java.util.Random;
 /**
  * Thunderstorms + lightning strikes. Minestom's {@code Weather} record already carries
  * a {@code thunderLevel} alongside {@code rainLevel} ({@code Weather.THUNDER} = rain 1,
- * thunder 1) — no new weather-state modeling needed, just driving it. Real vanilla
+ * thunder 1), no new weather-state modeling needed, just driving it. Real vanilla
  * escalates an active rain storm to thundering with its own independent probability and
  * duration; bounded here to a flat chance-per-check while already raining, riding the
  * same storm's duration rather than tracking a second timer. Unblocks Channeling
@@ -67,12 +67,12 @@ public final class Lightning {
 
     /**
      * Strikes at the given XZ, landing on the current top-solid block (or redirected to a
-     * nearby exposed living entity — see below); damages nearby living entities
+     * nearby exposed living entity, see below); damages nearby living entities
      * (LightningBolt.tick: 5 damage), charges any creeper struck (Creeper.thunderHit sets
-     * DATA_IS_POWERED — real vanilla's charged-creeper source, see
+     * DATA_IS_POWERED, real vanilla's charged-creeper source, see
      * {@link dev.pointofpressure.minecom.blocks.Explosions#explode}), and converts any
      * villager struck directly to a witch (Villager.thunderHit: unconditional on any
-     * non-Peaceful difficulty, no probability roll — replaces the damage/fire
+     * non-Peaceful difficulty, no probability roll, replaces the damage/fire
      * entirely). Lightning-rod redirection implemented 2026-07-11: real vanilla's FIRST
      * target-redirect check (ServerLevel.findLightningRod, 128-block search) runs against
      * Redstone's tracked-rod registry before the entity-redirect below, and a struck rod
@@ -115,11 +115,11 @@ public final class Lightning {
 
     /**
      * ServerLevel.findLightningTargetAround's entity-redirect fallback (tried after the rod
-     * search, which this project doesn't implement — see the docs above): search a vertical
+     * search, which this project doesn't implement, see the docs above): search a vertical
      * column from ground level up to the world ceiling, inflated 3 blocks horizontally, for any
      * sky-exposed living entity, and redirect the strike to a random one if any are found. This
      * is the real, commonly-noticed "you can get randomly struck by lightning during a storm"
-     * mechanic — not just villager-to-witch and creeper-charging, which only trigger on a DIRECT
+     * mechanic, not just villager-to-witch and creeper-charging, which only trigger on a DIRECT
      * hit near wherever the strike already landed.
      */
     private static Pos redirectToEntity(Instance instance, Pos ground) {

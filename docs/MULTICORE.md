@@ -1,7 +1,7 @@
-# MULTICORE.md — Region multi-core design (P2)
+# MULTICORE.md: Region multi-core design (P2)
 
 Status: DESIGN ACCEPTED for M0/M1; M2+ pending owner review of the OPEN
-QUESTIONS section. Owner-reviewed pass demanded by MASTERPLAN §"P2 — Region
+QUESTIONS section. Owner-reviewed pass demanded by MASTERPLAN §"P2, Region
 multi-core (the moat)".
 Prereq reading: docs/MASTERPLAN.md §P2, docs/PERSISTENCE.md §"Why this
 survives multi-core", docs/COMMUNITY-INTEL.md (multi-core intel), MASTERPLAN
@@ -17,7 +17,7 @@ section for owner review; everything above it is the plan we are building.
 
 The intel is unambiguous [PERF §2, VRI §3.5, DIR]: Minestom's acquirable API
 is a dead end (global lock, ownership holes, zero adoption), and naive
-cross-thread locking killed every prior community attempt — "the redstone
+cross-thread locking killed every prior community attempt, "the redstone
 thread and the entity tick thread would constantly lock." The only shape the
 community has ever validated is **Folia/MCHPRS-style region ownership**:
 single-threaded islands that own their state outright, no shared mutable
@@ -26,7 +26,7 @@ messages applied at tick boundaries.
 
 Minecom's twist that no prior attempt had to carry: every seam introduced by
 regionization must stay **observably vanilla**. A parallelized server that is
-5% faster but 0.5% different is worthless to this project — the parity
+5% faster but 0.5% different is worthless to this project, the parity
 scorecard is the product. So every message-boundary decision below is
 justified against vanilla's own update order, and every timing skew a message
 introduces is either (a) proven to be below observability, or (b) written
@@ -53,13 +53,13 @@ contiguous set of chunks and everything anchored to them:
 - every scheduled block tick, random tick, and fluid/redstone update queued
   for those chunks,
 - the region's slice of any subsystem's per-position state (redstone tracked
-  positions, hopper cooldowns, crop positions, fire countdowns — all of which
+  positions, hopper cooldowns, crop positions, fire countdowns, all of which
   are *already* keyed by `Point`/chunk in the current code).
 
 A region ticks on **exactly one thread at a time**. Within a region there is
 zero concurrency: it is the same single-threaded world the code assumes
 today, just one of N such worlds. This is the invariant the whole design
-protects — code inside a region tick never sees a partially-updated
+protects, code inside a region tick never sees a partially-updated
 neighbour, never takes a lock, and never reads another region's mutable
 state.
 
@@ -72,7 +72,7 @@ ownership unit is the same region. The persistence region grid (Anvil's
 forces two threads to write one shard. **Decided:** a runtime region's chunk
 set is always a union of whole persistence regions in M2's static grid, and
 in M4's dynamic model a runtime region owns whole chunks whose shards it
-flushes alone — the coordinator never has two threads touch one shard file.
+flushes alone, the coordinator never has two threads touch one shard file.
 
 ### 1.2 Ownership is total and exclusive
 
@@ -94,7 +94,7 @@ flushes alone — the coordinator never has two threads touch one shard file.
 Folia uses dynamic merging around an ~8-chunk radius: regions that come
 within a threshold distance of each other merge into one, and split back
 apart when the activity that joined them subsides. The reason is correctness
-under load, not raw parallelism — two mobs fighting across what would
+under load, not raw parallelism, two mobs fighting across what would
 otherwise be a region border must be in the same region so their interaction
 stays single-threaded and vanilla-ordered.
 
@@ -102,7 +102,7 @@ stays single-threaded and vanilla-ordered.
 
 - **M2 ships a static grid** (region = a fixed block of persistence regions,
   configurable, default 1 persistence region = 32×32 chunks). Static first
-  because it is trivially verifiable — the boundaries are known, so the
+  because it is trivially verifiable, the boundaries are known, so the
   cross-border fixtures know exactly where to aim.
 - **M4 adds dynamic merge/split**, Folia-style: a region grows to absorb a
   neighbour when an *interaction that must not cross a border* is detected
@@ -113,7 +113,7 @@ stays single-threaded and vanilla-ordered.
   itself guarantees adjacency effects.
 - **Merge is always safe, split is conditional.** Merging two regions is
   always correct (it just serializes more work onto one thread). Splitting is
-  only legal when no in-flight interaction spans the proposed boundary — the
+  only legal when no in-flight interaction spans the proposed boundary, the
   same predicate that triggered the merge, now false for a full settle
   window. When in doubt, stay merged. Correctness dominates parallelism.
 - **The degenerate size is region=world** (M1): one region owns everything,
@@ -139,7 +139,7 @@ section is the difference sheet's source of truth.
   teleporting to another region) is applied on the target thread at the start
   of its next tick.
 - A message is a pure value (record). It carries no live references into the
-  source region's mutable state — only copied/serialized data or stable
+  source region's mutable state, only copied/serialized data or stable
   identifiers (UUID, `Point`, block state, ItemStack snapshot). This is what
   makes the hand-off allocation-free of shared mutability.
 
@@ -162,7 +162,7 @@ this tick?** The answer is mechanic-specific and recorded per row.
   vanilla for the frame in which it crossed. This is sub-observable for
   movement (position is carried exactly in the snapshot; velocity integrates
   identically) but must be pinned for **AI decisions that read cross-border
-  state** — an entity crossing into B cannot, on its crossing tick, path
+  state**, an entity crossing into B cannot, on its crossing tick, path
   toward a mob still owned by A. **Decided:** handoff happens at the boundary
   *after* A's full tick, so the entity completes a whole vanilla tick under A
   and a whole vanilla tick under B with no tick skipped or doubled; the only
@@ -177,11 +177,11 @@ this tick?** The answer is mechanic-specific and recorded per row.
   rigs; the reorder-at-collision family is the hard case).
 - **Message:** `BlockStructureMove{cells[], direction, isPull}` applied to B.
 - **Vanilla timing:** vanilla resolves the *entire* push as one atomic
-  BlockEvent within a single tick — moved blocks, the 12-block limit, honey/
+  BlockEvent within a single tick, moved blocks, the 12-block limit, honey/
   slime drag, glazed-terracotta non-stick, and the reorder-at-collision
   ordering are all computed against a consistent snapshot. A message that
   applies B's half one tick late would let a player observe a piston head
-  extended into A while the pushed block in B has not yet moved — **directly
+  extended into A while the pushed block in B has not yet moved, **directly
   observable and non-vanilla.**
 - **Decided:** a piston push is an *atomic multi-region transaction*, not a
   fire-and-forget message. **A push that spans a border forces a merge**
@@ -190,7 +190,7 @@ this tick?** The answer is mechanic-specific and recorded per row.
   one mechanic where deferral is unambiguously observable. The static-grid
   M2 handles this by refusing to split any region with a piston within
   push-reach (12 + 1) of its border; the dynamic M4 merges on the same
-  predicate. **The difference sheet records: pistons never observe a border —
+  predicate. **The difference sheet records: pistons never observe a border -
   zero timing skew, at the cost of temporarily serializing the two regions.**
   The piston differential fixture gets a cross-border variant that asserts
   the merged result is cell-identical to the single-region result.
@@ -208,7 +208,7 @@ this tick?** The answer is mechanic-specific and recorded per row.
   one tick later than an all-in-one-region transfer. **Decided:** this is
   *within* the observability floor for hoppers **only if** the 8-tick
   cooldown is preserved and no double-move can occur (the item must leave the
-  source atomically when the message is enqueued, not when it is applied — the
+  source atomically when the message is enqueued, not when it is applied, the
   source debits at enqueue, the target credits at apply, so the item is never
   in two places and never in zero places across the boundary). Enqueue-debits/
   apply-credits is the decided invariant for **all** item-flow messages.
@@ -227,8 +227,8 @@ this tick?** The answer is mechanic-specific and recorded per row.
   drops).
 - **Message:** split into `BlockRemove{cells[]}` + `EntityImpulse{uuid,
   damage, knockback}` messages to each region the blast touches.
-- **Vanilla timing:** vanilla computes the whole explosion atomically — ray
-  traces from the center, resistance per block, exposure per entity — then
+- **Vanilla timing:** vanilla computes the whole explosion atomically, ray
+  traces from the center, resistance per block, exposure per entity, then
   applies. Blocks and entities in B would, under naive messaging, update one
   tick after those in A. **Difference sheet:** the crater and knockback in B
   land one tick after A's. This is **borderline observable** (a player
@@ -242,7 +242,7 @@ this tick?** The answer is mechanic-specific and recorded per row.
   atomic and single-region; only the *application* of already-decided results
   crosses. Result-application skew of one tick for the far half is recorded in
   the difference sheet; because the computation used a consistent snapshot,
-  the *outcome* (which blocks, how much damage) is vanilla-identical — only
+  the *outcome* (which blocks, how much damage) is vanilla-identical, only
   the visual application frame differs by one tick at the border. A blast
   large enough to reach a border also trips the merge predicate in M4, so in
   practice large explosions serialize the affected regions. Static M2:
@@ -255,8 +255,8 @@ this tick?** The answer is mechanic-specific and recorded per row.
   reading a block on the other side.
 - **Message:** `RedstoneUpdate{pos, newSignal}` scheduled into the target.
 - **Vanilla timing:** redstone is the *most* timing-sensitive system in the
-  game — a repeater's 1–4 tick delay, torch burnout, the sub-tick update order
-  of the new Orientation system (§7) — and a redstone contraption is exactly
+  game, a repeater's 1–4 tick delay, torch burnout, the sub-tick update order
+  of the new Orientation system (§7), and a redstone contraption is exactly
   the thing speedrunners and technical players build to detect a one-tick
   divergence. Deferring a wire update across a border by a tick would change
   clock speeds and break tick-perfect machines. **Decided:** **redstone never
@@ -268,7 +268,7 @@ this tick?** The answer is mechanic-specific and recorded per row.
   the only correct treatment is to keep any connected redstone network inside
   one region. **The redstone network is thus a merge unit:** the connected
   component of a signal graph is never split across regions. Difference sheet:
-  **zero redstone timing skew — connected networks are always single-region.**
+  **zero redstone timing skew, connected networks are always single-region.**
   This is the single most important correctness decision in the document and
   the reason update-order work (§7) lives inside P2.
 
@@ -282,7 +282,7 @@ Recorded so nothing is discovered late. Each maps to the model above:
   sheet: zero skew** (vanilla already defers fluid spread to a scheduled
   tick; the message *is* that scheduled tick, just owned by B). Requires the
   §2.2 fluid-slope fixture to gain a cross-border variant.
-- **Fire spread across a border:** same as fluids — scheduled random tick,
+- **Fire spread across a border:** same as fluids, scheduled random tick,
   becomes a message on B's schedule, zero skew.
 - **Block updates / neighbour notifications (e.g. sand falling, a broken
   support toppling a tower across a border):** `NeighbourUpdate{pos}` message.
@@ -329,7 +329,7 @@ an immutable **last-tick snapshot** of the small surface other regions are
 allowed to read (entity positions/health near its borders, border block
 states). During the parallel phase a region reads *only* its own mutable
 state and *only* the immutable snapshots of others. No region reads another
-region's live mutable state — ever. This is the discipline CONVENTIONS §6
+region's live mutable state, ever. This is the discipline CONVENTIONS §6
 already gestures at ("share via concurrent maps, mutate on tick/scheduler
 threads"), tightened: cross-region reads go through an immutable published
 snapshot, never a live map.
@@ -346,7 +346,7 @@ have to be rebuilt when regions land.
 **Decided position:** the Orientation port targets a **per-region update
 queue** from the first line of code. Because §2.5 guarantees a connected
 redstone network is never split across regions, a region's Orientation queue
-is *complete* for every network it owns — there is no such thing as a partial
+is *complete* for every network it owns, there is no such thing as a partial
 network needing cross-region ordering, which would have been unsolvable while
 staying vanilla. The Orientation queue is thus region-local, deterministic,
 and identical to vanilla's for any network, at any region size, including
@@ -367,7 +367,7 @@ concerns stays global and is *never* owned by a region thread:
   network connection is serviced by the global I/O layer, which posts input as
   messages into the owning region and drains outgoing packets the region
   produces. **Critically (MASTERPLAN §5.0): region threads must never share
-  their execution substrate with the network layer** — the P0 read-stall bug
+  their execution substrate with the network layer**, the P0 read-stall bug
   proved that coupling generation to connection carriers starves reads
   globally. Region worker threads are a dedicated bounded pool, disjoint from
   Netty's I/O threads and from the worldgen executor.
@@ -379,7 +379,7 @@ concerns stays global and is *never* owned by a region thread:
 - **World time and weather.** A single global clock and weather state,
   read-only to region ticks. Vanilla has one clock; time/weather are pure
   broadcasts, not per-region state. Decided: the clock advances once per
-  global tick barrier, before regions tick, and regions read it immutably —
+  global tick barrier, before regions tick, and regions read it immutably -
   identical to reading a snapshot. Weather transitions (WeatherCycle) run on
   the global barrier and publish an immutable current-weather value.
 - **The tick barrier / scheduler itself** (§5), the difficulty tracker
@@ -391,14 +391,14 @@ Overworld, nether, and end are separate instances today. **Decided:** each
 instance has its own region set and its own region grid; regions never span
 instances. Cross-instance travel (portals, end-gateways) is an
 `EntityHandoff` to a region in the target instance's set, routed through the
-global coordinator — the same message model, one level up. This falls out for
+global coordinator, the same message model, one level up. This falls out for
 free from ownership-by-position because position is already instance-scoped.
 
 ---
 
 ## 5. Verification story
 
-Verification is the product (CLAUDE.md rule 4). The region layer is only
+Verification is the product (CONVENTIONS.md rule 4:). The region layer is only
 allowed to exist because it can be proven transparent.
 
 ### 5.1 The whole suite passes at every region size
@@ -406,7 +406,7 @@ allowed to exist because it can be proven transparent.
 The existing suite (SelfTest + PlayTest, the north-star parity checks) must
 pass **with regions enabled at every size**. The suite is run in a matrix:
 region=world (degenerate), region=one-persistence-shard, region=1-chunk
-(maximally adversarial — every chunk border is a region border), and a
+(maximally adversarial, every chunk border is a region border), and a
 handful of mid sizes. A behavior that passes at region=world but fails at
 region=1-chunk is a message-layer bug, localized to the seam by the size that
 first breaks it. **This is the core regression contract: same suite, more
@@ -414,7 +414,7 @@ region sizes.**
 
 ### 5.2 region=world degeneracy is the A/B switch
 
-region=world **is** today's behavior — one region, one thread, no messages
+region=world **is** today's behavior, one region, one thread, no messages
 ever sent, the merge policy never firing. It is the migration path (M1 ships
 exactly this) and the permanent baseline: every scaling number in M5 is
 reported against the region=world run of the same suite on the same box, so
@@ -430,11 +430,11 @@ gets concurrency tests in the spirit of jcstress: two regions on two threads
 exchanging messages under contention, asserting the deterministic-order
 invariant (§2.7), the enqueue-debits/apply-credits invariant (§2.3), and the
 no-live-cross-region-read invariant (§3) hold under every interleaving. These
-extend the existing hand-rolled harnesses (no JUnit — CONVENTIONS §10); a
+extend the existing hand-rolled harnesses (no JUnit, CONVENTIONS §10); a
 `SelfTest` section drives the message queue directly with racing producer
 threads and asserts outcome-determinism across many runs. (Introducing real
 worker threads / an executor for the region pool needs the CONVENTIONS §6
-HANDOFF note — logged.)
+HANDOFF note, logged.)
 
 ### 5.4 Chaos mode
 
@@ -442,7 +442,7 @@ A **chaos mode** randomizes region boundaries per run (seeded, so a failure
 reproduces from its seed): the region grid is jittered so that any given
 contraption in the 1030-check suite lands with its cells split across a
 different, randomized set of region borders each run. The whole existing
-suite then fuzzes the seams for free — every piston/hopper/redstone/explosion
+suite then fuzzes the seams for free, every piston/hopper/redstone/explosion
 fixture becomes a cross-border fixture at some seed. A chaos-mode failure
 prints its seed and the region layout, so it replays deterministically (the
 flake SLO, CONVENTIONS §10, applies unchanged: a chaos failure is a bug, not
@@ -456,7 +456,7 @@ piston fixture format that "already supports arbitrary rigs") gain
 in-process with a region boundary deliberately drawn *through* the rig, and
 compared cell-by-cell against the vanilla ground truth. Because vanilla has no
 regions, any divergence is exactly the region layer's fault and is exactly the
-difference sheet's ±tick, which the fixture asserts is what we documented — a
+difference sheet's ±tick, which the fixture asserts is what we documented, a
 fixture that fails because the skew is *larger* than documented is a bug; a
 fixture that passes confirms the difference sheet is honest. The difference
 sheet (the per-mechanic ±tick table distilled from §2) is generated from
@@ -468,32 +468,32 @@ these fixtures, not hand-maintained.
 
 Restating MASTERPLAN §P2's milestones with the decisions above:
 
-- **M0 — this document, owner-reviewed.**
-- **M1 — region scheduler with region=world.** The scheduler abstraction
+- **M0, this document, owner-reviewed.**
+- **M1, region scheduler with region=world.** The scheduler abstraction
   (region → single-threaded executor, tick barrier, message-queue interface)
   wired so the whole world is one region. Zero behavior change; the
   message-queue interface exists but nothing uses it yet. Gate: full suite
   green with the scheduler active (§5.2).
-- **M2 — entities + blocks region-ticked on a static grid.** Ownership by
+- **M2, entities + blocks region-ticked on a static grid.** Ownership by
   position goes live; regions tick in parallel on a bounded worker pool
   (dedicated, disjoint from network + worldgen per §4). Static grid, no
   dynamic merge yet; the border rules that require a merge (pistons §2.2,
   redstone §2.5) are enforced as *no-split constraints on the static grid*
   (the grid is chosen so those rigs don't straddle it in the suite; the
   documented exceptions are the straddling builds M4 fixes).
-- **M3 — cross-region messaging + fixtures.** The message layer goes live for
+- **M3, cross-region messaging + fixtures.** The message layer goes live for
   the deferrable mechanics (§2.1, §2.3–2.6), jcstress tests (§5.3), and
   cross-border differential fixtures (§5.5). This is where the message-queue
   interface from M1 gets its first users.
-- **M4 — dynamic regions + chaos mode.** Merge/split (§1.3), the merge
+- **M4, dynamic regions + chaos mode.** Merge/split (§1.3), the merge
   predicates for pistons/redstone/explosions, and chaos mode (§5.4).
-- **M5 — published scaling charts** (players vs MSPT vs cores), each measured
+- **M5, published scaling charts** (players vs MSPT vs cores), each measured
   against the region=world baseline (§5.2), cross-checked with a second
   harness (azalea bots) per MASTERPLAN §P3.
 
 Snapshot completeness (§2.1, §3) is itself a fixture: an entity handed off
 across a border must round-trip every field its persistence adapter saves
-(the RegionStore snapshot is the proven-complete surface — reuse it, don't
+(the RegionStore snapshot is the proven-complete surface, reuse it, don't
 invent a second one).
 
 ---

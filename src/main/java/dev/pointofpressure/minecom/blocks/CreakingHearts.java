@@ -41,7 +41,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * accumulation, waterlogged on source water). Breaking the heart kills the
  * protector with death effects; NATURAL=true hearts (worldgen) pop 20-24
  * XP. Comparator reads 15 - floor(clamp(dist,0,32)/32*15). Session-scoped
- * like TrialChambers (hearts re-track on placement, not on world reload —
+ * like TrialChambers (hearts re-track on placement, not on world reload -
  * AUDIT.md); hurt-call particles are not sent (no particle idiom).
  */
 public final class CreakingHearts {

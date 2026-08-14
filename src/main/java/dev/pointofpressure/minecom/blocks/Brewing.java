@@ -169,7 +169,7 @@ public final class Brewing {
         return false;
     }
 
-    /** A bottle can be a regular/splash/lingering potion — all three carry PotionContents. */
+    /** A bottle can be a regular/splash/lingering potion, all three carry PotionContents. */
     private static PotionType typeOf(ItemStack bottle) {
         if (bottle.isAir()) return null;
         Material mat = bottle.material();
@@ -179,11 +179,11 @@ public final class Brewing {
     }
 
     /**
-     * PotionBrewing's separate "container mix" table (decompile-verified —
+     * PotionBrewing's separate "container mix" table (decompile-verified -
      * PotionBrewing.bootStrap: addContainerRecipe(POTION, GUNPOWDER, SPLASH_POTION),
      * addContainerRecipe(SPLASH_POTION, DRAGON_BREATH, LINGERING_POTION)): gunpowder/
      * dragon_breath change the bottle's MATERIAL, keeping whatever PotionType it
-     * already has — a separate mechanism from the type-mix graph (nether_wart,
+     * already has, a separate mechanism from the type-mix graph (nether_wart,
      * redstone, ...) above, which never touches the container material at all.
      */
     private static Material containerMixResult(Material bottleMat, Material ingredient) {

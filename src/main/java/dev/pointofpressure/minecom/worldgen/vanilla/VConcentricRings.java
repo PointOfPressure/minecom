@@ -9,10 +9,10 @@ import java.util.stream.IntStream;
  * Bit-exact port of ChunkGeneratorStructureState.generateRingPositions for
  * ConcentricRingsStructurePlacement (used only by strongholds): a biome-biased
  * outward walk in expanding rings, each candidate resolved via a single 112-block
- * biome-source scan (BiomeSource.findBiomeHorizontal, findClosest=false — reservoir
+ * biome-source scan (BiomeSource.findBiomeHorizontal, findClosest=false, reservoir
  * sampling over one full square, not a spiral) using a forked random stream.
  * Independent per-candidate, so computed with a parallel stream (the project's
- * multithreading thesis) — vanilla itself farms this out to a background executor.
+ * multithreading thesis), vanilla itself farms this out to a background executor.
  */
 public final class VConcentricRings {
     private final long seed;
@@ -59,7 +59,7 @@ public final class VConcentricRings {
         if (count == 0) return List.of();
 
         // walk the angle/circle/spread state serially (each step depends on the last),
-        // but each candidate's biome-search draws from an independently forked stream —
+        // but each candidate's biome-search draws from an independently forked stream -
         // so the expensive part (the search itself) parallelizes cleanly.
         VSurface.LegacyRandom random = new VSurface.LegacyRandom(seed);
         double angle = random.nextDouble() * Math.PI * 2;

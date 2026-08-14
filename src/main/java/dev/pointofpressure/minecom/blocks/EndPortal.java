@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * End-portal travel. Standing in an {@code end_portal} block in the overworld drops
  * you onto the End arrival platform (and kicks off the dragon fight); standing in
- * one in the End — the exit portal that forms when the dragon dies — returns you to
+ * one in the End, the exit portal that forms when the dragon dies, returns you to
  * the overworld spawn. Mirrors {@link Portals} for the Nether.
  */
 public final class EndPortal {

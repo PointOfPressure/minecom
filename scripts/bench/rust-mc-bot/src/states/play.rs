@@ -10,7 +10,7 @@ pub fn process_keep_alive_packet(buffer: &mut Buf, bot: &mut Bot, compression: &
 /// Disconnect (login/config/play)
 /// https://minecraft.wiki/w/Java_Edition_protocol/Packets#Disconnect_(login)
 pub fn process_kick(buffer: &mut Buf, bot: &mut Bot, _compression: &mut Compression) {
-    // the reason is an NBT text component, not a sized string — dump readable
+    // the reason is an NBT text component, not a sized string, dump readable
     // ASCII from the raw payload so the actual reason text is visible
     let start = buffer.get_reader_index() as usize;
     let end = buffer.get_writer_index() as usize;
@@ -32,7 +32,7 @@ pub fn process_join_game(buffer: &mut Buf, bot: &mut Bot, _compression: &mut Com
 pub fn process_teleport(buffer: &mut Buf, bot: &mut Bot, compression: &mut Compression) {
     // 26.2 layout (Minestom PlayerPositionAndLookPacket.SERIALIZER):
     // teleportId VAR_INT, position 3xf64, delta 3xf64, yaw f32, pitch f32,
-    // flags INT. The old code skipped delta and read flags as one byte —
+    // flags INT. The old code skipped delta and read flags as one byte -
     // benign only while delta is Vec.ZERO (flags byte read as 0/absolute).
     let id = buffer.read_var_u32().0;
     let x = buffer.read_f64();
@@ -146,11 +146,11 @@ pub fn write_tele_confirm(id: u32) -> Buf {
     buf
 }
 
-/// Client Tick End — vanilla clients (1.21.2+) send this EVERY tick from the
+/// Client Tick End, vanilla clients (1.21.2+) send this EVERY tick from the
 /// moment they enter play state. Minestom 26.2's per-connection processing is
 /// paced by client traffic; a bot that sends nothing until teleport-confirm
 /// starves the connection and the server's queued writes (position sync,
-/// chunks, keep-alive, even the kick) never flush — the silent-drop bug.
+/// chunks, keep-alive, even the kick) never flush, the silent-drop bug.
 pub fn write_tick_end() -> Buf {
     // ClientTickEndPacket
     let mut buf = Buf::new();
@@ -172,12 +172,12 @@ pub fn write_keep_alive_packet(id: u64) -> Buf {
 
 /// Set Player Position
 /// https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Player_Position
-/// Position-only, no yaw/pitch fields — 0x1E is ClientPlayerPositionPacket in
+/// Position-only, no yaw/pitch fields, 0x1E is ClientPlayerPositionPacket in
 /// minecom/Minestom's registry (confirmed by counting PacketVanilla.CLIENT_PLAY
 /// entries), NOT ClientPlayerPositionAndRotationPacket (that's 0x1F). This used
 /// to reuse write_pos's position+rotation layout under this ID, appending two
 /// unwanted f32s (8 bytes) that minecom's packet reader logged as "not fully
-/// read" on every single tick from every bot — benign per Minestom's own
+/// read" on every single tick from every bot, benign per Minestom's own
 /// length-prefixed framing, but real noise, and the bot never actually turns
 /// (yaw/pitch were always 0.0 dummies), so there was never a reason to send
 /// the rotation variant here at all.

@@ -27,16 +27,16 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <ul>
  * <li><b>Single item</b>: pure disenchant. Strips every NON-curse enchantment;
- * curses (tags/enchantment/curse.json — Binding/Vanishing) are kept. An unenchanted
+ * curses (tags/enchantment/curse.json, Binding/Vanishing) are kept. An unenchanted
  * item alone produces no result at all (grindstone only "does" something).
  * <li><b>Two identical items</b>: repair-merge like the anvil, but a flat 5% bonus
- * (not the anvil's 12%) and NO enchantment-compatibility/anvil-cost math — every
+ * (not the anvil's 12%) and NO enchantment-compatibility/anvil-cost math, every
  * non-curse enchantment from the second item just upgrades onto the first
  * (max(existing,new) level, no cap-at-real-max clamp), then the same curse-stripping
  * pass runs on the merged result.
  * </ul>
  *
- * On taking the result, both non-curse enchantments removed are refunded as XP —
+ * On taking the result, both non-curse enchantments removed are refunded as XP -
  * NOT via anvil_cost, but each enchantment's own table min_cost(level)
  * (EnchantmentHelper.getMinCost) summed across both input items, then
  * half-to-full randomized: ceil(sum/2) + random(ceil(sum/2)).

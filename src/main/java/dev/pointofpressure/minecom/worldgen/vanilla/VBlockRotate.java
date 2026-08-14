@@ -16,7 +16,7 @@ import java.util.Map;
  * panes/redstone/sculk_vein/glow_lichen…). Every structure before woodland_mansion never
  * mirrored (jigsaw pieces don't; stronghold/ocean_monument mirror positions but transform
  * their own small, per-structure block sets directly rather than through this shared utility),
- * so {@link #mirror} is new — added here rather than duplicated, since it needs the exact same
+ * so {@link #mirror} is new, added here rather than duplicated, since it needs the exact same
  * property-handling depth {@link #rotate} already has.
  */
 public final class VBlockRotate {

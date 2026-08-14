@@ -13,13 +13,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * BellBlock.onHit/attemptToRing (decompile-verified): right-clicking, shooting an arrow at, or
- * powering a bell with redstone all ring it — a client-visual "shaking" swing plus the
+ * powering a bell with redstone all ring it, a client-visual "shaking" swing plus the
  * BLOCK_BELL_USE sound, gated on the bell's own "powered" property so a held redstone signal
  * only rings once on the rising edge, the same neighbor-change-edge pattern this project's
  * note_block already uses. Not modelled: the exact click-face validity check (BellAttachType-
- * dependent — this project rings from any side, a narrow simplification), and the two
- * further real-vanilla effects that fire off a ring — nearby villagers' HEARD_BELL_TIME brain
- * memory and, if raiders are close, their temporary Glowing highlight — both squarely inside
+ * dependent, this project rings from any side, a narrow simplification), and the two
+ * further real-vanilla effects that fire off a ring, nearby villagers' HEARD_BELL_TIME brain
+ * memory and, if raiders are close, their temporary Glowing highlight, both squarely inside
  * the villager/raid AI domain this project keeps hands off of; the sound and swing are the
  * whole of the bell's player-visible core mechanic on their own.
  */

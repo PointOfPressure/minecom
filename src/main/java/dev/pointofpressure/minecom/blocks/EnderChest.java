@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * EnderChestBlockEntity: a single real 27-slot inventory shared by every ender chest a given
  * player opens anywhere in the world (keyed by player UUID, not by block position, unlike
- * every other container in this project) — breaking the block never spills anything, since
+ * every other container in this project), breaking the block never spills anything, since
  * the contents belong to the player, not the block instance. No comparator signal in real
  * vanilla (EnderChestBlock has no Comparator interface), so unlike chest/decorated_pot/etc
  * there is intentionally no Redstone.java wiring for this block.
@@ -28,7 +28,7 @@ public final class EnderChest {
     /** Ender chest inventories keyed by player UUID string; exposed for persistence. */
     public static final Map<String, Inventory> INVENTORIES = new ConcurrentHashMap<>();
 
-    /** Position of the specific ender chest BLOCK a player last opened — the shared, per-player
+    /** Position of the specific ender chest BLOCK a player last opened, the shared, per-player
      *  Inventory above has no block identity of its own, but the lid animation is still tied to
      *  a real world position, so this is tracked separately just for that. */
     private static final Map<String, Point> LAST_OPENED = new ConcurrentHashMap<>();

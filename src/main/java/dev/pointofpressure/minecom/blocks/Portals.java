@@ -57,11 +57,11 @@ public final class Portals {
 
     /**
      * Detect an obsidian frame around `inside` in the given plane and fill it. Now called
-     * unconditionally on every flint-and-steel click (not just from Portals' own listener —
+     * unconditionally on every flint-and-steel click (not just from Portals' own listener -
      * see Redstone.java's flint-and-steel handler, which tries this first before falling back
      * to plain fire placement), so a click anywhere near the edge of loaded terrain can walk
      * this scan into an unloaded chunk; every read below goes through safeBlock/safeObsidian,
-     * which treat unloaded space as air (never obsidian) instead of throwing — real vanilla
+     * which treat unloaded space as air (never obsidian) instead of throwing, real vanilla
      * wouldn't find a portal frame in ungenerated space either, so this is a safe, correct
      * approximation, not just a crash guard.
      */
@@ -124,7 +124,7 @@ public final class Portals {
 
     // ------------------------------------------------------------------ travel
 
-    /** Entity.getDimensionChangingDelay's default (Entity.java, decompile-verified) — real vanilla
+    /** Entity.getDimensionChangingDelay's default (Entity.java, decompile-verified), real vanilla
      *  refreshes this to full every tick an entity is still touching a portal block while on
      *  cooldown (Entity.setAsInsidePortal), rather than processing it for teleport at all. That
      *  refresh-while-touching behavior is what actually matters here, not the exact tick count:

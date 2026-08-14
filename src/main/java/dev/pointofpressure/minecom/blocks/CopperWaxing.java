@@ -15,9 +15,9 @@ import net.minestom.server.item.Material;
  * creative), blocking RandomTicks' oxidation handler from ever touching it again. An axe on a
  * waxed block strips the wax back off (1 durability, no oxidation change); an axe on an
  * unwaxed, already-weathered block scrapes it back one stage instead (RandomTicks.
- * previousOxidation — the WeatheringCopper.PREVIOUS_BY_BLOCK mirror of the oxidation handler's
+ * previousOxidation, the WeatheringCopper.PREVIOUS_BY_BLOCK mirror of the oxidation handler's
  * own next-stage lookup, kept there so the two directions can't drift apart). Real vanilla's
- * AxeItem also strips wood logs first in this same priority chain (STRIPPABLES) — that's a
+ * AxeItem also strips wood logs first in this same priority chain (STRIPPABLES), that's a
  * separate, still-missing gap (no stripped-log system at all in this codebase) noted in
  * AUDIT.md, not attempted here. Sign-waxing (HoneycombItem.tryApplyToSign) is skipped too:
  * there's no sign block-entity/text system in this codebase for it to apply to.

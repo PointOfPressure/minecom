@@ -17,9 +17,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Strongholds: the full real branching corridor/room maze ({@link VStrongholdGen} — a port of
+ * Strongholds: the full real branching corridor/room maze ({@link VStrongholdGen}, a port of
  * StrongholdPieces' ~11 hand-coded piece classes), assembled once per stronghold (cached, keyed
- * by anchor chunk) and rendered chunk-clipped as each intersecting chunk loads — the same
+ * by anchor chunk) and rendered chunk-clipped as each intersecting chunk loads, the same
  * cache-full-assembly-then-clip-per-chunk pattern already established for end_city/bastion.
  * Eye-of-ender interaction reads the real portal room piece's 12 frame positions directly
  * (see {@link VStrongholdGen#portalFramePositions}), so it works regardless of which piece
@@ -39,7 +39,7 @@ public final class Strongholds {
         var gen = dev.pointofpressure.minecom.Bootstrap.vanillaGen();
         if (gen == null) return;
 
-        // the ring-position search is expensive (up to 128 x 3249 biome samples) —
+        // the ring-position search is expensive (up to 128 x 3249 biome samples) -
         // warm it off the main thread so it's cached well before any player can walk there.
         CompletableFuture.runAsync(() -> gen.strongholds().positions());
 

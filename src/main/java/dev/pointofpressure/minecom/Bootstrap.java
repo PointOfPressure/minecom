@@ -29,7 +29,7 @@ import net.minestom.server.instance.generator.Generator;
 
 /**
  * Shared server wiring used by both the real server (Main) and the headless
- * playtest harness — identical systems, so what the harness verifies is what
+ * playtest harness, identical systems, so what the harness verifies is what
  * players get.
  */
 public final class Bootstrap {
@@ -80,7 +80,7 @@ public final class Bootstrap {
      * placement directly, so the adopted vibenilla generator (99.42% bit-exact
      * vs vanilla 26.2 at r18) is opt-in via {@code -Dminecom.nether=vibenilla}
      * until those integrations are ported. Vibenilla needs the vanilla
-     * datapack ({@code ~/mc-26.2} server jar) — if provisioning fails we warn
+     * datapack ({@code ~/mc-26.2} server jar), if provisioning fails we warn
      * and fall back rather than boot an unplayable dimension.
      */
     private static Generator netherGenerator(Config config) {
@@ -89,7 +89,7 @@ public final class Bootstrap {
                 return dev.pointofpressure.minecom.worldgen.VibenillaNether.generator(worldSeed());
             } catch (RuntimeException e) {
                 System.err.println("[minecom] -Dminecom.nether=vibenilla unavailable ("
-                        + e.getMessage() + ") — falling back to legacy NetherGen");
+                        + e.getMessage() + "), falling back to legacy NetherGen");
             }
         }
         return new dev.pointofpressure.minecom.worldgen.NetherGen();
@@ -290,8 +290,8 @@ public final class Bootstrap {
                 Mobs.startVanillaSpawner(end, (x, y, z) -> endGenF.biomeAt(x, z), true); // End: always dark
             }
             // Classic minecraft:spawner block entities (dungeons/mineshaft/fortress/stronghold)
-            // share the real doMobSpawning-equivalent gate with natural spawning — see
-            // ClassicSpawners' class javadoc — so registration lives in this same block.
+            // share the real doMobSpawning-equivalent gate with natural spawning, see
+            // ClassicSpawners' class javadoc, so registration lives in this same block.
             dev.pointofpressure.minecom.blocks.ClassicSpawners.registerInstance(overworld, overworldRules);
             dev.pointofpressure.minecom.blocks.ClassicSpawners.registerInstance(nether, netherRules);
             dev.pointofpressure.minecom.blocks.ClassicSpawners.designateDimensions(overworld, nether);
@@ -345,7 +345,7 @@ public final class Bootstrap {
 
         // P2 region scheduler (docs/MULTICORE.md). M1 = region=world: each
         // instance gets one region on the tick thread and a once-per-tick
-        // barrier. Behavior-transparent — the barrier drives empty region ticks
+        // barrier. Behavior-transparent, the barrier drives empty region ticks
         // while gameplay still runs on the subsystem scheduler tasks above; the
         // suite passing with it active is M1's gate (MULTICORE.md §5.2).
         dev.pointofpressure.minecom.regions.Regions.register(overworld);

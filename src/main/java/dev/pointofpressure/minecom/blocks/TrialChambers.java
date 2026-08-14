@@ -47,18 +47,18 @@ import java.util.concurrent.ThreadLocalRandom;
  * Both the config (SPAWNER_DEFS/VAULT_DEFS) AND the runtime progress
  * (SpawnerData/VaultData, plus the block's own trial_spawner_state/
  * vault_state/ominous properties) are persisted (done 2026-07-12, Sonnet):
- * this project's production config uses a real AnvilLoader (see Bootstrap —
+ * this project's production config uses a real AnvilLoader (see Bootstrap -
  * playtest's flat/in-memory config does not), so an already-visited chunk
  * restores its saved block data directly on restart rather than
  * regenerating from the seed, meaning the structure-placement NBT hook
  * above never fires again for it. Losing the config alongside the progress
  * would leave a correctly-restored SpawnerData/VaultData permanently
  * inert, since tick() only iterates SPAWNER_DEFS/VAULT_DEFS.entrySet() to
- * decide what to process at all — see each adapter's own Javadoc below.
+ * decide what to process at all, see each adapter's own Javadoc below.
  *
  * Spawner flow: waiting_for_players detects a player in line of sight within 14
  * blocks -> active spawns the config's mobs (total 6 +2/extra player,
- * simultaneous 2 +1/extra, every 40 ticks by default — per-config JSON is
+ * simultaneous 2 +1/extra, every 40 ticks by default, per-config JSON is
  * bundled) -> all dead -> 40-tick shutter pause -> one reward roll ejected per
  * detected player every 30 ticks (consumables/key tables) -> 30-minute cooldown.
  * A player carrying Bad Omen converts it to Trial Omen and flips the spawner
@@ -127,21 +127,21 @@ public final class TrialChambers {
     /**
      * Trial spawner persistence (docs/PERSISTENCE.md). Persists SPAWNER_DEFS too, not just the
      * runtime SpawnerData: this project's PRODUCTION config uses a real AnvilLoader (Bootstrap
-     * — playtest's flat/in-memory config does not), so an already-visited chunk loads its saved
+     *, playtest's flat/in-memory config does not), so an already-visited chunk loads its saved
      * block data directly on restart rather than regenerating from the seed, meaning
      * VStructureGen's registerTemplateBlockEntity call never fires again for it. Without this,
-     * a restored SpawnerData would sit correctly in SPAWNERS but tick() would never find it —
-     * it only iterates SPAWNER_DEFS.entrySet() — leaving an already-progressed spawner
+     * a restored SpawnerData would sit correctly in SPAWNERS but tick() would never find it -
+     * it only iterates SPAWNER_DEFS.entrySet(), leaving an already-progressed spawner
      * permanently inert despite "successfully" restoring. (An earlier version of this adapter
      * only persisted SpawnerData and passed every playtest check anyway, because the playtest
-     * harness never runs a real AnvilLoader restart — a real gap a green test suite alone
+     * harness never runs a real AnvilLoader restart, a real gap a green test suite alone
      * wouldn't have caught.) The block's own trial_spawner_state/ominous properties are
      * restored explicitly too, since regeneration (for a genuinely fresh chunk) would reset
      * them to the template default regardless. World-age-relative fields are stored as deltas
-     * from "now" at save time and re-anchored against the fresh world age at load time — the
+     * from "now" at save time and re-anchored against the fresh world age at load time, the
      * same technique Breeding.cooldownTicksRemaining/setCooldownTicks already use, since a
      * fresh Instance's world age always restarts at 0. currentMobs (live entity ids, ephemeral
-     * across a restart) is intentionally NOT persisted — the state machine already tolerates an
+     * across a restart) is intentionally NOT persisted, the state machine already tolerates an
      * empty currentMobs correctly (it just spawns fresh wave mobs up to totalMobsSpawned's
      * remaining budget), matching this project's established "in-flight state, acceptable
      * loss" precedent for other ephemeral things (item entities, IN_LOVE windows).
@@ -214,14 +214,14 @@ public final class TrialChambers {
     }
 
     /**
-     * Vault persistence (docs/PERSISTENCE.md) — same shape and same AnvilLoader-vs-playtest
+     * Vault persistence (docs/PERSISTENCE.md), same shape and same AnvilLoader-vs-playtest
      * reasoning as the spawner adapter above: VAULT_DEFS is persisted too, not just VaultData,
      * since an already-visited chunk restores from a real Anvil save on restart rather than
      * regenerating and re-registering. rewardedPlayers is the one field that MUST survive a
-     * restart correctly (real vanilla: exactly one unlock per player, ever — losing this would
+     * restart correctly (real vanilla: exactly one unlock per player, ever, losing this would
      * let a restart un-gate a re-roll). itemsToEject is persisted too (via
      * Persist.writeItem/readItem, same per-item helpers the chest/hopper adapters use) rather
-     * than dropped as "in-flight, acceptable loss" — unlike a mid-wave mob, an already-unlocked
+     * than dropped as "in-flight, acceptable loss", unlike a mid-wave mob, an already-unlocked
      * reward is something the player has genuinely earned, just not received the last item of
      * yet.
      */

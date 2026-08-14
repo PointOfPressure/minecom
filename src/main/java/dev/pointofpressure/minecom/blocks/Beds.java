@@ -22,7 +22,7 @@ import java.util.Set;
 
 /**
  * Beds: set the respawn point; sleeping skips to morning at night OR during a real
- * thunderstorm (BedBlock.useWithoutItem's real gate is night-time OR thundering — NOT
+ * thunderstorm (BedBlock.useWithoutItem's real gate is night-time OR thundering, NOT
  * plain rain, which this project previously (incorrectly) treated as sleep-eligible).
  * Sleeping in the Nether/End explodes the bed (real vanilla's EnvironmentAttributes.
  * BED_RULE is data-driven per dimension; approximated here as "explodes outside the
@@ -33,14 +33,14 @@ import java.util.Set;
  * <p>"Monsters nearby" sleep denial, decompile-verified against {@code ServerPlayer.
  * startSleepInBed} (26.2, freshly decompiled): a non-creative player can't sleep while a
  * {@code Monster} is within an AABB of ±8 blocks horizontally / ±5 vertically around the
- * bed's bottom-center, where "counts" is {@code Monster.isPreventingPlayerRest} — real
+ * bed's bottom-center, where "counts" is {@code Monster.isPreventingPlayerRest}, real
  * vanilla's base {@code Monster} implementation always returns true, with exactly ONE
  * override anywhere in the entity tree (confirmed by scanning the whole 26.2 server jar's
  * bytecode for overrides, not just the classes this project happens to implement):
  * {@code ZombifiedPiglin} only counts while angry at this specific player. {@link
  * #MONSTER_TYPES} is real vanilla's {@code Monster} subclass hierarchy (also confirmed by
  * walking each class file's superclass chain in the jar, not assumed from names) intersected
- * with the mobs this project actually spawns — several plausible-looking "monsters" are
+ * with the mobs this project actually spawns, several plausible-looking "monsters" are
  * real vanilla {@code Mob} subclasses, NOT {@code Monster} subclasses, and correctly do NOT
  * block sleep: ghast, hoglin, slime, magma cube/sulfur cube, phantom, shulker. Zombified
  * piglin is left out of the set entirely rather than reimplemented as "always false": this

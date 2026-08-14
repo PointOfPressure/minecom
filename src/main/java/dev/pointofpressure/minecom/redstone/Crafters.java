@@ -27,8 +27,8 @@ import java.util.function.BiConsumer;
  * Crafter (the 26.x auto-crafter). Ported from decompiled CrafterBlock /
  * CrafterBlockEntity (26.1.2): a rising redstone edge sets TRIGGERED and
  * schedules one craft attempt 4gt later; CRAFTING shows for 6gt; the result
- * ejects toward ORIENTATION.front() — merged into a container inventory if one
- * sits there, otherwise thrown as an item — then every non-empty slot shrinks
+ * ejects toward ORIENTATION.front(), merged into a container inventory if one
+ * sits there, otherwise thrown as an item, then every non-empty slot shrinks
  * by one. Comparator signal = non-empty slots + locked slots. Clicking an
  * empty slot with an empty cursor toggles its lock; locked slots refuse items.
  * No quasi-connectivity (plain hasNeighborSignal, unlike dispensers).
@@ -160,7 +160,7 @@ public final class Crafters {
         Redstone.neighborsChanged(pos); // comparators re-read the fill signal
     }
 
-    /** front() of the ORIENTATION property — the segment before the underscore. */
+    /** front() of the ORIENTATION property, the segment before the underscore. */
     private static Vec front(Block crafter) {
         String orientation = crafter.getProperty("orientation");
         String name = orientation == null ? "north" : orientation.substring(0, orientation.indexOf('_'));
@@ -238,7 +238,7 @@ public final class Crafters {
         return count;
     }
 
-    /** Containers.posKey is "x,y,z" — parse it back for dirty marking. */
+    /** Containers.posKey is "x,y,z", parse it back for dirty marking. */
     private static Point unkey(String key) {
         String[] parts = key.split(",");
         return new Vec(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));

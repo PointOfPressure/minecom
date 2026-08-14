@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * TargetBlock: real accuracy-based direct redstone signal. A projectile's hit accuracy
  * (distance from the struck face's center, on that face's own 2D plane) maps to strength
- * 1-15 via {@code max(1, ceil(15 * clamp((0.5-distance)/0.5, 0, 1)))} — a dead-center hit is
+ * 1-15 via {@code max(1, ceil(15 * clamp((0.5-distance)/0.5, 0, 1)))}, a dead-center hit is
  * 15, a grazing edge hit is 1. Real vanilla ignores hits while a previous hit's reset timer
  * is still pending (TargetBlock.updateRedstoneOutput's hasScheduledTick guard) rather than
  * refreshing/extending it; ported the same way with a tracked pending-reset set.
@@ -65,7 +65,7 @@ public final class TargetBlock {
 
     /**
      * Minestom's collision event gives only the exact (possibly boundary-exact) impact point,
-     * not the struck block's own coordinates — nudge a hair further along the projectile's
+     * not the struck block's own coordinates, nudge a hair further along the projectile's
      * travel direction before flooring so the sample lands just inside the target block
      * instead of, on some approach angles, its neighbor.
      */

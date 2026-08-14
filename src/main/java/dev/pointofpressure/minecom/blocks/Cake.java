@@ -13,7 +13,7 @@ import net.minestom.server.instance.block.Block;
  * uses for component-based foods) each time; the 7th bite removes the block entirely instead
  * of going past 6. Comparator output follows the real (7-bites)*2 formula. NOT modeled:
  * inserting a candle into a full cake to make a candle_cake (CandleCakeBlock is a separate,
- * not-yet-implemented block family — see Candle.java's own scope note).
+ * not-yet-implemented block family, see Candle.java's own scope note).
  */
 public final class Cake {
     private Cake() {}

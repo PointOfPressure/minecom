@@ -17,7 +17,7 @@ import net.minestom.server.sound.SoundEvent;
 
 /**
  * RespawnAnchorBlock: charges 0-4 with glowstone. Setting a spawn point only works where
- * {@code canSetSpawn} holds (real vanilla: the Nether's environment attribute) — anywhere
+ * {@code canSetSpawn} holds (real vanilla: the Nether's environment attribute), anywhere
  * else it explodes instead (real power 5.0, {@code ExplosionInteraction.BLOCK}). Charge is
  * only actually consumed when the anchor is later used to respawn (not when spawn is merely
  * set), hooked via PlayerRespawnEvent since Minestom's respawn point is a plain Pos with no

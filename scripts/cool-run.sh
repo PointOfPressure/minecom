@@ -2,7 +2,7 @@
 # Temp-gated runner: waits until the CPU package is below COOL_START °C before
 # launching the given command, to stop sustained back-to-back worldgen/test runs
 # from thermal-killing the session (Dell Inspiron 7548 cooling can't hold
-# repeated full-load java runs — package hits 90°C+, crit 105°C).
+# repeated full-load java runs, package hits 90°C+, crit 105°C).
 # Usage: scripts/cool-run.sh [COOL_START°C] -- <command...>
 set -u
 COOL_START=72
@@ -20,5 +20,5 @@ echo "[cool-run] package ${T}°C (gate: <${COOL_START}°C)"
 while [ "$(pkg_temp)" -ge "$COOL_START" ]; do
   sleep 20
 done
-echo "[cool-run] cooled to $(pkg_temp)°C at $(date +%H:%M:%S) — starting: $*"
+echo "[cool-run] cooled to $(pkg_temp)°C at $(date +%H:%M:%S), starting: $*"
 exec "$@"

@@ -23,9 +23,9 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The Creaking, ported from decompiled Creaking/CreakingAi (26.1.2). A
- * heart-bound protector is near-invulnerable — damage plays the 8gt flinch
- * and redirects to its heart's 100gt hurt call (blocks/CreakingHearts) —
- * and follows the Weeping Angel rule: it freezes (no movement, no melee —
+ * heart-bound protector is near-invulnerable, damage plays the 8gt flinch
+ * and redirects to its heart's 100gt hurt call (blocks/CreakingHearts) -
+ * and follows the Weeping Angel rule: it freezes (no movement, no melee -
  * MeleeAttack.create(Creaking::canMove, 40)) while a survival player within
  * follow range looks at it (0.5-tolerance cone over eye/mid/base heights +
  * line of sight; a carved-pumpkin disguise defeats the check only before

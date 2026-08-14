@@ -18,12 +18,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * The end gateway created on the main island the first time the dragon dies (the
  * vanilla "free" route to the outer End islands, no need to build one by hand).
  * Faithful port of the two decompiled pieces: EnderDragonFight.spawnNewGateway
- * (which of 20 ring slots, radius 96 / y75 — same shuffle-and-angle shape as the
+ * (which of 20 ring slots, radius 96 / y75, same shuffle-and-angle shape as the
  * ten obsidian spikes) and TheEndGatewayBlockEntity.getPortalPosition (walk out
  * along the direction vector to ~1024 blocks, find solid ground near there, land
  * on the tallest non-bedrock block). The exact vanilla algorithm walks real chunk
  * load state to detect "empty"; here the terrain is fully deterministic so the
- * search instead queries the density function directly for solidity — same
+ * search instead queries the density function directly for solidity, same
  * outcome, no bootstrapped-chunk bookkeeping needed. Player-buildable gateways and
  * the natural ones scattered on outer islands are not ported (this is the single
  * bounded exit gateway, matching the project's other bounded End features).
@@ -70,7 +70,7 @@ public final class EndGateways {
         end.setBlock(x, y + 1, z, Block.END_GATEWAY);
     }
 
-    /** Highest non-air block at (x,z) — builds a small synthetic island if the ring position is void. */
+    /** Highest non-air block at (x,z), builds a small synthetic island if the ring position is void. */
     private static int findLanding(Instance end, int x, int z) {
         for (int y = 100; y >= 20; y--) {
             if (!end.getBlock(x, y, z).isAir()) return y;

@@ -50,7 +50,7 @@ public final class Explosions {
     }
 
     /**
-     * @param exclude entity the blast never damages — vanilla exploders mark
+     * @param exclude entity the blast never damages, vanilla exploders mark
      *                themselves dead before detonating (Creeper.explodeCreeper:
      *                {@code this.dead = true; level.explode(...)}), which this
      *                models explicitly. Distinct from {@code source}: a ghast
@@ -64,7 +64,7 @@ public final class Explosions {
 
     /**
      * @param breakBlocks false = vanilla's BlockInteraction.KEEP: full entity
-     *                    damage + knockback but no block destruction — what a
+     *                    damage + knockback but no block destruction, what a
      *                    mob-caused explosion (ghast fireball) does when the
      *                    mob_griefing gamerule is off.
      */

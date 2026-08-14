@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * capped at {@link #MAX_USES}; a fully-used offer sells out (result unavailable) until the
  * villager restocks at its job site (max {@link #MAX_RESTOCKS_PER_DAY}/day,
  * {@link #RESTOCK_COOLDOWN}-tick gap), which resets uses and recalculates each offer's
- * demand — {@code demand = demand + uses - (maxUses - uses)} — bumping the emerald buy-in
+ * demand, {@code demand = demand + uses - (maxUses - uses)}, bumping the emerald buy-in
  * price of heavily-traded offers (the vanilla "demand bonus", {@code getModifiedCostCount}).
  * See {@link Villagers#restockSweep} for the job-site work trigger.
  */
@@ -56,7 +56,7 @@ public final class VillagerTrades {
         return new Offer(ItemStack.of(in1, amt1), ItemStack.of(in2, amt2), ItemStack.of(out, outAmt));
     }
 
-    // Level-1 (tier 1) trades only, decompiled from the real VillagerTrades bootstrap —
+    // Level-1 (tier 1) trades only, decompiled from the real VillagerTrades bootstrap -
     // randomized/enchanted variants (dyed leather, enchanted books/swords, tipped arrows)
     // are simplified to their plain base item, same simplification already used by the
     // pre-existing librarian/toolsmith enchanted-book/tool offers below.

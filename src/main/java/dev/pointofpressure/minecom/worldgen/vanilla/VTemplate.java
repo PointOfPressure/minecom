@@ -103,7 +103,7 @@ public final class VTemplate {
 
     /**
      * StructureTemplate.transform(pos, mirror, rotation, pivot): mirror is applied BEFORE
-     * rotation, negating the raw (pre-pivot) X coordinate — real vanilla's {@code Mirror.
+     * rotation, negating the raw (pre-pivot) X coordinate, real vanilla's {@code Mirror.
      * FRONT_BACK} case ({@code Mirror.LEFT_RIGHT} negates Z instead, but no structure in this
      * project ever draws that value, so only FRONT_BACK's X-negation is implemented here).
      * Delegates to {@link #transform} unmirrored, so every existing caller is untouched.

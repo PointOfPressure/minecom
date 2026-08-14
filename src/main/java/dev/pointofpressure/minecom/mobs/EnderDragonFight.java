@@ -15,14 +15,14 @@ import net.minestom.server.timer.TaskSchedule;
 
 /**
  * A bounded ender-dragon fight: on first entry the dragon circles the central
- * island and is healed by the end crystals atop the obsidian spikes — so players
+ * island and is healed by the end crystals atop the obsidian spikes, so players
  * must destroy the crystals before its health will fall. When it dies the exit
  * portal (bedrock frame + end portal + dragon egg) forms at the centre and drops
  * the reward XP. The full waypoint flight, breath, and charge attacks are refinements.
  *
  * <p>Respawn ritual (EnderDragonFight.tryRespawn/respawnDragon/setDragonKilled, decompile-
  * verified against 26.2): once the dragon is dead, placing four end crystals on the four
- * cardinal edges of the exit portal restarts the fight — the ritual crystals are consumed, the
+ * cardinal edges of the exit portal restarts the fight, the ritual crystals are consumed, the
  * pillar crystals regenerate (so the fresh dragon is healed again), and a new dragon spawns.
  * Only the FIRST kill drops the dragon egg and 12000 XP; every repeat kill gives 500 XP and no
  * egg. The scripted circling flight is kept for all spawns (full perch/charge phases are out of
@@ -185,7 +185,7 @@ public final class EnderDragonFight {
     }
 
     // The four cardinal edge cells of the 5x5 exit portal (offset from its centre) where the
-    // ritual crystals sit — vanilla checks {@code center.above(1).relative(dir, 3)} on its larger
+    // ritual crystals sit, vanilla checks {@code center.above(1).relative(dir, 3)} on its larger
     // podium; this project's 5x5 podium puts the crystals on the ring edges (distance 2).
     private static final int[][] RITUAL_CELLS = {{2, 0}, {-2, 0}, {0, 2}, {0, -2}};
 

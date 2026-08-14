@@ -44,7 +44,7 @@ import java.util.function.BiConsumer;
  * bone meal, flint&amp;steel, buckets, boats, shulker placement), pistons with
  * full slime/honey chains, targets, tripwire, trapped chests, copper bulbs,
  * lightning rods, crafters ({@link Crafters}) and sculk sensors
- * ({@link Vibrations}) — including quasi-connectivity: pistons/dispensers/
+ * ({@link Vibrations}), including quasi-connectivity: pistons/dispensers/
  * droppers also accept power at the block above them and only re-check on a
  * block update (BUD behavior emerges).
  */
@@ -58,7 +58,7 @@ public final class Redstone {
     private static Instance instance;
     private static volatile long tickCount;
     private static final Set<Long> dirty = ConcurrentHashMap.newKeySet();
-    /** Depth-2 updates: QC components (pistons/dispensers/droppers) ignore these — BUD semantics. */
+    /** Depth-2 updates: QC components (pistons/dispensers/droppers) ignore these, BUD semantics. */
     private static final Set<Long> dirtySoft = ConcurrentHashMap.newKeySet();
     private static final Map<Long, List<Runnable>> scheduled = new ConcurrentHashMap<>();
     private static final Set<Long> platePositions = ConcurrentHashMap.newKeySet();
@@ -118,7 +118,7 @@ public final class Redstone {
                         dev.pointofpressure.minecom.data.Items.damageItem(e.getPlayer(), e.getItemStack(), 1));
             } else {
                 // FlintAndSteelItem.useOn: a valid obsidian frame around the clicked face takes
-                // priority (PortalShape.createPortalBlocks) — only falls through to lighting the
+                // priority (PortalShape.createPortalBlocks), only falls through to lighting the
                 // bare air space, same as the dispenser path above, feeding FireSpread's own
                 // scheduled-tick propagation, when no portal shape is found there.
                 var dir = e.getBlockFace().toDirection();
@@ -276,7 +276,7 @@ public final class Redstone {
             case "trapped_chest" -> {
                 // TrappedChestBlock.isSignalSource/getSignal: unlike a plain chest (not a
                 // signal source at all), a trapped chest powers redstone in every direction
-                // equal to its current player-viewer count, clamped 0-15 — no comparator needed.
+                // equal to its current player-viewer count, clamped 0-15, no comparator needed.
                 Inventory inv = Containers.CHESTS.get(Containers.posKey(sourcePos));
                 return inv == null ? 0 : Math.min(15, inv.getViewers().size());
             }
@@ -303,7 +303,7 @@ public final class Redstone {
         int max = 0;
         for (Vec d : ALL) {
             Point np = pos.add(d);
-            // same unloaded-chunk guard as activated()/blockPowered() below — a neighbor
+            // same unloaded-chunk guard as activated()/blockPowered() below, a neighbor
             // outside anything ever loaded carries no power, exactly like real vanilla
             // would find nothing there (see docs/AUDIT.md's Portals.tryLight precedent).
             if (!instance.isChunkLoaded(np.blockX() >> 4, np.blockZ() >> 4)) continue;
@@ -470,7 +470,7 @@ public final class Redstone {
             Point side = at.add(h[0], 0, h[1]);
             // `side` can cross into a chunk nothing has ever loaded (a bench bot swarm's
             // small wander no longer has the room a real player's gradual exploration
-            // gives it — see BenchSetup.forceloadSquare's class comment); the vertical
+            // gives it, see BenchSetup.forceloadSquare's class comment); the vertical
             // add()s below stay in `side`'s own chunk column, so this one guard covers them.
             if (!instance.isChunkLoaded(side.blockX() >> 4, side.blockZ() >> 4)) continue;
             Block sideBlock = instance.getBlock(side);
@@ -536,7 +536,7 @@ public final class Redstone {
 
     private static void evaluate(Point pos, Set<Long> wiresDone, boolean soft) {
         // neighborsChanged queues a position's neighbors unconditionally (its own chunk-loaded
-        // check only gates the observer-pulse look-ahead, not the dirty/dirtySoft add) — a
+        // check only gates the observer-pulse look-ahead, not the dirty/dirtySoft add), a
         // position from another instance entirely (Explosions.explode and friends don't check
         // which instance they're running in before calling this) or genuinely out past the
         // loaded radius would otherwise NPE inside instance.getBlock and PERMANENTLY kill this
@@ -818,8 +818,8 @@ public final class Redstone {
 
     /**
      * ItemFrame.getAnalogOutput (decompile-verified): a comparator can read an item frame
-     * entity sitting in its input cell the same way it reads a container — 0 empty, otherwise
-     * rotation%8+1 — even though the frame isn't a block at all. Returns null if no item frame
+     * entity sitting in its input cell the same way it reads a container, 0 empty, otherwise
+     * rotation%8+1, even though the frame isn't a block at all. Returns null if no item frame
      * occupies that exact cell, so the caller can fall through to normal block-based reading.
      */
     private static Integer itemFrameSignal(Point pos) {
@@ -852,7 +852,7 @@ public final class Redstone {
             inv = Hoppers.HOPPERS.get(Containers.posKey(pos));
         } else if (key.equals("brewing_stand")) {
             // BrewingStandBlock.getAnalogOutputSignal: delegates straight to
-            // AbstractContainerMenu.getRedstoneSignalFromBlockEntity — the exact same
+            // AbstractContainerMenu.getRedstoneSignalFromBlockEntity, the exact same
             // generic slot-fill-fraction formula as chest, not something brew-progress-based.
             var stand = dev.pointofpressure.minecom.blocks.Brewing.STANDS.get(Containers.posKey(pos));
             if (stand != null) inv = stand.inv;
@@ -1057,7 +1057,7 @@ public final class Redstone {
             }
             return; // nothing shearable: fizzle without consuming
         } else if (!dropper && mat == Material.FIREWORK_ROCKET) {
-            // cosmetic flight only — no explosion/boost model (AUDIT)
+            // cosmetic flight only, no explosion/boost model (AUDIT)
             var rocket = new net.minestom.server.entity.Entity(EntityType.FIREWORK_ROCKET);
             rocket.setInstance(instance, spawnAt);
             rocket.setVelocity(facing.mul(10).add(0, 4, 0));
@@ -1123,9 +1123,9 @@ public final class Redstone {
             Block target = instance.getBlock(front);
             String tk = target.key().value();
             if (target.isAir() && dev.pointofpressure.minecom.blocks.Portals.tryLight(instance, front, "x")) {
-                // portal shape found and lit — no fire block to place
+                // portal shape found and lit, no fire block to place
             } else if (target.isAir() && dev.pointofpressure.minecom.blocks.Portals.tryLight(instance, front, "z")) {
-                // portal shape found and lit — no fire block to place
+                // portal shape found and lit, no fire block to place
             } else if (target.isAir()) {
                 instance.setBlock(front, Block.FIRE);
                 dev.pointofpressure.minecom.blocks.FireSpread.track(front);
@@ -1276,7 +1276,7 @@ public final class Redstone {
             if (bk.endsWith("weighted_pressure_plate")) {
                 // WeightedPressurePlateBlock.getSignalStrength: count ALL entities on the
                 // plate, signal = ceil(min(count,maxWeight)/maxWeight * 15). Gold ("light")
-                // maxWeight 15, iron ("heavy") 150 — from the block registry definitions.
+                // maxWeight 15, iron ("heavy") 150, from the block registry definitions.
                 int maxWeight = bk.startsWith("light") ? 15 : 150;
                 long count = instance.getEntities().stream().filter(entity -> {
                     if (entity.isRemoved()) return false;
@@ -1429,7 +1429,7 @@ public final class Redstone {
     /**
      * TripWireHookBlock.calculateState: scan up to 41 blocks along FACING; a run of unbroken,
      * undisarmed tripwire blocks ending in a hook facing back (and at least 1 wire block
-     * between them — adjacent hooks never attach) makes both ends ATTACHED. POWERED follows
+     * between them, adjacent hooks never attach) makes both ends ATTACHED. POWERED follows
      * whether any entity currently overlaps any connected wire block.
      */
     private static void recomputeTripwireHook(Point hookPos) {
@@ -1484,7 +1484,7 @@ public final class Redstone {
 
     // ------------------------------------------------------------------ util
 
-    /** Total reorder-at-collision fires in the piston resolver — for tests, which
+    /** Total reorder-at-collision fires in the piston resolver, for tests, which
      *  otherwise can't tell from final layouts whether a rig reached that path. */
     public static int pistonReorderFires() {
         return Pistons.REORDER_FIRES.get();

@@ -1,10 +1,10 @@
 """Shared plumbing for the P0 benchmark harness (MASTERPLAN §4).
 
 Server launchers, the /metrics scraper, a coarse packet-bytes-out proxy, and
-the bot swarm driver — imported by run_scenario.py, not run directly.
+the bot swarm driver, imported by run_scenario.py, not run directly.
 
 minecom has no console (see docs/HANDOFF.md's 2026-07-15 rust-mc-bot
-escalation entry — that's about the bot swarm, not this) so it's driven via
+escalation entry, that's about the bot swarm, not this) so it's driven via
 its own /metrics endpoint (bench/Metrics.java); vanilla/Paper have a real
 console, reused from scripts/vanilla_oracle.Server (its `query_gametime()`
 is the cross-server TPS probe for servers with no /metrics of their own).
@@ -33,7 +33,7 @@ RUST_BOT = BENCH_DIR / "rust-mc-bot" / "target" / "release" / "rust-mc-bot"
 # pregen radii are sized against below.
 BENCH_CHUNK_VIEW_DISTANCE = 4
 # Minestom's per-player inbound packet queue (default capacity 1,000, drained
-# at most 50/tick — net.minestom.server.entity.Player.addPacketToQueue/
+# at most 50/tick, net.minestom.server.entity.Player.addPacketToQueue/
 # interpretPacketQueue) kicks a connection with "Too Many Packets" the instant
 # it fills, which is exactly what happens on this laptop: a tick-thread stall
 # from HDD-bound chunk I/O pauses draining while a bot's steady ~2 packets/
@@ -41,12 +41,12 @@ BENCH_CHUNK_VIEW_DISTANCE = 4
 # few seconds is enough to back up 1,000 queued packets from even a handful of
 # bots. Root-caused via the exact "Too Many Packets" kick reason (not a
 # keep-alive timeout as first suspected) after ruling out every other
-# explanation this session (see docs/HANDOFF.md) — a much bigger queue just
+# explanation this session (see docs/HANDOFF.md), a much bigger queue just
 # gives this specific hardware profile the slack production-grade disks don't
 # need.
 BENCH_PACKET_QUEUE_SIZE = 20000
 # PaperMC 26.2 build 60 (fill.papermc.io), downloaded 2026-07-15 for the P0
-# baseline — self-contained jar, not part of this repo (like ~/mc-26.2).
+# baseline, self-contained jar, not part of this repo (like ~/mc-26.2).
 PAPER_JAR = Path.home() / "paper-26.2" / "paper-26.2-60.jar"
 
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -60,7 +60,7 @@ def git_commit():
 
 def hardware_fingerprint():
     """MASTERPLAN §11.1: the laptop is the reproducible low-end datapoint, not
-    the headline — every result JSON carries this so nobody mistakes one for
+    the headline, every result JSON carries this so nobody mistakes one for
     the other. A Threadripper run (owner has one, not reachable from this
     sandbox) gets the same fingerprint shape when it happens."""
     cpu_model = None
@@ -92,7 +92,7 @@ def hardware_fingerprint():
 
 def scrape_metrics(port, timeout=5):
     """GET /metrics (bench/Metrics.java), parse Prometheus text exposition
-    into {metric_with_labels: float}. Minimal parser — no histogram bucket
+    into {metric_with_labels: float}. Minimal parser, no histogram bucket
     math needed since Metrics.java already emits pre-computed quantiles."""
     url = f"http://127.0.0.1:{port}/metrics"
     with urllib.request.urlopen(url, timeout=timeout) as r:
@@ -124,7 +124,7 @@ def proc_io_bytes(pid):
     write-syscall byte count from /proc/<pid>/io. A real per-connection
     packet-level counter needs Netty-layer instrumentation, which is P1's
     per-system tick pipeline territory (MASTERPLAN §4 P1 item 1), not P0's
-    coarse pass — this is the honest OS-level stand-in, and world saves
+    coarse pass, this is the honest OS-level stand-in, and world saves
     (the other source of write() calls) only happen at shutdown, outside
     the measurement window."""
     try:
@@ -178,10 +178,10 @@ class LogTailProcess:
                     if needle in line:
                         return line
                 if self.proc.poll() is not None:
-                    raise RuntimeError(f"process exited before {needle!r} appeared — see {self.log_path}")
+                    raise RuntimeError(f"process exited before {needle!r} appeared, see {self.log_path}")
                 remaining = deadline - time.time()
                 if remaining <= 0:
-                    raise RuntimeError(f"timeout waiting for {needle!r} — see {self.log_path}")
+                    raise RuntimeError(f"timeout waiting for {needle!r}, see {self.log_path}")
                 self._cond.wait(min(remaining, 1.0))
 
     def stop(self, timeout=60):
@@ -205,7 +205,7 @@ def launch_minecom(workdir, log_path, extra_env=None, metrics_port=9225, game_po
     Bench scenario setup is entirely env-gated (bench/BenchSetup.java) so a
     plain launch with no MINECOM_BENCH_* vars behaves like production."""
     if not MINECOM_JAR.exists():
-        raise RuntimeError(f"{MINECOM_JAR} missing — run mvn -q package -DskipTests first")
+        raise RuntimeError(f"{MINECOM_JAR} missing, run mvn -q package -DskipTests first")
     env = os.environ.copy()
     env["MINECOM_METRICS_PORT"] = str(metrics_port)
     if extra_env:
@@ -222,7 +222,7 @@ def launch_minecom(workdir, log_path, extra_env=None, metrics_port=9225, game_po
     proc = LogTailProcess(["java", *jvm_flags, "-jar", str(MINECOM_JAR)], workdir, log_path, env=env)
     proc.start()
     proc.wait_for("Minecom started on", timeout=120)
-    # the server log line lands before Metrics.register finishes binding —
+    # the server log line lands before Metrics.register finishes binding -
     # poll the endpoint itself rather than trusting a fixed sleep
     deadline = time.time() + 30
     while not metrics_reachable(metrics_port):
@@ -240,7 +240,7 @@ class BotSwarm:
 
     def __init__(self, addr, log_dir):
         if not RUST_BOT.exists():
-            raise RuntimeError(f"{RUST_BOT} missing — cargo build --release in scripts/bench/rust-mc-bot first")
+            raise RuntimeError(f"{RUST_BOT} missing, cargo build --release in scripts/bench/rust-mc-bot first")
         self.addr = addr
         self.log_dir = Path(log_dir)
         self.log_dir.mkdir(parents=True, exist_ok=True)
@@ -274,7 +274,7 @@ def wait_for_players(metrics_port, target, hold_seconds, timeout):
     """The harness's own sanity gate (MASTERPLAN §4 rule: 'a bot swarm that
     connects 0 bots must fail loudly, not report 20 TPS on an empty
     server'). Requires players_online to reach `target` AND hold there for
-    `hold_seconds` before the scenario is trusted — raises RuntimeError
+    `hold_seconds` before the scenario is trusted, raises RuntimeError
     (caller treats as a hard failure, never a silent partial result) if it
     doesn't. See docs/HANDOFF.md's 2026-07-15 entry: this is currently
     EXPECTED to fail for any bot-driven scenario until that's fixed."""
@@ -299,13 +299,13 @@ def wait_for_players(metrics_port, target, hold_seconds, timeout):
     raise RuntimeError(
         f"bot swarm sanity check failed: players_online never reached {target} and held for "
         f"{hold_seconds}s within {timeout}s (last observed: {last}). Not reporting scenario "
-        f"numbers from an unverified server population — see docs/HANDOFF.md's rust-mc-bot "
+        f"numbers from an unverified server population, see docs/HANDOFF.md's rust-mc-bot "
         f"escalation entry (2026-07-15) if this is the known keep-alive drop.")
 
 
 def join_paced(swarm, target, batch_size, gap_seconds, metrics_port, hold_seconds, timeout):
     """Join `target` bots in batches of `batch_size` with `gap_seconds` between
-    each (MASTERPLAN §4 P0 harness ergonomics — a single mass-connect burst is
+    each (MASTERPLAN §4 P0 harness ergonomics, a single mass-connect burst is
     exactly the cold-join stall docs/HANDOFF.md's 2026-07-15 entry measured:
     this laptop's chunk pipeline can't stream N players' worth of chunks in
     parallel fast enough to beat the keep-alive kick). Batching gives the

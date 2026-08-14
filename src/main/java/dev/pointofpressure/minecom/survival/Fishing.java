@@ -126,13 +126,13 @@ public final class Fishing {
      * is a water source block with no collision shape; any mix within a layer, or any
      * non-water/non-air block, makes that layer INVALID and fails the whole check
      * immediately. The valid sequence is INSIDE layers first, optionally transitioning
-     * to ABOVE layers once (never back to INSIDE) — i.e. clear water with clear air
+     * to ABOVE layers once (never back to INSIDE), i.e. clear water with clear air
      * above it, gated on ALL four layers agreeing. Real vanilla also requires the
      * water be a source (not flowing); this project's water blocks track that via the
      * same "level" property Fluids.java's own flow engine uses (absent/0 = source).
      * Only the treasure pool of the real fishing loot table is gated on this
      * (data/minecraft/loot_table/gameplay/fishing.json's is_open_water predicate,
-     * which the generic LootTables condition evaluator now reads off this flag) —
+     * which the generic LootTables condition evaluator now reads off this flag) -
      * previously that predicate was silently ignored, so treasure could drop from any
      * fishable puddle, not just real open water.
      */

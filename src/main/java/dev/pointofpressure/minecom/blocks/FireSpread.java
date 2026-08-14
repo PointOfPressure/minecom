@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * FireBlock's own tick (decompile-verified, 26.1.2) — deliberately NOT wired into
+ * FireBlock's own tick (decompile-verified, 26.1.2), deliberately NOT wired into
  * RandomTicks.java's chunk-sampled engine: real fire doesn't use a random tick at all, it
  * self-reschedules a SCHEDULED tick every 30+rand(10) ticks per block
  * (FireBlock.onPlace/getFireTickDelay), the same "tracked position + shared periodic
@@ -25,19 +25,19 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * Per tick: extinguish if unsupported, extinguish in nearby rain (unless the block below
  * is "infiniburn", i.e. netherrack/magma), otherwise age up (0-15, biases toward staying
- * put), burn out the 6 cardinal/vertical neighbors on their own odds (checkBurnOut — can
+ * put), burn out the 6 cardinal/vertical neighbors on their own odds (checkBurnOut, can
  * remove the neighbor block entirely, replacing it with fire, or prime TNT), then roll a
  * spread attempt across a 3x3x6 volume above/around, each candidate air block weighted by
  * the nearest flammable neighbor's igniteOdds, divided by (age+30) and difficulty-boosted.
- * Rain gates the spread half too (not the burnout half — matches decompiled order).
+ * Rain gates the spread half too (not the burnout half, matches decompiled order).
  *
  * Not modeled: EnvironmentAttributes.INCREASED_FIRE_BURNOUT (a per-dimension attribute
- * this project's environment-attribute system doesn't expose yet — treated as always off,
+ * this project's environment-attribute system doesn't expose yet, treated as always off,
  * same "no gamerule store" class of simplification as SPREAD_VINES/doFireTick elsewhere),
  * isFaceSturdy's exact per-shape solidity (approximated as Block.isSolid(), the same
  * coarse-solidity pattern used throughout this file's siblings), and the nether/end
  * infiniburn tag (this project's fire mostly matters in the overworld, so only the
- * overworld's netherrack/magma_block pair is modeled — AUDIT.md).
+ * overworld's netherrack/magma_block pair is modeled, AUDIT.md).
  */
 public final class FireSpread {
     private FireSpread() {}
@@ -107,7 +107,7 @@ public final class FireSpread {
     }
 
     /**
-     * Fire's own scheduled-tick countdown survives a restart too (docs/PERSISTENCE.md) — the
+     * Fire's own scheduled-tick countdown survives a restart too (docs/PERSISTENCE.md), the
      * block itself was already persisted as part of chunk data regardless, but without this a
      * restart would silently stop spreading/aging/burning-out for every fire that was
      * mid-countdown, indistinguishable from the block just sitting inert.
@@ -170,15 +170,15 @@ public final class FireSpread {
     /**
      * Playtest hook: force ONE spread attempt from {@code firePos} onto {@code candidate}, as if
      * the per-tick RNG roll ({@code rng.nextInt(rate) <= odds} in {@link #tickFire}) had
-     * succeeded — every other real gate still applies untouched (candidate must be air with a
+     * succeeded, every other real gate still applies untouched (candidate must be air with a
      * positive {@link #igniteOddsAround}, and not near rain). The roll itself is one Bernoulli
      * trial with single-digit-percent odds per real tick (age-dependent, ~0.7% for a lone
      * two-away neighbor), so a forced-tick loop bounded at any fixed iteration count is still a
-     * race that can fail extremely rarely — this isolates the deterministic detection+placement
+     * race that can fail extremely rarely, this isolates the deterministic detection+placement
      * logic the check actually exists to catch a regression in (a near-but-not-touching
      * flammable neighbor must be found and ignited) from FireBlock's inherently probabilistic
      * timing, matching CONVENTIONS.md's "state gate, not a timing window" rule. Returns false if
-     * the candidate isn't currently spread-eligible (no positive ignite odds, or rained out) —
+     * the candidate isn't currently spread-eligible (no positive ignite odds, or rained out) -
      * true only after actually placing the fire.
      */
     public static boolean forceSpreadForTest(Point firePos, Point candidate) {

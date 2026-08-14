@@ -32,8 +32,8 @@ import java.util.function.BiConsumer;
 /**
  * Lectern: real page-count-driven comparator output (LecternBlockEntity.getRedstoneSignal),
  * a book placed via right-click (LECTERN_BOOKS tag: written_book/writable_book), and a real
- * paged menu (LecternMenu's button IDs — 1=prev page, 2=next page, 3=take book, 100+=jump to
- * page — Minestom exposes the same button-click packet via InventoryButtonClickEvent). Page
+ * paged menu (LecternMenu's button IDs, 1=prev page, 2=next page, 3=take book, 100+=jump to
+ * page, Minestom exposes the same button-click packet via InventoryButtonClickEvent). Page
  * changes pulse POWERED for 2 ticks (LecternBlock.signalPageChange), matching the real
  * redstone-pulse-on-page-turn mechanic.
  */

@@ -22,7 +22,7 @@ import java.util.TreeSet;
  * WorldgenRandom), the FeatureSorter global feature ordering, the placement
  * modifier pipeline (depth-first like vanilla's lazy streams), and exact ports
  * of the mineral features: ore, disk, spring. Unimplemented feature types are
- * skipped — safe, because every feature draws from its own setFeatureSeed
+ * skipped, safe, because every feature draws from its own setFeatureSeed
  * random, so skipping one never shifts another's randomness.
  */
 public final class VFeature {
@@ -355,10 +355,10 @@ public final class VFeature {
      * Sculk generation is ON by default since 2026-07-20: with the decompile-verified
      * charge-cursor predicates (VSculk, vs SculkSpreader ground truth) and sculk_vein
      * routed through the faithful multiface port, sculk-ON measures ABOVE sculk-OFF at
-     * r18 (99.396014% vs 99.393668%, seed 20260708) — the up-only ratchet rule flips
+     * r18 (99.396014% vs 99.393668%, seed 20260708), the up-only ratchet rule flips
      * the gate. Residual sculk churn (~64k over / ~54k under at r18) is the cursor's
      * world-interaction reading a non-vanilla substrate from the feature canvas
-     * (structures/cross-chunk state) — see HANDOFF; that pass may lift this further.
+     * (structures/cross-chunk state), see HANDOFF; that pass may lift this further.
      * Disable diagnostically with -Dminecom.sculk=false.
      */
     static final boolean SCULK_ENABLED = !"false".equals(System.getProperty("minecom.sculk"));
@@ -497,10 +497,10 @@ public final class VFeature {
     // ------------------------------------------------------------------ vegetation_patch
 
     /**
-     * VegetationPatchFeature.place (floor/ceiling ground patches with vegetation on top — moss
+     * VegetationPatchFeature.place (floor/ceiling ground patches with vegetation on top, moss
      * patches, drip-leaf clay pools' non-waterlogged variant would need the waterlogged subclass,
      * unported). Real vanilla's HashSet<BlockPos> iteration order for distributeVegetation matters
-     * for RNG-consumption order — reuses VTree.Pos's exact BlockPos.hashCode port for this.
+     * for RNG-consumption order, reuses VTree.Pos's exact BlockPos.hashCode port for this.
      */
     private void placeVegetationPatch(Canvas canvas, JsonObject config, XWorldgenRandom random, int ox, int oy, int oz) {
         Set<String> replaceable = tag(config.get("replaceable").getAsString());
@@ -613,17 +613,17 @@ public final class VFeature {
     /**
      * MonsterRoomFeature.place (decompile-verified against 26.2, cached at
      * vanilla-src/net/minecraft/world/level/levelgen/feature/MonsterRoomFeature.java): the
-     * classic "dungeon" — a small cobble/mossy-cobblestone room carved from existing solid
+     * classic "dungeon", a small cobble/mossy-cobblestone room carved from existing solid
      * terrain, validity-gated on a real air-pocket count (1-5 side openings at floor level, AND
-     * a solid floor at dy=-1 and ceiling at dy=4 across the whole footprint — no partial rooms),
+     * a solid floor at dy=-1 and ceiling at dy=4 across the whole footprint, no partial rooms),
      * 0-2 loot chests (facing chosen via {@link #mrReorientChest}, ported from
      * StructurePiece.reorient, decompile-verified at
      * vanilla-src/net/minecraft/world/level/levelgen/structure/StructurePiece.java), and a
      * center spawner rolled uniformly from {skeleton, zombie, zombie, spider} (the doubled
-     * zombie entry is real vanilla, not a bug — {@code Util.getRandom} on a 4-element array with
+     * zombie entry is real vanilla, not a bug, {@code Util.getRandom} on a 4-element array with
      * two zombie slots, i.e. zombie 50% / skeleton 25% / spider 25%). Placement (count/height
      * range) comes from the already-bundled {@code minecraft:monster_room} /
-     * {@code minecraft:monster_room_deep} placed features (placed_features.json) — no new
+     * {@code minecraft:monster_room_deep} placed features (placed_features.json), no new
      * worldgen data was needed, only this feature-type handler.
      */
     private boolean placeMonsterRoom(Canvas canvas, XWorldgenRandom random, int ox, int oy, int oz) {
@@ -658,7 +658,7 @@ public final class VFeature {
                     boolean edge = dx == minX || dy == -1 || dz == minZ || dx == maxX || dy == 4 || dz == maxZ;
                     if (edge) {
                         if (wy >= MIN_Y && !mrSolid(canvas, wx, wy - 1, wz)) {
-                            canvas.set(wx, wy, wz, Block.CAVE_AIR); // unconditional — matches real level.setBlock, not safeSetBlock
+                            canvas.set(wx, wy, wz, Block.CAVE_AIR); // unconditional, matches real level.setBlock, not safeSetBlock
                         } else if (wallState != null && wallState.isSolid() && !mrIsChest(wallState)) {
                             if (dy == -1 && random.nextInt(4) != 0) {
                                 mrSafeSet(canvas, wx, wy, wz, Block.MOSSY_COBBLESTONE, cannotReplace);
@@ -747,11 +747,11 @@ public final class VFeature {
     }
 
     /** StructurePiece.reorient (decompile-verified): face the chest away from its single
-     *  occluding (isSolidRender-equivalent — Minestom's registry().occludes()) horizontal
+     *  occluding (isSolidRender-equivalent, Minestom's registry().occludes()) horizontal
      *  neighbor; with zero or 2+ occluding neighbors, or any neighbor already a chest (returned
      *  unmodified, default north-facing), probe a fixed north/opposite/clockwise/opposite
      *  sequence instead. isSolidRender is deliberately distinct from the plain isSolid() used by
-     *  the wallCount check above — both ported faithfully, not merged. */
+     *  the wallCount check above, both ported faithfully, not merged. */
     private Block mrReorientChest(Canvas canvas, int x, int y, int z) {
         Block chest = Block.CHEST;
         VTemplate.Dir solidNeighbor = null;
@@ -927,7 +927,7 @@ public final class VFeature {
         JsonObject target = config.getAsJsonObject("target");
         JsonObject provider = config.getAsJsonObject("state_provider");
 
-        // BlockPos.betweenClosed iterates x, then z (then y — constant here)
+        // BlockPos.betweenClosed iterates x, then z (then y, constant here)
         for (int z = oz - r; z <= oz + r; z++) {
             for (int x = ox - r; x <= ox + r; x++) {
                 int xd = x - ox, zd = z - oz;
@@ -1044,7 +1044,7 @@ public final class VFeature {
         JsonObject blocks = config.getAsJsonObject("blocks");
         JsonObject layers = config.getAsJsonObject("layers");
         JsonObject crack = config.getAsJsonObject("crack");
-        // GeodeConfiguration/GeodeLayerSettings/GeodeCrackSettings codec defaults —
+        // GeodeConfiguration/GeodeLayerSettings/GeodeCrackSettings codec defaults -
         // 26.2 omits default-valued fields from the serialized data
         int minGenOffset = optInt(config, "min_gen_offset", -16);
         int maxGenOffset = optInt(config, "max_gen_offset", 16);

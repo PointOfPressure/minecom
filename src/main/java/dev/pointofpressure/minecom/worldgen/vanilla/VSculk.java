@@ -188,7 +188,7 @@ public final class VSculk {
                 if (cursor.isPosUnreasonable(ox, oy, oz)) continue;
                 cursor.update(level, ox, oy, oz, random, spreadVeins);
                 if (cursor.charge <= 0) {
-                    // levelEvent 3006 — cosmetic
+                    // levelEvent 3006, cosmetic
                 } else {
                     long key = key(cursor.x, cursor.y, cursor.z);
                     Cursor existing = mergeable.get(key);
@@ -339,7 +339,7 @@ public final class VSculk {
         boolean okAbove = isAir(above) || is(above, Block.WATER);
         if (!okAbove) return false;
         // SculkBlock.canPlaceGrowth: box = betweenClosed(pos.offset(-4,0,-4), pos.offset(4,2,4)),
-        // i.e. Y spans the charge pos itself (y+0) through y+2 — NOT the placement pos (y+1).
+        // i.e. Y spans the charge pos itself (y+0) through y+2, NOT the placement pos (y+1).
         // The prior y+1..y+3 range miscounts nearby sensors/shriekers, which flips canPlaceGrowth
         // and thus the growth(1-2 draws)/decay(1 draw) branch, desyncing the RNG stream.
         int growth = 0;
@@ -365,7 +365,7 @@ public final class VSculk {
     }
 
     private static boolean closerThan(int x, int y, int z, int ox, int oy, int oz, int r) {
-        // Vec3i.closerThan(pos, distance) == distSqr(pos) < Mth.square(distance) — STRICT <, euclidean.
+        // Vec3i.closerThan(pos, distance) == distSqr(pos) < Mth.square(distance), STRICT <, euclidean.
         // With noGrowthRadius==1 this is true ONLY at the exact origin (distSqr==0), never for the 6
         // face-neighbours (distSqr==1). The prior `<=` wrongly flagged neighbours as close-to-catalyst,
         // which flips the growth/decay branch and desyncs the RNG stream (a spurious nextInt(11) draw).
@@ -657,8 +657,8 @@ public final class VSculk {
      * MultifaceGrowthFeature.place, generalized to any MultifaceBlock (glow_lichen, sculk_vein).
      * Real vanilla precomputes a fixed direction list once
      * from can_place_on_floor/ceiling/wall (UP if ceiling, DOWN if floor, then the horizontal
-     * plane [N,S,W,E] if wall — {@code MultifaceGrowthConfiguration}'s constructor order) and
-     * shuffles THAT filtered list — not all 6 directions filtered during iteration — which
+     * plane [N,S,W,E] if wall, {@code MultifaceGrowthConfiguration}'s constructor order) and
+     * shuffles THAT filtered list, not all 6 directions filtered during iteration, which
      * consumes a different number of RNG draws, so the pre-filter order matters for bit-exactness.
      */
     public static boolean placeMultifaceGrowth(World level, Block base, int ox, int oy, int oz, XWorldgenRandom random,
@@ -791,7 +791,7 @@ public final class VSculk {
         return f;
     }
 
-    /** Any MultifaceBlock with the given face booleans (+waterlogged) — identical property shape across block types. */
+    /** Any MultifaceBlock with the given face booleans (+waterlogged), identical property shape across block types. */
     private static Block multifaceState(Block base, boolean[] faces, boolean waterlogged) {
         Map<String, String> props = new HashMap<>();
         for (Dir d : DIRECTIONS) props.put(d.name().toLowerCase(), faces[d.ordinal()] ? "true" : "false");

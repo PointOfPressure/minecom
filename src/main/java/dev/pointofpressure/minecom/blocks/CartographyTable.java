@@ -22,16 +22,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * map, slot 2 previews the result of whichever combination is present:
  *
  * <ul>
- * <li><b>map + paper</b>: {@link Maps#tryCartographyZoom} — zoom out one scale level (capped,
+ * <li><b>map + paper</b>: {@link Maps#tryCartographyZoom}, zoom out one scale level (capped,
  * not locked).
- * <li><b>map + glass pane</b>: {@link Maps#tryLock} — locks the map's saved data in place.
- * <li><b>map + another filled map</b>: {@link Maps#tryClone} — a plain 2-count clone sharing
+ * <li><b>map + glass pane</b>: {@link Maps#tryLock}, locks the map's saved data in place.
+ * <li><b>map + another filled map</b>: {@link Maps#tryClone}, a plain 2-count clone sharing
  * the same saved-data id.
  * </ul>
  *
  * Taking the result always consumes exactly 1 from BOTH input slots regardless of which branch
  * fired (CartographyTableMenu's result slot {@code onTake}: {@code slots.get(0).remove(1)} then
- * {@code slots.get(1).remove(1)} unconditionally) — unlike the grindstone/stonecutter's
+ * {@code slots.get(1).remove(1)} unconditionally), unlike the grindstone/stonecutter's
  * single-input consumption. Deliberate simplification, matching Grindstone.java/Anvils.java's
  * own documented scope: {@code Slot.mayPlace} item-type gating on slots 0/1 isn't enforced
  * (an invalid item just fails to produce {@code compute}'s branches and sits inert, same

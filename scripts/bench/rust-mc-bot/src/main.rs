@@ -54,7 +54,7 @@ fn main() -> io::Result<()> {
     let arg3 = args.get(3);
     // name_offset (arg4): lets a caller run multiple invocations against the same
     // server without Bot_0.. username/offline-UUID collisions kicking the earlier
-    // batch — vendored addition for the P0 benchmark harness's ramp mode
+    // batch, vendored addition for the P0 benchmark harness's ramp mode
     // (scripts/bench/run_scenario.py launches successive batches to find max bots
     // before sub-20 TPS). Not in upstream; see VENDOR.md.
     let arg4 = args.get(4);
@@ -153,7 +153,7 @@ pub struct Bot {
     pub z: f64,
     // wander anchor + hover ceiling, set on the first position sync: bots
     // have no physics, so they climb to anchor_y+HOVER_HEIGHT (legal with
-    // allow-flight=true) and wander within WANDER_RADIUS of the anchor —
+    // allow-flight=true) and wander within WANDER_RADIUS of the anchor -
     // no terrain collisions ("moved wrongly"), no fly-kick, no cold chunks
     pub anchor_x: f64,
     pub anchor_y: f64,

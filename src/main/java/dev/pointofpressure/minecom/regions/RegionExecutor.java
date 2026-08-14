@@ -1,7 +1,7 @@
 package dev.pointofpressure.minecom.regions;
 
 /**
- * The single-threaded executor a region ticks on — the ownership-thread
+ * The single-threaded executor a region ticks on, the ownership-thread
  * abstraction of the P2 multi-core design (docs/MULTICORE.md §1.1). Every
  * region owns exactly one executor, and all of that region's state is mutated
  * only from work run through it: this is the "single-threaded island" the
@@ -11,7 +11,7 @@ package dev.pointofpressure.minecom.regions;
  * (the Minestom tick thread). That is the region=world degenerate case: one
  * region, ticking on the server's own tick thread, with zero threading change
  * versus today (MULTICORE.md §5.2). M2 adds a worker-pool-backed executor
- * behind this same interface — the A/B switch the migration path is built on
+ * behind this same interface, the A/B switch the migration path is built on
  * (introducing that real executor is the CONVENTIONS §6 ExecutorService that
  * HANDOFF.md's P2 entry pre-authorizes).
  */

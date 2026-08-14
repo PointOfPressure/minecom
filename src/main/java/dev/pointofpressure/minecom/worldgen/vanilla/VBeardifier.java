@@ -7,7 +7,7 @@ import java.util.List;
  * structure pieces and jigsaw junctions, driven by each structure's {@code terrain_adaptation}
  * (beard_box/beard_thin/encapsulate/bury). Evaluated as part of the "beardifier" node in the
  * final_density graph, so structures physically reshape the terrain around them (not just place
- * blocks on top of it) — e.g. ancient_city's large carved caverns.
+ * blocks on top of it), e.g. ancient_city's large carved caverns.
  */
 public final class VBeardifier {
     public enum Adjustment { NONE, BURY, BEARD_THIN, BEARD_BOX, ENCAPSULATE }
@@ -101,7 +101,7 @@ public final class VBeardifier {
         return Math.pow(Math.E, -distanceSqr / 16.0);
     }
 
-    /** Mth.fastInvSqrt: the quake-style bit-hack inverse sqrt vanilla uses here (not plain 1/sqrt — deliberately imprecise, affects boundary blocks). */
+    /** Mth.fastInvSqrt: the quake-style bit-hack inverse sqrt vanilla uses here (not plain 1/sqrt, deliberately imprecise, affects boundary blocks). */
     private static double fastInvSqrt(double x) {
         double xhalf = 0.5 * x;
         long i = Double.doubleToRawLongBits(x);

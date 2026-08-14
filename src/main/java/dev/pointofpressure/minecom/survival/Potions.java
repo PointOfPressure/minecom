@@ -44,7 +44,7 @@ public final class Potions {
     }
 
     /** Apply a potion type's effects with vanilla durations (ticks). Any LivingEntity
-     *  (not just players) can drink one — reused by VanillaMobs.witch() for its own
+     *  (not just players) can drink one, reused by VanillaMobs.witch() for its own
      *  self-potion-drinking AI, which needs the exact same duration table. */
     public static void apply(LivingEntity player, PotionType type) {
         apply(player, type, 1.0);
@@ -52,9 +52,9 @@ public final class Potions {
 
     /**
      * Scaled variant for splash potions (strength falls off with distance) and
-     * lingering clouds (1/4 duration). Timed effects scale their duration —
+     * lingering clouds (1/4 duration). Timed effects scale their duration -
      * scaled results under 20 ticks are dropped (AbstractThrownPotion's
-     * endsWithin(20) rule) — instant health/harming scale their magnitude.
+     * endsWithin(20) rule), instant health/harming scale their magnitude.
      */
     public static void apply(LivingEntity player, PotionType type, double scale) {
         String key = type.key().value();

@@ -18,7 +18,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * SweetBerryBushBlock.useWithoutItem / CaveVines.use. NOT modeled: random-tick-driven growth
  * (bushes/vines placed via worldgen or bonemeal can already be at a harvestable state, but
  * there's no periodic aging simulation yet to bring a fresh planting up to that state on its
- * own) — this project has no generic random-tick crop-growth system at all yet, a broader,
+ * own), this project has no generic random-tick crop-growth system at all yet, a broader,
  * separate gap this doesn't attempt to fill.
  */
 public final class Harvesting {

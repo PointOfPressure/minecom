@@ -29,44 +29,44 @@ import java.util.concurrent.atomic.AtomicInteger;
  * minecraft/world/entity/SulfurCubeArchetype*.java}) and {@code SulfurCube.
  * collectEquipmentChanges} ({@code vanilla-src/.../monster/cubemob/SulfurCube.java}): the item
  * swallowed into the BODY equipment slot is matched against the 12 real archetype item tags
- * (bundled in {@code tags_item.json}'s {@code sulfur_cube_archetype/*} entries — regular,
+ * (bundled in {@code tags_item.json}'s {@code sulfur_cube_archetype/*} entries, regular,
  * bouncy, slow_bouncy, slow_flat, fast_flat, light, fast_sliding, slow_sliding,
  * high_resistance, sticky, explosive, hot), and every matching archetype's real
  * speed/bounce/friction/drag constants ({@code SulfurCubeArchetypes.bootstrap}, ported verbatim)
  * become {@code AttributeModifier}s on the 5 real Minestom attributes vanilla's own archetype
  * data drives (KNOCKBACK_RESISTANCE, EXPLOSION_KNOCKBACK_RESISTANCE, BOUNCINESS,
- * FRICTION_MODIFIER, AIR_DRAG_MODIFIER — no new attributes needed, Minestom already has all 5).
+ * FRICTION_MODIFIER, AIR_DRAG_MODIFIER, no new attributes needed, Minestom already has all 5).
  * Buoyancy/explosion/contact-damage/knockback-scale state is likewise assigned per real
  * vanilla's accumulation rule (a swallowed item can satisfy more than one archetype tag at
- * once — {@code matchingArchetypes} returns a list, and {@code collectEquipmentChanges} unions
+ * once, {@code matchingArchetypes} returns a list, and {@code collectEquipmentChanges} unions
  * every match's effects rather than picking one).
  * <p>
  * State (assigned archetypes, buoyant/explosion/contactDamage/knockback) is session-scoped
  * exactly like {@link Allays}' own {@code State} map (same note there): real vanilla doesn't
  * persist any of this either ({@code SulfurCube.addAdditionalSaveData} only ever saves
- * pickup_timer/from_bucket/fuse) — it's entirely re-derived from the BODY item whenever
+ * pickup_timer/from_bucket/fuse), it's entirely re-derived from the BODY item whenever
  * equipment changes. A world reload restores the equipped body item generically (RegionStore's
  * mob-equipment snapshot) but this project's mob-persistence layer has no generic
  * "entity (re)loaded" hook yet to re-run that derivation automatically, so a cube carrying a
  * body item across a restart needs {@link #equipBody} called again to recompute its archetype
- * state — tracked in AUDIT.md, not attempted here.
+ * state, tracked in AUDIT.md, not attempted here.
  * <p>
  * Scope of this pass (Tier follow-up, AUDIT.md): the archetype DATA MODEL, its assignment on
  * equip, and the resulting attribute modifiers are real and tested here. Slice (b), this pass,
  * additionally wires the "explosive" archetype's fuse-priming/detonation
  * ({@link #primeFuse}/{@link #tickFuse}, decompile-verified against {@code SulfurCube.
- * hurtServer}/{@code primeTime}/{@code tickFuse} and {@code PrimedTnt.getRandomShortFuse} —
+ * hurtServer}/{@code primeTime}/{@code tickFuse} and {@code PrimedTnt.getRandomShortFuse} -
  * {@code vanilla-src/net/minecraft/world/entity/monster/cubemob/SulfurCube.java},
  * {@code vanilla-src/net/minecraft/world/entity/item/PrimedTnt.java}). STILL not wired: the
  * actual swallow/give/bucket/shear player interactions that would call {@link #equipBody} from
- * gameplay (still nothing right-clicks a sulfur cube — fuse-priming is exercised directly via
+ * gameplay (still nothing right-clicks a sulfur cube, fuse-priming is exercised directly via
  * {@link #equipBody} + damage in tests, same as slice (a)'s archetype assignment), and the
  * remaining physics/gameplay CONSUMPTION of buoyant/contactDamage/knockback state (floating,
- * touch damage, knockback-scale hit reaction) — those still read real per-archetype sound data
+ * touch damage, knockback-scale hit reaction), those still read real per-archetype sound data
  * too, deliberately not ported yet since nothing consumes it. {@link #equipBody} is exposed for
  * whichever of those lands next to call. Unlike {@link Allays}, this class has no per-mob
  * scheduled task of its own to notice a despawned mob and evict its {@code STATES} entry (that
- * task lives in {@code VanillaMobs.slimeLike}, shared with slime/magma cube) — a swallowed cube
+ * task lives in {@code VanillaMobs.slimeLike}, shared with slime/magma cube), a swallowed cube
  * that dies leaves a small State object behind for the process lifetime. Bounded by the total
  * count of cubes ever fed something in a run, session-scoped anyway (see above), not wired to
  * avoid reaching into a shared cross-package tick loop for this pass; worth a one-line
@@ -75,7 +75,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <b>Fuse-priming thread-affinity (docs/HANDOFF.md, "Sulfur fuse-priming flake DIAGNOSED":
  * cross-thread race CONFIRMED, 2026-07-19):</b> a first attempt at this slice mutated the fuse
  * field directly from {@link #primeFuse}, called synchronously from {@code EntityDamageEvent}'s
- * dispatch thread — which is NOT guaranteed to be this mob's own {@code TickThread} (Minestom's
+ * dispatch thread, which is NOT guaranteed to be this mob's own {@code TickThread} (Minestom's
  * thread-per-region model can and does dispatch damage from another entity's tick thread, or the
  * caller/main thread), while the per-mob countdown ran on a free-running {@code
  * scheduler().repeat(tick(1))} task pinned to the mob's real {@code TickThread}. Two threads
@@ -87,11 +87,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * invariant on Minestom's thread-per-region model: {@link #primeFuse} (any thread) only ever
  * records a request ({@code State.primeRequest}, an {@link AtomicInteger}); {@link #tickFuse}
  * (always the mob's own per-mob {@code TickThread}, via {@code VanillaMobs.slimeLike}'s shared
- * cube task) is the SOLE mutator of {@code State.fuse}/{@code State.detonated} — it consumes the
+ * cube task) is the SOLE mutator of {@code State.fuse}/{@code State.detonated}, it consumes the
  * request, arms, counts down, and detonates. Corollary for tests: {@code State.fuse} is a
  * scheduler-driven field with a free-running writer, so PlayTest checks assert INVARIANTS that
  * hold under polling ("armed implies detonates within N ticks", "fuse reads are monotonically
- * non-increasing once armed", "detonation occurred") — never an exact instantaneous value read
+ * non-increasing once armed", "detonation occurred"), never an exact instantaneous value read
  * off another thread with no elapsed tick, which is the exact shape of check that flaked before.
  */
 public final class SulfurCubes {
@@ -104,14 +104,14 @@ public final class SulfurCubes {
     public record ExplosionData(int power, boolean causesFire, int fuse) {}
 
     /** {@code SulfurCubeArchetype.ContactDamage}: {@code amount} is a plain float since the only
-     * real archetype using this (hot) carries a {@code ConstantFloat} — not modeling the general
+     * real archetype using this (hot) carries a {@code ConstantFloat}, not modeling the general
      * {@code FloatProvider} range case since nothing else needs it. Not yet consumed (see class
-     * doc) — the damage type id is kept as the raw string for whichever pass wires it. */
+     * doc), the damage type id is kept as the raw string for whichever pass wires it. */
     public record ContactDamage(String damageTypeId, float amount, boolean attributeToSource) {}
 
     /** {@code SulfurCubeArchetype}, minus the registry indirection (this project has no generic
      * moddable-datapack-registry system, so the 12 real archetypes are a plain static list
-     * instead — see {@link #ARCHETYPES}) and minus the sound-settings field, deferred with the
+     * instead, see {@link #ARCHETYPES}) and minus the sound-settings field, deferred with the
      * physics/interaction consumption this pass doesn't wire yet. */
     public record Archetype(
             String tagName,
@@ -286,11 +286,11 @@ public final class SulfurCubes {
 
     // ------------------------------------------------------------------ fuse-priming (slice b)
 
-    /** {@code SulfurCube.hurtServer}'s two priming branches: fire (or a burning arrow — not
+    /** {@code SulfurCube.hurtServer}'s two priming branches: fire (or a burning arrow, not
      * modeled, see AUDIT.md, no fire-arrow tracking exists elsewhere in this project either)
      * arms the full archetype fuse; an explosion arms a short/"imminent" fuse. Only entities
      * that already carry the explosive archetype ({@code canExplode()}: explosionData present)
-     * are eligible — matches {@code hurtServer}'s own {@code this.canExplode() && !this.isPrimed()}
+     * are eligible, matches {@code hurtServer}'s own {@code this.canExplode() && !this.isPrimed()}
      * gate, checked here as a fast-path hint only ({@link #primeFuse} re-checks authoritatively
      * on the owning thread). */
     public static void register(GlobalEventHandler events) {
@@ -310,13 +310,13 @@ public final class SulfurCubes {
     }
 
     /**
-     * {@code SulfurCube.primeTime}'s arm TRIGGER — callable from ANY thread (real callers:
+     * {@code SulfurCube.primeTime}'s arm TRIGGER, callable from ANY thread (real callers:
      * {@code onDamage} above, itself running on whichever thread dispatched the
      * {@code EntityDamageEvent}, which docs/HANDOFF.md's diagnosis confirmed is not reliably
      * this mob's own {@code TickThread}). Per the class doc's thread-affinity note, this NEVER
-     * touches {@code fuse}/{@code detonated} — it only records a request, consumed by
+     * touches {@code fuse}/{@code detonated}, it only records a request, consumed by
      * {@link #tickFuse} the next time it runs on the mob's own tick thread. First request wins
-     * (CAS from {@link #NO_REQUEST} only) — a second/duplicate signal while one is already
+     * (CAS from {@link #NO_REQUEST} only), a second/duplicate signal while one is already
      * pending, or while already primed, is simply dropped, same end state as vanilla's
      * {@code !isPrimed()} gate (re-checked authoritatively in {@link #tickFuse} regardless).
      *
@@ -330,13 +330,13 @@ public final class SulfurCubes {
     }
 
     /**
-     * {@code SulfurCube.tickFuse} + the consuming half of {@code primeTime} — run ONCE PER TICK
+     * {@code SulfurCube.tickFuse} + the consuming half of {@code primeTime}, run ONCE PER TICK
      * from this mob's own per-mob scheduler task ({@code VanillaMobs.slimeLike}'s shared cube
      * task, always on the entity's {@code TickThread}). The SOLE mutator of
      * {@code State.fuse}/{@code State.detonated}: consumes a pending {@link #primeFuse} request
      * to arm (ties vanilla's {@code primeTime}'s fuse assignment, including
      * {@code PrimedTnt.getRandomShortFuse}'s exact formula for an imminent request), then counts
-     * an already-armed fuse down and detonates via {@code Explosions.explode} at 0 — matching
+     * an already-armed fuse down and detonates via {@code Explosions.explode} at 0, matching
      * real {@code SulfurCube.tickFuse}'s {@code fuse--} / {@code fuse==0} branches exactly, just
      * re-homed onto this mob's own tick thread instead of vanilla's single server thread.
      */
@@ -352,7 +352,7 @@ public final class SulfurCubes {
         if (s.fuse > 0) s.fuse--;
         // SulfurCube.tickFuse: explosionData can theoretically go empty mid-fuse (equipBody
         // re-swallow); vanilla just skips the explode branch in that case rather than
-        // discarding, so a fuse that hits 0 with no explosion data left just sits there —
+        // discarding, so a fuse that hits 0 with no explosion data left just sits there -
         // matched here rather than special-cased, same real-vanilla edge case either way.
         if (s.fuse == 0 && s.explosion.isPresent()) detonate(mob, s);
     }
@@ -376,7 +376,7 @@ public final class SulfurCubes {
     }
 
     /** {@code SulfurCube.tickFuse}'s {@code fuse==0} branch: {@code dropLeash/dead=true/explode/
-     * discard}, with NO split (real {@code getSplitCount()} returns 0 while primed — unlike a
+     * discard}, with NO split (real {@code getSplitCount()} returns 0 while primed, unlike a
      * normal kill through {@code Combat.death}/{@code maybeSplitSlime}, this bypasses that path
      * entirely by removing the mob directly). Called ONLY from {@link #tickFuse}'s own thread. */
     private static void detonate(EntityCreature mob, State s) {
@@ -385,29 +385,29 @@ public final class SulfurCubes {
         ExplosionData data = s.explosion.get();
         mob.remove();
         if (instance != null) {
-            // data.causesFire() (a fire-spreading explosion) isn't modeled — Explosions.explode
+            // data.causesFire() (a fire-spreading explosion) isn't modeled, Explosions.explode
             // has no fire-spread parameter yet (AUDIT.md); the one real archetype carrying
             // ExplosionData ("explosive"/tnt) has causesFire=false anyway, so nothing currently
             // exercises the gap.
             dev.pointofpressure.minecom.blocks.Explosions.explode(instance, at.add(0, 0.0625, 0),
                     (float) data.power(), 1.0, null);
         }
-        // Set LAST, after the explosion (block destruction + entity damage) has actually run —
+        // Set LAST, after the explosion (block destruction + entity damage) has actually run -
         // detonated=true is meant as "the detonation, including its blast, fully happened", not
         // merely "started". Setting it earlier let a polling reader (e.g. PlayTest's waitFor)
         // observe "detonated" while Explosions.explode was still executing on this same call
-        // stack, race ahead, and spawn something new INTO the still-live blast radius —
+        // stack, race ahead, and spawn something new INTO the still-live blast radius -
         // diagnosed via a real intermittent PlayTest failure, not a hypothetical.
         s.detonated = true;
     }
 
     // ------------------------------------------------------------------ fuse test hooks
 
-    /** {@code SulfurCube.isPrimed}. Safe to read from any thread — {@code fuse} only ever
+    /** {@code SulfurCube.isPrimed}. Safe to read from any thread, {@code fuse} only ever
      * transitions {@code NOT_PRIMED -> armed value} (monotonically non-increasing from there)
      * on {@link #tickFuse}'s own thread, so any read observes a valid past-or-present state,
      * never a torn one. Do not assert an exact fuse VALUE read this way with no elapsed tick
-     * (docs/HANDOFF.md's diagnosed race) — invariants only (armed, monotonic, detonated). */
+     * (docs/HANDOFF.md's diagnosed race), invariants only (armed, monotonic, detonated). */
     public static boolean isPrimed(EntityCreature mob) {
         State s = STATES.get(mob.getEntityId());
         return s != null && s.fuse != NOT_PRIMED;
@@ -420,8 +420,8 @@ public final class SulfurCubes {
         return s == null ? NOT_PRIMED : s.fuse;
     }
 
-    /** True only once the FULL detonation — including {@code Explosions.explode}'s block
-     * destruction and entity damage — has actually finished (set last in {@link #detonate}), not
+    /** True only once the FULL detonation, including {@code Explosions.explode}'s block
+     * destruction and entity damage, has actually finished (set last in {@link #detonate}), not
      * merely once it started. Safe to spawn/act near the blast site once this reads true. */
     public static boolean detonatedOf(EntityCreature mob) {
         State s = STATES.get(mob.getEntityId());

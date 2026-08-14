@@ -42,16 +42,16 @@ public final class Recipes {
     private record Shapeless(List<Ingredient> ingredients, ItemStack result) {}
 
     /** ImbueRecipe (26.2, freshly decompiled {@code vanilla-src/net/minecraft/world/item/
-     * crafting/ImbueRecipe.java}): a fixed 3x3 shape — source ingredient in the exact center
+     * crafting/ImbueRecipe.java}): a fixed 3x3 shape, source ingredient in the exact center
      * cell, material ingredient filling all 8 surrounding cells, no sliding/mirroring like
      * {@link Shaped} (real vanilla's {@code matches} requires {@code input.width() == 3 &&
      * input.height() == 3} exactly). {@code assemble} copies the center slot's own
-     * {@code POTION_CONTENTS} onto the result — the one recipe kind whose output isn't a
+     * {@code POTION_CONTENTS} onto the result, the one recipe kind whose output isn't a
      * static {@link ItemStack}, hence the dedicated {@link #matchImbue} below rather than
      * folding into the generic shaped table. */
     private record Imbue(Ingredient source, Ingredient material, ItemStack result) {}
 
-    /** One stonecutting recipe's result, plus its own recipe id — kept alongside the result so
+    /** One stonecutting recipe's result, plus its own recipe id, kept alongside the result so
      * {@link #indexStonecutting} can sort each ingredient's candidate list into a stable order
      * once every recipe has been collected (see that method's doc for why). */
     public record Stonecut(String id, ItemStack result) {}
@@ -62,7 +62,7 @@ public final class Recipes {
     private record SmithingTransform(Ingredient template, Ingredient base, Ingredient addition, Material result) {}
 
     /** A {@code minecraft:smithing_trim} recipe (SmithingTrimRecipe, 26.2): stamps a trim pattern
-     * onto trimmable armor. The result isn't a distinct item — {@code pattern} is the trim-pattern
+     * onto trimmable armor. The result isn't a distinct item, {@code pattern} is the trim-pattern
      * id, the material comes from the addition item's {@code provides_trim_material} component. */
     private record SmithingTrim(Ingredient template, Ingredient base, Ingredient addition, String pattern) {}
 
@@ -112,7 +112,7 @@ public final class Recipes {
         // to preserve recipes.json's on-disk key order. Alphabetical-by-id isn't bit-identical
         // to real vanilla's actual registration order (no differential oracle for this
         // subsystem, same documented simplification Anvils.java's enchanting-table candidate
-        // ordering already accepted), but it IS deterministic and — critically — self-consistent
+        // ordering already accepted), but it IS deterministic and, critically, self-consistent
         // with the client: Stonecutter.java declares this exact same list, in this exact same
         // order, to Minestom's RecipeManager, which is what the client actually renders buttons
         // from, so "button 3" always means the same recipe on both sides regardless of true
@@ -133,13 +133,13 @@ public final class Recipes {
     }
 
     /** Every stonecutting recipe whose ingredient matches this input material, in the stable
-     * (alphabetical-by-id) order {@link Stonecutter} declares to the client — empty if none. */
+     * (alphabetical-by-id) order {@link Stonecutter} declares to the client, empty if none. */
     public static List<Stonecut> stonecuttingFor(Material input) {
         if (input == null) return List.of();
         return STONECUTTING.getOrDefault(input.key().asString(), List.of());
     }
 
-    /** Every distinct input material that has at least one stonecutting recipe — used once, at
+    /** Every distinct input material that has at least one stonecutting recipe, used once, at
      * startup, to declare the full recipe set to Minestom's client-facing RecipeManager. */
     public static java.util.Set<String> stonecuttingInputs() {
         return STONECUTTING.keySet();
@@ -159,18 +159,18 @@ public final class Recipes {
     }
 
     /**
-     * The result of a smithing-table combination, or {@link ItemStack#AIR} if no recipe matches —
+     * The result of a smithing-table combination, or {@link ItemStack#AIR} if no recipe matches -
      * covers both smithing recipe kinds, checked transform-first (SmithingMenu.createResult /
      * getRecipeFor(RecipeType.SMITHING)).
      *
      * <ul>
      * <li><b>transform</b> (netherite upgrade): SmithingTransformRecipe.assemble ->
-     * TransmuteRecipe.createWithOriginalComponents(result, base) — the result material carrying the
+     * TransmuteRecipe.createWithOriginalComponents(result, base), the result material carrying the
      * base item's whole component <i>patch</i> (enchantments, current damage, custom name, an
      * existing trim, repair cost…). {@link ItemStack#withMaterial} is exactly that: it re-diffs the
      * base's componentPatch against the result item's prototype, so max-durability/attributes come
      * from the netherite item while every player-set component carries over.
-     * <li><b>trim</b>: SmithingTrimRecipe.applyTrim — reads the addition's
+     * <li><b>trim</b>: SmithingTrimRecipe.applyTrim, reads the addition's
      * {@code provides_trim_material} component for the {@link TrimMaterial}, pairs it with the
      * recipe's {@link TrimPattern}, and stamps the {@code trim} component onto a 1-count copy of the
      * base; re-applying an identical trim yields nothing (AIR), matching vanilla's equals-guard.
@@ -282,9 +282,9 @@ public final class Recipes {
 
     /**
      * Blast furnace recipes: real Mojang data (data/minecraft/recipe/*.json's
-     * "blasting" type — ores/metal-related smelts only, roughly half of the "smelting"
+     * "blasting" type, ores/metal-related smelts only, roughly half of the "smelting"
      * set) already bakes in the correct halved cookingtime per recipe, so no separate
-     * "2x speed" multiplier is needed anywhere — Furnaces.tick just reads whichever
+     * "2x speed" multiplier is needed anywhere, Furnaces.tick just reads whichever
      * recipe map matches the block type, same as smelting already does.
      */
     private static void indexBlasting(JsonObject r) {
@@ -296,7 +296,7 @@ public final class Recipes {
         for (String id : in.allowed()) BLASTING.put(id, new Smelt(result, time, xp));
     }
 
-    /** Smoker recipes: real Mojang "smoking" type — food only, same halved-time logic as blasting. */
+    /** Smoker recipes: real Mojang "smoking" type, food only, same halved-time logic as blasting. */
     private static void indexSmoking(JsonObject r) {
         ItemStack result = result(r);
         if (result.isAir()) return;

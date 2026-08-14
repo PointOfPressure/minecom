@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Interpreter for vanilla's density-function JSON graphs (the data files that
  * define terrain since 1.18). Formulas ported from the decompiled reference.
- * Cache/interpolation markers evaluate at full resolution in this first pass —
+ * Cache/interpolation markers evaluate at full resolution in this first pass -
  * per-block exact, whereas vanilla trilerps between cell corners (phase 2).
  */
 public final class VDensity {
@@ -47,7 +47,7 @@ public final class VDensity {
             this.cellHeight = cellHeight;
         }
 
-        /** noise_settings_end.json sets legacy_random_source=true — seed density noise from Legacy, not Xoroshiro. */
+        /** noise_settings_end.json sets legacy_random_source=true, seed density noise from Legacy, not Xoroshiro. */
         public void setLegacyRandomSource(boolean legacy) {
             this.legacyRandomSource = legacy;
         }
@@ -91,7 +91,7 @@ public final class VDensity {
          *       : random.fromHashOf(withDefaultNamespace("terrain"));
          * </pre>
          * So for the End (legacy_random_source=true) the blended noise is seeded from a bare
-         * {@code new LegacyRandomSource(seed)} — NOT the positional {@code fromHashOf("terrain")}
+         * {@code new LegacyRandomSource(seed)}, NOT the positional {@code fromHashOf("terrain")}
          * (no fork, no hashOf). Every other dimension keeps the Xoroshiro {@code fromHashOf} path.
          * (The End's final_density references no {@code noise}/Normal functions, only this blended
          * noise, so scoping the legacy source here suffices for End terrain.)
@@ -118,7 +118,7 @@ public final class VDensity {
             return parse(json, this);
         }
 
-        /** The seed-level positional random (vanilla RandomState.random) — for aquifer/ore forks. */
+        /** The seed-level positional random (vanilla RandomState.random), for aquifer/ore forks. */
         public XRandom.Positional seedRandom() {
             return random;
         }
@@ -313,14 +313,14 @@ public final class VDensity {
             case "blend_density" -> parse(o.get("argument"), ctx);
             case "blend_alpha" -> (x, y, z) -> 1.0;   // empty blender
             case "blend_offset" -> (x, y, z) -> 0.0;  // empty blender
-            // real vanilla never serializes a "beardifier" node into the JSON graph — NoiseChunk
+            // real vanilla never serializes a "beardifier" node into the JSON graph, NoiseChunk
             // wraps final_density with DensityFunctions.add(finalDensity, BeardifierMarker.INSTANCE)
             // in code, so the real carve is applied in VanillaGen.generateData instead.
             case "beardifier" -> (x, y, z) -> 0.0;
             case "find_top_surface" -> {
                 // vanilla scans down by cell_height until density > 0; the subtree is
                 // evaluated through SinglePointContext, which bypasses all NoiseChunk
-                // caching — so cell mode must be off for the inner evaluations.
+                // caching, so cell mode must be off for the inner evaluations.
                 DF density = parse(o.get("density"), ctx);
                 DF upperBound = parse(o.get("upper_bound"), ctx);
                 int lowerBound = o.get("lower_bound").getAsInt();
@@ -355,7 +355,7 @@ public final class VDensity {
         };
     }
 
-    /** EndIslandDensityFunction.getHeightValue — central island + scattered outer islands. */
+    /** EndIslandDensityFunction.getHeightValue, central island + scattered outer islands. */
     static float endHeightValue(VSurface.Simplex islandNoise, int sectionX, int sectionZ) {
         int chunkX = sectionX / 2;
         int chunkZ = sectionZ / 2;
@@ -407,7 +407,7 @@ public final class VDensity {
         return CELL_MODE.get();
     }
 
-    /** Toggle cell mode WITHOUT bumping the epoch — restores mid-chunk without invalidating caches. */
+    /** Toggle cell mode WITHOUT bumping the epoch, restores mid-chunk without invalidating caches. */
     public static void cellModeRaw(boolean enabled) {
         CELL_MODE.set(enabled);
     }
@@ -497,7 +497,7 @@ public final class VDensity {
 
     /**
      * Vanilla NoiseChunk.NoiseInterpolator: trilerp of the wrapped graph at cell corners.
-     * Cell size = (size_horizontal*4) x (size_vertical*4) x (size_horizontal*4) — 4x8x4 for
+     * Cell size = (size_horizontal*4) x (size_vertical*4) x (size_horizontal*4), 4x8x4 for
      * the overworld, 8x4x8 for the End.
      */
     static final class Interpolated implements DF {
@@ -507,7 +507,7 @@ public final class VDensity {
                 ThreadLocal.withInitial(() -> new LongDoubleCache(2048));
         private final ThreadLocal<CellMemo> lastCell = ThreadLocal.withInitial(CellMemo::new);
 
-        /** The 8 corner values of the most recently touched cell — consecutive per-block
+        /** The 8 corner values of the most recently touched cell, consecutive per-block
          *  calls stay inside one cell for cw*ch*cw blocks, skipping the map lookups. */
         private static final class CellMemo {
             long epoch = Long.MIN_VALUE;

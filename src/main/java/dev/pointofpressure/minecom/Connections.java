@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Connection admission control — the V1/V2 hardening from
+ * Connection admission control, the V1/V2 hardening from
  * docs/SECURITY-HARDENING.md §4.1/§4.2. minecom runs offline mode on a direct
  * bind, so an unauthenticated remote is the primary attacker; Minestom's accept
  * loop caps frame size but imposes no per-IP connection cap, global cap, accept
@@ -38,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * KNOWN GAP (docs/HANDOFF.md): a connection that completes the TCP handshake but
  * sends no protocol bytes never fires any Minestom event, so it is unreachable
- * from here — the pure idle-hold case needs an accept-side hook upstream. The
+ * from here, the pure idle-hold case needs an accept-side hook upstream. The
  * login deadline below covers a connection that reaches LOGIN and then stalls.
  */
 public final class Connections {
@@ -64,7 +64,7 @@ public final class Connections {
             PlayerConnection connection = event.getConnection();
             InetAddress ip = addressOf(connection.getRemoteAddress());
             if (ip != null && !rateAllow(ip, System.currentTimeMillis())) {
-                connection.kick(Component.text("Connecting too fast — try again shortly."));
+                connection.kick(Component.text("Connecting too fast, try again shortly."));
                 return;
             }
             scheduleLoginDeadline(connection);
@@ -89,7 +89,7 @@ public final class Connections {
         if (loginDeadlineMs <= 0) return;
         MinecraftServer.getSchedulerManager().buildTask(() -> {
             if (connection.getConnectionState() != ConnectionState.PLAY && connection.isOnline()) {
-                connection.disconnect(); // stalled before reaching PLAY — reap it
+                connection.disconnect(); // stalled before reaching PLAY, reap it
             }
         }).delay(TaskSchedule.duration(Duration.ofMillis(loginDeadlineMs))).schedule();
     }

@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * ScaffoldingBlock.getDistance: DISTANCE (0-7) is 0 directly on a sturdy block, otherwise
  * inherited from the scaffolding below (or min(horizontal neighbor distance)+1 if none is
- * below). Reaching distance 7 destroys the block — but only after a 1-tick grace: if it was
+ * below). Reaching distance 7 destroys the block, but only after a 1-tick grace: if it was
  * ALREADY at 7 on the previous recompute, it falls as a real gravity entity
  * (BlockRules.startFalling); if it just became unsupported this tick, it's destroyed and
  * drops directly with no falling animation. A distance change cascades to every neighbor
@@ -38,7 +38,7 @@ public final class Scaffolding {
             }
             // ScaffoldingBlock.getStateForPlacement: read/modify via e.getBlock()/e.setBlock()
             // rather than instance.getBlock() for THIS position specifically, since it isn't
-            // in the world yet either — but neighbor reads (below/horizontal) are unaffected,
+            // in the world yet either, but neighbor reads (below/horizontal) are unaffected,
             // so its own initial distance/bottom can be computed synchronously right here.
             Instance instance = e.getInstance();
             Point pos = e.getBlockPosition();
@@ -52,8 +52,8 @@ public final class Scaffolding {
     }
 
     /**
-     * Real vanilla drives this off its own level.scheduleTick(pos, this, 1) — a genuine
-     * 1-tick delay, not just an ordering workaround — so deferring here matches the real
+     * Real vanilla drives this off its own level.scheduleTick(pos, this, 1), a genuine
+     * 1-tick delay, not just an ordering workaround, so deferring here matches the real
      * mechanic as well as sidestepping the place/break-not-yet-applied ordering issue.
      */
     private static void deferCascadeNeighbors(Instance instance, Point pos) {
@@ -75,7 +75,7 @@ public final class Scaffolding {
      * Worklist algorithm, not a single-pass BFS: an interdependent chain (e.g. A supports B
      * supports C) can need a position revisited after a LATER neighbor's change, so a position
      * is only barred from re-queueing while it's still pending, not permanently once processed
-     * — the same fixed-point-relaxation shape as the existing redstone_wire propagation.
+     *, the same fixed-point-relaxation shape as the existing redstone_wire propagation.
      */
     private static void recomputeCascade(Instance instance, Point start) {
         Set<Long> queued = new HashSet<>();

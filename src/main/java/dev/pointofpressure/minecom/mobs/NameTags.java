@@ -18,12 +18,12 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Name tags, verified against decompiled NameTagItem (26.2): the rename step is
  * already handled generically by the existing anvil flow (blocks/Anvils.java writes
- * DataComponents.CUSTOM_NAME onto any item, name tags included — no name-tag-specific
+ * DataComponents.CUSTOM_NAME onto any item, name tags included, no name-tag-specific
  * anvil code was needed). Right-clicking a living entity with a <em>named</em> tag
  * (an unnamed one does nothing, matching NameTagItem.interactLivingEntity's early
  * return when CUSTOM_NAME is absent) sets the entity's custom name, makes it always
- * visible, marks it persistent — this project's equivalent of Mob.setPersistenceRequired,
- * exempting it from VNaturalSpawner.despawnTick's distance sweep — and consumes the
+ * visible, marks it persistent, this project's equivalent of Mob.setPersistenceRequired,
+ * exempting it from VNaturalSpawner.despawnTick's distance sweep, and consumes the
  * tag. Persistence is tracked here (a session-scoped entity-id set, same precedent as
  * TrialChambers/CreakingHearts) rather than as a general Mob field, since nothing
  * else in this codebase needs to ask "is this mob persistence-required" yet.

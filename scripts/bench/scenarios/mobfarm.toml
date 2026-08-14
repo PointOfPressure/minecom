@@ -1,5 +1,5 @@
 # Scenario (d), MASTERPLAN §4 P0: mob farm density test.
-# bots=0 by default — same rationale as redstone.toml (rust-mc-bot
+# bots=0 by default, same rationale as redstone.toml (rust-mc-bot
 # connection bug, docs/HANDOFF.md 2026-07-15). A bots=0 run still measures
 # real mob-AI/pathfinding tick cost for a penned, persistent hostile crowd.
 name = "mobfarm"

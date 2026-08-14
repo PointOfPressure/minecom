@@ -34,25 +34,25 @@ import java.util.concurrent.ConcurrentHashMap;
  * items (DyeItem/GlowInkSacItem/InkSacItem/HoneycombItem, all freshly decompiled for 26.2).
  * Front and back faces are tracked independently (4 lines/color/glow each, matching
  * {@code SignText}); which face a click hits is {@code SignBlock.isFacingFrontText}'s exact
- * formula (the sign's own yaw — {@code rotation*22.5} for a standing sign,
- * {@code Direction.toYRot()} for a wall sign — vs. the clicking player's angle to it, front
+ * formula (the sign's own yaw, {@code rotation*22.5} for a standing sign,
+ * {@code Direction.toYRot()} for a wall sign, vs. the clicking player's angle to it, front
  * within 90 degrees). Right-clicking bare hand opens the real client text-editor protocol
  * round trip (server sends {@code OpenSignEditorPacket}, client replies with
  * {@code ClientUpdateSignPacket} -> Minestom's own {@code PlayerEditSignEvent}, both wired
- * in already) — same auto-open on fresh placement as real vanilla. A
+ * in already), same auto-open on fresh placement as real vanilla. A
  * {@code SignApplicator} item only works on a face already carrying a message (real
  * vanilla's {@code canApplyToSign} default, honeycomb overrides it to always-true): dye sets
  * that face's color, glow ink sac sets glowing, plain ink sac clears it, honeycomb waxes the
- * whole sign (blocks every further edit/dye/glow/wax action — {@code isWaxed()} gates all of
+ * whole sign (blocks every further edit/dye/glow/wax action, {@code isWaxed()} gates all of
  * them, matching {@code SignBlock.useItemOn}/{@code useWithoutItem}).
  *
  * Simplifications (AUDIT): hanging signs (chain-suspended, a distinct block family) aren't
  * modeled, only standing/wall signs; click-command execution (RunCommand/ShowDialog/Custom
- * style click events on sign text) isn't modeled — this project has no rich-text click-event
+ * style click events on sign text) isn't modeled, this project has no rich-text click-event
  * authoring path for players to create one in the first place; the vanilla-shaped block NBT
  * this project attaches for client rendering ({@link #syncNbt}) is a best-effort compound
  * (plain-string text components) not independently verified against a live vanilla client in
- * this headless-playtest environment — the state machine itself (text/color/glow/wax,
+ * this headless-playtest environment, the state machine itself (text/color/glow/wax,
  * persistence, front-vs-back routing) is what PlayTest verifies.
  */
 public final class Signs {
@@ -117,7 +117,7 @@ public final class Signs {
         if (mat != Material.GLOW_INK_SAC && mat != Material.INK_SAC && !DYES.containsKey(mat)) return false;
         SignData d = dataOf(pos);
         if (d.waxed) return false;
-        // face selection needs the player position, which this helper doesn't have — approximate
+        // face selection needs the player position, which this helper doesn't have, approximate
         // with "either face has a message", matching applyItem's own hasMessage gate closely
         // enough for this narrow "should the editor open instead" decision.
         return hasMessage(d.front) || hasMessage(d.back);
@@ -157,7 +157,7 @@ public final class Signs {
 
     /** SignBlock.getYRotationDegrees + isFacingFrontText: standing = rotation*22.5, wall =
      * facing's yaw (SOUTH=0, WEST=90, NORTH=180, EAST=270); front if the ANGLE FROM THE SIGN
-     * TO THE PLAYER (position only — real vanilla never looks at the player's own facing) is
+     * TO THE PLAYER (position only, real vanilla never looks at the player's own facing) is
      * within 90 degrees of the sign's own yaw. */
     public static boolean isFacingFrontText(Point pos, double playerX, double playerZ) {
         Block block = instance.getBlock(pos);

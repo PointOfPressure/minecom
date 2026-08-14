@@ -37,27 +37,27 @@ import java.util.concurrent.ThreadLocalRandom;
  * <p>
  * Horse/donkey/mule/zombie_horse are tameable by riding an untamed one with an
  * empty hand: mounting always succeeds regardless of tame state (a non-food,
- * non-empty item on an untamed mount instead bucks — {@code makeMad}, consuming the
+ * non-empty item on an untamed mount instead bucks, {@code makeMad}, consuming the
  * interaction without mounting), and {@code mobs.ai.Goals.RunAroundLikeCrazy}
  * (wired into the horse-family brain below) rolls temper/maxTemper(100) every ~50
- * ticks while ridden and untamed — success tames and sets the rider as owner,
+ * ticks while ridden and untamed, success tames and sets the rider as owner,
  * failure ejects them with +5 temper. Skeleton horses are never player-tameable
  * this way: real vanilla's SkeletonHorse.mobInteract PASSes on every interaction
  * while untamed (they're normally already-tame via the lightning trap, which this
- * project doesn't generate — see AUDIT.md). Feeding follows
+ * project doesn't generate, see AUDIT.md). Feeding follows
  * AbstractHorse.handleEating exactly (wheat/sugar/apple/carrot +3 temper, golden
  * carrot +5, golden/enchanted golden apple +10, hay heals 20 with no temper, temper
  * only applies if the feed actually healed or the horse is still untamed). Once
  * tamed and saddled, the first passenger steers: forward/strafe scaled by the
- * MOVEMENT_SPEED attribute (sideways halved, backward quartered —
+ * MOVEMENT_SPEED attribute (sideways halved, backward quartered -
  * AbstractHorse.getRiddenInput's exact factors), horse yaw snaps to the rider's
  * (AbstractHorse.getRiddenRotation), and a jump-tap applies the JUMP_STRENGTH
- * attribute at full power — real vanilla charges jump height by holding the key
+ * attribute at full power, real vanilla charges jump height by holding the key
  * (0.4-1.0 scale over 90 ticks) and networks a client-side charge bar this project
  * has no infrastructure for, so this is a deliberate immediate-jump simplification,
  * not a silent fake. Donkeys/mules with an equipped chest get a CHEST_3_ROW cargo
  * inventory on a sneak right-click (vanilla's real menu is a custom 3x5 grid plus
- * saddle/armor widgets — Minestom has no horse InventoryType and this project has
+ * saddle/armor widgets, Minestom has no horse InventoryType and this project has
  * no custom-slot-click menu framework, so this is the same "plain chest as cargo
  * hold" simplification precedent as everywhere else containers appear here).
  * Jump-strength/speed/health breeding inheritance
@@ -86,7 +86,7 @@ public final class Riding {
     // breeding: self-contained rather than folded into Breeding.java's generic
     // same-species pairing, since horse x donkey crosses into a third species
     // (mule) and needs the attribute-inheritance step Breeding.java has no concept
-    // of — see the class javadoc.
+    // of, see the class javadoc.
     private static final Map<Integer, Long> IN_LOVE = new ConcurrentHashMap<>();
     private static final Map<Integer, Long> COOLDOWN = new ConcurrentHashMap<>();
     private static Instance overworld;
@@ -238,7 +238,7 @@ public final class Riding {
      * AbstractHorse.tickRidden + getRiddenInput + executeRidersJump, folded into one
      * velocity-space step (same pattern as HappyGhastMob.tickRidden). Called once
      * per tick from the horse-family spawn factory's own per-mob scheduler task
-     * (mobs.ai.VanillaMobs.horseFamily) — a no-op whenever the mob has no Player
+     * (mobs.ai.VanillaMobs.horseFamily), a no-op whenever the mob has no Player
      * passenger, isn't tamed, or isn't saddled.
      */
     public static void tick(EntityCreature mob) {

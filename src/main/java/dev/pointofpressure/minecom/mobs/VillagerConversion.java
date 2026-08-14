@@ -36,24 +36,24 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code convertVillagerToZombieVillager}, {@code ZombieVillager} ({@code mobInteract} /
  * {@code startConverting} / {@code getConversionProgress} / {@code finishConversion}), and
  * the reputation slice of {@code Villager.onReputationEventFrom} / {@code updateSpecialPrices}
- * plus {@code GossipType} / {@code GossipContainer} (all 26.2, re-decompiled for this pass —
+ * plus {@code GossipType} / {@code GossipContainer} (all 26.2, re-decompiled for this pass -
  * the cached copies predated the 2026-07-13 26.2 bump).
  *
  * <p>Both conversions replace the entity outright (spawn the other type, discard this one)
  * since neither this project nor real vanilla mutates an entity's type in place; only the
- * profession tag (which is all this project's trades key off — see {@link VillagerTrades})
+ * profession tag (which is all this project's trades key off, see {@link VillagerTrades})
  * and any in-progress cure reputation are carried across.
  *
  * <p>Not modeled: the full vanilla gossip ledger (trade/hurt/killed reputation events, decay,
- * transfer between villagers, hero-of-the-village) — only the zombie-cure discount is ported,
+ * transfer between villagers, hero-of-the-village), only the zombie-cure discount is ported,
  * since a single cure already saturates both contributing gossip types' caps in real vanilla
  * (see {@link #CURE_REPUTATION}), so a full weighted-decay ledger would converge on the same
  * number for this one path. Session-scoped: conversion timers and cure reputation are not
- * persisted (StateAdapter) — a restart mid-cure resets the timer, and a restart after a cure
- * resets the discount — matching this project's existing precedent for other short/medium
+ * persisted (StateAdapter), a restart mid-cure resets the timer, and a restart after a cure
+ * resets the discount, matching this project's existing precedent for other short/medium
  * -lived session state (breeding's IN_LOVE window, warden anger). The one-off particle/sound
  * bursts real vanilla drives via {@code levelEvent}/entity-event bytes are skipped as
- * client-visual (this codebase's established precedent — see e.g. Warden's sonic-boom trail);
+ * client-visual (this codebase's established precedent, see e.g. Warden's sonic-boom trail);
  * the {@code ZombieVillagerMeta.setConverting} synced flag (drives the per-tick shaking
  * particles) and the two named sounds below ARE ported since those are cheap and load-bearing
  * for actually noticing a cure is underway.
@@ -81,7 +81,7 @@ public final class VillagerConversion {
     private static final int CURE_REPUTATION = 125;
 
     // Villager.updateSpecialPrices / MerchantOffer.getModifiedCostCount: real vanilla's own
-    // VillagerTrades bootstrap constructs every basic-tier trade (this project's only tier —
+    // VillagerTrades bootstrap constructs every basic-tier trade (this project's only tier -
     // see VillagerTrades' class javadoc) with this exact 0.05 price multiplier; only the
     // equipment-tier trades this project doesn't model use the other real constant, 0.2.
     private static final float PRICE_MULTIPLIER = 0.05f;
@@ -98,7 +98,7 @@ public final class VillagerConversion {
 
     /**
      * Zombie.killedEntity: Normal is a coinflip (skip on heads), Hard always converts,
-     * Easy/Peaceful never do. Any zombie-family kill counts — Husk/Drowned/ZombieVillager all
+     * Easy/Peaceful never do. Any zombie-family kill counts, Husk/Drowned/ZombieVillager all
      * extend Zombie and don't override killedEntity in real vanilla, so their kills convert
      * villagers too, not just the base zombie type.
      */
@@ -120,7 +120,7 @@ public final class VillagerConversion {
         carryReputation(villager.getEntityId(), zv.getEntityId());
         instance.playSound(Sound.sound(SoundEvent.ENTITY_ZOMBIE_VILLAGER_CONVERTED, Sound.Source.HOSTILE, 1f, 1f),
                 pos.x(), pos.y(), pos.z());
-        // A converted entity is replaced, not "died" — real vanilla's convertTo discards the old
+        // A converted entity is replaced, not "died", real vanilla's convertTo discards the old
         // entity immediately. EntityCreature.kill() (already in flight via this death event)
         // otherwise only SCHEDULES removal after the death-animation delay, which would leave
         // the old villager visibly lingering next to its own replacement for a moment.
@@ -182,7 +182,7 @@ public final class VillagerConversion {
     /**
      * ZombieVillager.getConversionProgress: usually +1/tick; a rare 1% roll scans up to 14
      * nearby iron_bars/bed blocks (a nod to "hospital"-style cure setups), each independently
-     * a 30% chance of an extra +1 — never more than 1 (base) + 14 (every scanned block hits).
+     * a 30% chance of an extra +1, never more than 1 (base) + 14 (every scanned block hits).
      */
     private static int conversionProgress(EntityCreature zv) {
         int amount = 1;
@@ -239,7 +239,7 @@ public final class VillagerConversion {
 
     /**
      * Test hook: collapses an in-progress conversion's remaining timer to effectively zero, so
-     * the next {@link #testTick} finishes it — production always randomizes the real
+     * the next {@link #testTick} finishes it, production always randomizes the real
      * 3600-6000t total (same precedent as {@code Steering.testForceBoost}).
      */
     public static void testForceNearComplete(EntityCreature zombieVillager) {
@@ -248,7 +248,7 @@ public final class VillagerConversion {
 
     /**
      * Test hook: the buy-side cost a real trade-open would charge this player for the named
-     * profession's first offer, cure discount included — exercises the exact function
+     * profession's first offer, cure discount included, exercises the exact function
      * {@code VillagerTrades.openTrading} calls, without needing to capture the TradeListPacket
      * a real trade-open sends over the network (no such capture exists in this harness).
      */
@@ -271,10 +271,10 @@ public final class VillagerConversion {
     /**
      * Villager.updateSpecialPrices' reputation slice: {@code floor(reputation *
      * priceMultiplier)} off the offer's cost side (this project's {@code Offer.input1}, which
-     * always holds whatever the player pays — matching vanilla's {@code baseCostA}), clamped
+     * always holds whatever the player pays, matching vanilla's {@code baseCostA}), clamped
      * to a minimum of 1. Real vanilla recomputes this fresh every time trading opens (its
      * {@code specialPriceDiff} resets to 0 on close); this project has no persistent per-offer
-     * state at all, so the discount is applied directly to a fresh copy at open time instead —
+     * state at all, so the discount is applied directly to a fresh copy at open time instead -
      * same visible result. Returns the input list unchanged if there's no reputation to apply,
      * so callers can pass every open through this uniformly.
      */

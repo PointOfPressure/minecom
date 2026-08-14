@@ -20,15 +20,15 @@ import java.util.function.BiConsumer;
 
 /**
  * DecoratedPotBlock: a single-stack item store, filled only by right-clicking with a matching
- * (or empty-slot) item — real vanilla has NO extraction via interaction at all, only breaking
+ * (or empty-slot) item, real vanilla has NO extraction via interaction at all, only breaking
  * the pot (which shatters it, dropping both the contents and its own sherds) empties it; an
  * empty-hand right-click always plays the "insert fail" wobble regardless of pot contents.
  * Comparator output uses the exact same fill-fraction formula as chests/hoppers elsewhere in
  * this project. Bounded: real vanilla pots can be crafted with 1-4 custom pottery sherds that
- * change their drops and appearance (PotDecorations) — this project has no sherd-decoration
+ * change their drops and appearance (PotDecorations), this project has no sherd-decoration
  * tracking, so every pot is treated as the plain/default kind, which is real and accurate for
  * the common case (crafted from 4 plain bricks, the bundled decorated_pot_simple recipe
- * already indexes correctly) — it drops 4 real brick items on break, matching what an
+ * already indexes correctly), it drops 4 real brick items on break, matching what an
  * undecorated pot's sherds actually are in vanilla, not an approximation for that case.
  */
 public final class DecoratedPot {

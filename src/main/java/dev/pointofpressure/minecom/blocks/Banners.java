@@ -28,13 +28,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * that operate on them, {@code BannerDuplicateRecipe} and {@code ShieldDecorationRecipe} (both
  * freshly decompiled for 26.2; recipes.json already bundles their data-driven parameters as
  * {@code *_banner_duplicate} / {@code shield_decoration}). Placed patterns ride on
- * {@code DataComponents.BANNER_PATTERNS} — Minestom's own component, mirroring vanilla's
- * {@code BannerPatternLayers} closely enough to reuse directly — captured from the placed
+ * {@code DataComponents.BANNER_PATTERNS}, Minestom's own component, mirroring vanilla's
+ * {@code BannerPatternLayers} closely enough to reuse directly, captured from the placed
  * item at place time (this project has no generic block-entity/item-component bridge, so each
  * subsystem captures what it needs itself, same pattern as DecoratedPot's held item).
  * {@code matchSpecial}/{@code consumeSpecial} are called from {@link Crafting} ahead of the
  * generic shaped/shapeless matcher: duplication needs exactly one patterned + one blank banner
- * of the SAME base color (blank consumed, the patterned source itself is NOT — real vanilla's
+ * of the SAME base color (blank consumed, the patterned source itself is NOT, real vanilla's
  * {@code getRemainingItems} returns a copy of it, the one asymmetric-consumption special
  * recipe in this project, hence the dedicated {@code consumeSpecial} rather than the uniform
  * "consume 1 from every filled slot" path); shield decoration needs exactly one (patterned or
@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the banner's base color + pattern layers.
  *
  * Simplifications (AUDIT): ~~the Loom UI/mechanic itself~~ **done 2026-07-17 (Sonnet 5, Tier 3
- * batch 6, {@code blocks/Loom.java}, new file)** — see that file's own doc. No custom name
+ * batch 6, {@code blocks/Loom.java}, new file)**, see that file's own doc. No custom name
  * (Nameable), no wall-vs-ground attachment-type distinction beyond the block's own placement
  * (already generic block behavior), no explosion/fire interactions beyond the generic
  * block-break path.
@@ -90,7 +90,7 @@ public final class Banners {
     }
 
     /** Test/loot hook: set a placed banner's patterns directly (standing in for "however a
-     * patterned banner was obtained" — see the class doc's Loom-UI simplification note). */
+     * patterned banner was obtained", see the class doc's Loom-UI simplification note). */
     public static void setPatternsForTest(Point pos, BannerPatterns patterns) {
         BANNERS.put(Persist.posKey(pos), patterns);
     }
@@ -227,7 +227,7 @@ public final class Banners {
                         JsonObject lo = new JsonObject();
                         // Holder<BannerPattern> in practice is always the Holder.Direct
                         // BannerPattern itself here (every layer is built via patternByName,
-                        // never a lazy RegistryKey reference) — assetId doubles as a stable id.
+                        // never a lazy RegistryKey reference), assetId doubles as a stable id.
                         String id = layer.pattern() instanceof BannerPattern bp
                                 ? bp.assetId().asString() : "minecraft:base";
                         lo.addProperty("pattern", id);

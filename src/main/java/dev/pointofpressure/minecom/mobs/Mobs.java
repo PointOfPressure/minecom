@@ -137,7 +137,7 @@ public final class Mobs {
         return null;
     }
 
-    /** Public spawn API — every mob is built by the vanilla-ported brain in VanillaMobs. */
+    /** Public spawn API, every mob is built by the vanilla-ported brain in VanillaMobs. */
     public static EntityCreature spawn(String kind, Instance instance, Pos pos) {
         return switch (kind) {
             case "zombie" -> dev.pointofpressure.minecom.mobs.ai.VanillaMobs.zombie(instance, pos);

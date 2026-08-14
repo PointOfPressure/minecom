@@ -82,7 +82,7 @@ public final class Crafting {
         ItemStack[] cells = readGrid(grid);
         // BannerDuplicateRecipe.getRemainingItems: the source (patterned) banner survives at
         // quantity 1 instead of being consumed like every other crafting-grid ingredient in
-        // this project — the one asymmetric-consumption recipe, so it needs its own path.
+        // this project, the one asymmetric-consumption recipe, so it needs its own path.
         if (Banners.isDuplicateRecipe(cells)) {
             Banners.consumeDuplicate(cells, (slot, stack) -> grid.inv().setItemStack(grid.gridSlots()[slot], stack));
             return;

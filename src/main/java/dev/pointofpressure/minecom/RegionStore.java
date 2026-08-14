@@ -54,11 +54,11 @@ import java.util.zip.GZIPOutputStream;
  * planned region-ownership threading model (docs/COMMUNITY-INTEL.md), so a
  * future region thread can serialize its own shard with no cross-thread reads.
  * Writes are atomic (tmp + move); stale shards from vanished regions are
- * deleted on save. Mobs round-trip through Mobs.spawn by kind — unknown kinds
+ * deleted on save. Mobs round-trip through Mobs.spawn by kind, unknown kinds
  * are skipped with a log line, villager profession/food ride along as data.
  * Item frames/glow item frames and armor stands ride the same generic
  * entity-sweep shape as mobs (their own "deco" array per chunk, not the
- * {@link StateAdapter} SPI — like mobs, they're roaming/placed entities at a
+ * {@link StateAdapter} SPI, like mobs, they're roaming/placed entities at a
  * floating-point {@code Pos}, not chunk-anchored block-entity data) rather
  * than a full mob snapshot, since neither is an {@code EntityCreature}.
  */
@@ -180,7 +180,7 @@ public final class RegionStore {
     /**
      * Item frames/glow item frames and armor stands: neither is an {@code EntityCreature}, so
      * they never reach {@link #collectMobs}, and a restart would otherwise silently discard
-     * every placed frame/stand plus whatever they're holding/wearing — session-scoped state
+     * every placed frame/stand plus whatever they're holding/wearing, session-scoped state
      * nobody had documented as a deliberate simplification (AUDIT.md, Tier 3 batch 3).
      */
     private static void collectDecorations(Instance instance, Map<Long, JsonObject> regions) {
@@ -259,7 +259,7 @@ public final class RegionStore {
                         JsonObject entry = el.getAsJsonObject();
                         StateAdapter adapter = byKind.get(entry.get("kind").getAsString());
                         if (adapter == null) {
-                            LOGGER.warn("No adapter for kind {} — entry dropped", entry.get("kind"));
+                            LOGGER.warn("No adapter for kind {}, entry dropped", entry.get("kind"));
                             continue;
                         }
                         adapter.restore(instance, Persist.parsePos(entry.get("pos").getAsString()),
@@ -298,7 +298,7 @@ public final class RegionStore {
                 at.get(3).getAsFloat(), at.get(4).getAsFloat());
         String kind = m.get("kind").getAsString();
         // slime/magma_cube: Mobs.spawn's plain path rolls a fresh random size (Slime.
-        // finalizeSpawn), so a saved size needs the explicit-size factory instead — same
+        // finalizeSpawn), so a saved size needs the explicit-size factory instead, same
         // one Combat.death's split-on-death already uses.
         EntityCreature mob = m.has("slimeSize") && kind.equals("slime")
                 ? dev.pointofpressure.minecom.mobs.ai.VanillaMobs.slime(instance, pos, m.get("slimeSize").getAsInt())
@@ -306,7 +306,7 @@ public final class RegionStore {
                 ? dev.pointofpressure.minecom.mobs.ai.VanillaMobs.magmaCube(instance, pos, m.get("slimeSize").getAsInt())
                 : Mobs.spawn(kind, instance, pos);
         if (mob == null) {
-            LOGGER.warn("Unknown mob kind {} — not restored", kind);
+            LOGGER.warn("Unknown mob kind {}, not restored", kind);
             return false;
         }
         float health = m.get("health").getAsFloat();
@@ -364,7 +364,7 @@ public final class RegionStore {
 
         EntityType type = EntityType.fromKey("minecraft:" + kind);
         if (type == null || !ItemFrames.isFrame(type)) {
-            LOGGER.warn("Unknown decoration kind {} — not restored", kind);
+            LOGGER.warn("Unknown decoration kind {}, not restored", kind);
             return false;
         }
         Entity frame = ItemFrames.spawnAt(instance, pos, Direction.valueOf(d.get("dir").getAsString()), type);

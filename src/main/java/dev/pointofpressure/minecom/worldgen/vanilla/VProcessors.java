@@ -19,7 +19,7 @@ import java.util.Set;
 /**
  * A vanilla structure processor list (rule / protected_blocks / block_rot), applied
  * per placed block. Reimplemented from the algorithm. All processor randomness is
- * position-seeded — {@code RandomSource.create(Mth.getSeed(pos))} — so each block is
+ * position-seeded, {@code RandomSource.create(Mth.getSeed(pos))}, so each block is
  * decided independently by its world coordinates (no shared stream, no ordering).
  */
 public final class VProcessors {
@@ -107,7 +107,7 @@ public final class VProcessors {
             case "minecraft:block_ignore", "minecraft:jigsaw_replacement", "minecraft:gravity",
                  "minecraft:blackstone_replace", "minecraft:lava_submerged_block", "minecraft:capped" -> {
                 // block_ignore/jigsaw handled by the placement driver; others unused by the modelled
-                // structures (capped wraps a delegate — TODO if a modelled list needs it).
+                // structures (capped wraps a delegate, TODO if a modelled list needs it).
                 return null;
             }
             default -> throw new IllegalStateException("unsupported processor " + type);
@@ -162,7 +162,7 @@ public final class VProcessors {
     private static PosPredicate parsePosPredicate(JsonObject p) {
         String type = p.get("predicate_type").getAsString();
         if (type.equals("minecraft:axis_aligned_linear_pos")) {
-            // rare (1 use); a deterministic position ramp — approximate as always true so it never
+            // rare (1 use); a deterministic position ramp, approximate as always true so it never
             // silently drops blocks. TODO exact if a modelled structure depends on it.
             return (x, y, z) -> true;
         }

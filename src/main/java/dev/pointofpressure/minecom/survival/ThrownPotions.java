@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * ThrownSplashPotion / ThrownLingeringPotion / AreaEffectCloud (26.1.2):
  * splash hits affect living entities within a 4-block reach of the impact
  * with effect strength scaled 1 - dist/4 (durations under 20 ticks are
- * dropped); lingering hits leave an area cloud — radius 3.0 shrinking by
+ * dropped); lingering hits leave an area cloud, radius 3.0 shrinking by
  * 0.5 per application plus radius/duration per tick, 10gt arming delay,
  * 600gt lifetime, effects at 1/4 duration with a 20gt per-entity cooldown.
  * Distance scaling uses impact-to-entity center distance rather than

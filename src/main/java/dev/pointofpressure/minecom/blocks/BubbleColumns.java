@@ -26,12 +26,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * water when their driver goes away. Entities intersecting a column get the
  * vanilla per-tick velocity ramps (inside: vy±0.03/0.06 toward -0.3/0.7;
  * open-surface cell: ±0.03/0.1 toward -0.9/1.8, Minestom velocity is
- * blocks/second so ×20); boats instead arm AbstractBoat's 60gt timer — a
+ * blocks/second so ×20); boats instead arm AbstractBoat's 60gt timer, a
  * drag column then ejects riders and lets the hull sink, a push column
  * launches it (2.7 with a player aboard, 0.6 empty). Simplifications
  * (AUDIT.md): column cells aren't water sources for the flow engine
  * (vanilla's getFluidState is), columns are event-driven and session-scoped
- * (worldgen soul sand under oceans doesn't self-start — Redstone-registry
+ * (worldgen soul sand under oceans doesn't self-start, Redstone-registry
  * pattern), the per-entity clamp applies once per tick from the highest
  * intersected cell rather than per swept block, and the whirlpool/upward
  * particles + ambient sounds are skipped (client visuals).
@@ -56,7 +56,7 @@ public final class BubbleColumns {
     }
 
     /**
-     * A block changed here — schedule the vanilla updateShape rechecks (the cell
+     * A block changed here, schedule the vanilla updateShape rechecks (the cell
      * above a new driver, the cell itself, and the cell above for decay
      * cascades). Public for tests and direct-set callers (world.setBlock skips
      * the place event).
@@ -108,7 +108,7 @@ public final class BubbleColumns {
             if (!current.compare(columnState)
                     || !propsEqual(current, columnState)) {
                 instance.setBlock(x, cy, z, columnState);
-                // a reverted cell is live water again — let the flow engine reconsider it
+                // a reverted cell is live water again, let the flow engine reconsider it
                 if (!isColumn(columnState)) Fluids.notifyAround(new Vec(x, cy, z));
             } else if (!isColumn(columnState)) {
                 break; // reverting: stop once we hit plain water that already matches
@@ -219,7 +219,7 @@ public final class BubbleColumns {
         } else {
             boolean playerAboard = boat.getPassengers().stream().anyMatch(p -> p instanceof Player);
             Vec v = boat.getVelocity();
-            // the hop teleport keeps the launch observable — Boats' surface easing
+            // the hop teleport keeps the launch observable, Boats' surface easing
             // would otherwise re-zero the vertical velocity on the very next tick
             Pos bp = boat.getPosition();
             boat.teleport(new Pos(bp.x(), bp.y() + 1.2, bp.z(), bp.yaw(), bp.pitch()));

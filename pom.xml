@@ -10,7 +10,7 @@
   <packaging>jar</packaging>
 
   <name>Minecom</name>
-  <description>Vanilla Minecraft rebuilt on Minestom — multithreaded from the ground up</description>
+  <description>Vanilla Minecraft rebuilt on Minestom, multithreaded from the ground up</description>
 
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
@@ -30,7 +30,7 @@
       <version>1.5.18</version>
     </dependency>
     <!--
-      vibenilla worldgen (Apache-2.0), pinned @ ffaafa1 — a BINARY dependency,
+      vibenilla worldgen (Apache-2.0), pinned @ ffaafa1, a BINARY dependency,
       never vendored into src/ (see NOTICE, docs/AUDIT.md). Used ONLY by the
       offline region-diff harness (GenRegions "nether_vibenilla" token) to
       measure an adopted, bit-exact Nether; the live server keeps NetherGen

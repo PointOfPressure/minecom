@@ -24,7 +24,7 @@ import java.util.Set;
  * infinite-source creation; lava spreads 3 blocks and flows slower; water+lava
  * makes obsidian/cobblestone/stone; buckets pick up and place sources. Sideways
  * spread is weighted toward the nearest hole within getSlopeFindDistance blocks
- * (FlowingFluid.getSpread/getSlopeDistance, 26.2 decompile-verified) — see
+ * (FlowingFluid.getSpread/getSlopeDistance, 26.2 decompile-verified), see
  * {@link #holeDistance} and {@link #slopeDistance}; with no hole in range it
  * falls back to spreading evenly in every open direction, matching vanilla's
  * own dead-end behavior.
@@ -184,7 +184,7 @@ public final class Fluids {
         // shortest path to a "hole" (a cell that can drain further down) within
         // getSlopeFindDistance blocks actually receive fluid; ties spread together. A dead end
         // in every direction (lowest stays the search's own not-found sentinel) falls back to
-        // spreading evenly, which is this codebase's old unconditional behavior — so a fully
+        // spreading evenly, which is this codebase's old unconditional behavior, so a fully
         // enclosed/flat area (no holes anywhere in range) is unaffected by this change.
         java.util.Map<Long, Boolean> holeCache = new java.util.HashMap<>();
         int[] distance = new int[4];
@@ -211,7 +211,7 @@ public final class Fluids {
 
     private static int oppositeDir(int i) { return i ^ 1; } // DIRS pairs (0,1)=+-x, (2,3)=+-z
 
-    /** WaterFluid/LavaFluid.getSlopeFindDistance (overworld values — the nether's faster-lava
+    /** WaterFluid/LavaFluid.getSlopeFindDistance (overworld values, the nether's faster-lava
      * override isn't modeled here, a pre-existing separate gap, see AUDIT.md). */
     private static int slopeFindDistance(boolean water) { return water ? 4 : 2; }
 
@@ -225,7 +225,7 @@ public final class Fluids {
         return below != null && !below.isSolid();
     }
 
-    /** Whether fluid can occupy/pass through (x,y,z) at all for BFS purposes — air or a
+    /** Whether fluid can occupy/pass through (x,y,z) at all for BFS purposes, air or a
      * non-source cell of the same fluid (FlowingFluid.canMaybePassThrough excludes existing
      * sources of its own type, approximated here the same way the rest of this file treats
      * "empty" targets: only air or matching flowing fluid, not arbitrary replaceable blocks). */
@@ -338,7 +338,7 @@ public final class Fluids {
     private static void bucket(PlayerUseItemOnBlockEvent e) {
         // AbstractCauldronBlock.useItemOn takes priority over BucketItem's own generic
         // place-a-source-block fallback (real vanilla: the clicked BLOCK's own interaction
-        // always runs before an item's fallback use) — Cauldrons.java owns this entirely.
+        // always runs before an item's fallback use), Cauldrons.java owns this entirely.
         if (CAULDRONS.contains(e.getInstance().getBlock(e.getPosition()).key().value())) return;
 
         Material held = e.getItemStack().material();

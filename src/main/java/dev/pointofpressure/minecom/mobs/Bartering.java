@@ -23,14 +23,14 @@ import java.util.concurrent.ThreadLocalRandom;
  * BuiltInLootTables.PIGLIN_BARTERING) and drops the result. Real vanilla instead
  * requires THROWING the ingot so the piglin's own item-pickup AI notices and picks it
  * up (StartAdmiringItemIfSeen sensor), then admires it for ~6s (ADMIRING_ITEM memory,
- * 119-tick expiry) before responding — this project has no general mob item-pickup
+ * 119-tick expiry) before responding, this project has no general mob item-pickup
  * system at all yet (no mob besides villagers can pick up a dropped item, per
  * docs/AUDIT.md), so the trigger is simplified to a direct hand-off, the same
  * simplification already used by every other interaction-based mechanic here
  * (Breeding, Shearing: real vanilla's throw/feed detection collapsed to a direct
- * right-click). Only the regular Piglin barters in real vanilla — PiglinBrute has no
- * bartering behavior in PiglinBruteAi. The loot table itself — weights, counts, the
- * two enchant_randomly(soul_speed) entries, the two set_potion entries — is the real
+ * right-click). Only the regular Piglin barters in real vanilla, PiglinBrute has no
+ * bartering behavior in PiglinBruteAi. The loot table itself, weights, counts, the
+ * two enchant_randomly(soul_speed) entries, the two set_potion entries, is the real
  * unmodified vanilla data, evaluated through the same generic LootTables engine used
  * for every other table in this project (LootTables.applyItemFunctions now handles
  * both of those function types).

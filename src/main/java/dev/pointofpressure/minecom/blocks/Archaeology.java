@@ -32,23 +32,23 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Archaeology: brushing suspicious_sand/suspicious_gravel, decompile-verified against
  * {@code BrushItem}/{@code BrushableBlock}/{@code BrushableBlockEntity} (26.2, freshly
- * decompiled — no cached copy existed before this pass).
+ * decompiled, no cached copy existed before this pass).
  *
  * <p><b>The engine gap this works around</b>: real vanilla's {@code onUseTick} is a per-tick
  * callback the server calls on the held item every tick while a use-animation is active.
  * Minestom exposes no such hook (only begin/finish/cancel, see {@code Crossbow.java}'s own
  * class doc for the same gap), so brush progress is driven by a global per-tick poll
- * ({@link #tickBrushingPlayers}) over {@code isUsingItem()}/{@code getCurrentItemUseTime()} —
+ * ({@link #tickBrushingPlayers}) over {@code isUsingItem()}/{@code getCurrentItemUseTime()} -
  * the same tick-driven-not-wall-clock idiom {@code WeatherCycle}/{@code Campfires} already use
  * for their own periodic state, just reading the player's OWN engine-tracked use-timer instead
  * of a subsystem timer. The 10-tick brush cadence gate ({@code timeElapsed % 10 == 5} in the
  * decompile, where {@code timeElapsed = getUseDuration - ticksRemaining + 1}) becomes
  * {@code getCurrentItemUseTime() % 10 == 4} once re-derived against Minestom's up-counting
- * timer instead of vanilla's down-counting one — same tick, different arithmetic direction.
+ * timer instead of vanilla's down-counting one, same tick, different arithmetic direction.
  *
  * <p>Unlike a block-targeted right-click on an air-facing item (which Minestom's own
  * {@code UseItemListener} already recognizes for BRUSH/GOAT_HORN/SPYGLASS/bundles and starts
- * automatically — see {@code GoatHorns.java}'s class doc), a BLOCK-targeted click routes
+ * automatically, see {@code GoatHorns.java}'s class doc), a BLOCK-targeted click routes
  * through {@code BlockPlacementListener} instead, which never starts the engine's use-timer on
  * its own. {@link #useOnBlock} starts it manually ({@code Player#refreshItemUse}/
  * {@code refreshActiveHand}, the exact same two calls {@code UseItemListener} makes
@@ -58,16 +58,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Simplifications (AUDIT): the continuous look-direction raycast real vanilla re-evaluates
  * every tick ({@code calculateHitResult}, which cancels brushing the instant the player looks
  * away) is replaced by a single position+face capture at click time, re-validated only against
- * "is this still a suspicious block" each poll — a player can look elsewhere mid-brush without
+ * "is this still a suspicious block" each poll, a player can look elsewhere mid-brush without
  * interrupting it, a real behavioral difference from vanilla, not a hidden one. Falling
  * (BrushableBlock implements Fallable) rides the existing gravity-block system
- * (blocks/BlockRules.java — suspicious_sand/suspicious_gravel added to its whitelist) rather
+ * (blocks/BlockRules.java, suspicious_sand/suspicious_gravel added to its whitelist) rather
  * than vanilla's own unconditional per-2-tick check; a block that starts falling while
  * mid-brushed orphans its tracked progress (a rare edge case: structure-placed suspicious
  * blocks normally rest on solid ground), same "in-flight state, acceptable loss" precedent
  * TrialChambers' currentMobs uses. No dust/falling-block particles (client-visual, same
  * established note as every other particle-only gap in this file). Worldgen does NOT place
- * these blocks yet (a separate, deliberately out-of-scope follow-up — see AUDIT): this file is
+ * these blocks yet (a separate, deliberately out-of-scope follow-up, see AUDIT): this file is
  * the reusable subsystem, exercised here via {@link #registerLoot} the same way
  * {@code Containers.registerLoot} lets a structure register pending chest loot without
  * generation-time resolution.
@@ -112,7 +112,7 @@ public final class Archaeology {
     }
 
     /** A structure (or a test) marks a suspicious block's eventual loot, rolled on the brush
-     * that completes it — not before, matching real vanilla's LootTable NBT resolution timing
+     * that completes it, not before, matching real vanilla's LootTable NBT resolution timing
      * (same design as {@code Containers.registerLoot}). */
     public static void registerLoot(Point pos, String archaeologyTableId) {
         State state = BLOCKS.computeIfAbsent(Persist.posKey(pos), k -> new State());
@@ -141,7 +141,7 @@ public final class Archaeology {
     /**
      * Walks the tracked sessions directly rather than
      * {@code MinecraftServer.getConnectionManager().getOnlinePlayers()} (the more obvious
-     * choice — deliberately avoided: PlayTest's fake player never performs a real login/
+     * choice, deliberately avoided: PlayTest's fake player never performs a real login/
      * config/play handshake, so it's never in that registry, same documented gap
      * scenarioAdminCommands' class doc already calls out for command selectors; this shape
      * sidesteps it instead of being untestable).
@@ -213,7 +213,7 @@ public final class Archaeology {
         playBrushSound(state.instance, state.pos, block, true);
 
         ItemStack held = user.getItemInHand(user.getItemUseHand() != null ? user.getItemUseHand() : PlayerHand.MAIN);
-        // hurtAndBreak(1) only fires on the completing brush (return true), not every stroke —
+        // hurtAndBreak(1) only fires on the completing brush (return true), not every stroke -
         // decompile-verified: BrushItem.onUseTick guards it behind brush()'s own return value.
         PlayerHand hand = user.getItemUseHand() != null ? user.getItemUseHand() : PlayerHand.MAIN;
         user.setItemInHand(hand, Items.damageItem(user, held, 1));
@@ -266,7 +266,7 @@ public final class Archaeology {
     }
 
     /** Archaeology persistence: pending/rolled loot + in-progress brush count survive a restart
-     * (worldgen never re-derives these — nothing places suspicious blocks yet, see class doc —
+     * (worldgen never re-derives these, nothing places suspicious blocks yet, see class doc -
      * but a manually {@link #registerLoot}-tagged block still needs to ride out a save/reload
      * the same way structure chest loot does). */
     private static StateAdapter persistence() {

@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The region scheduler — the entry point of the P2 multi-core design
+ * The region scheduler, the entry point of the P2 multi-core design
  * (docs/MULTICORE.md). It owns the set of {@link Region}s and installs the tick
  * barrier that drives them.
  *
@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * registered instance gets exactly one region owning all of it, ticking on the
  * server tick thread via {@link RegionExecutor#sameThread()}. The barrier fires
  * every tick, but with one all-owning region on the tick thread and no message
- * producers yet, it is behavior-transparent — the entire existing suite must
+ * producers yet, it is behavior-transparent, the entire existing suite must
  * pass with it active, which is M1's gate. M2 subdivides into a static grid on
  * a worker pool; M3 gives the {@link RegionQueue} its first producers.
  *
@@ -48,7 +48,7 @@ public final class Regions {
         String raw = System.getenv().getOrDefault("MINECOM_REGIONS", "world").trim().toLowerCase();
         if (raw.equals("world")) return Mode.WORLD;
         throw new IllegalStateException("MINECOM_REGIONS=" + raw
-                + " is not supported before M2 — only 'world' (region=world) exists in M1");
+                + " is not supported before M2, only 'world' (region=world) exists in M1");
     }
 
     /**
@@ -83,7 +83,7 @@ public final class Regions {
     /**
      * One tick boundary for the whole scheduler: run each region's tick through
      * its executor. In M1 all regions use the same-thread executor, so this runs
-     * inline on the tick thread — indistinguishable from not existing. M2 fans
+     * inline on the tick thread, indistinguishable from not existing. M2 fans
      * the region ticks out across the worker pool and joins on this barrier.
      */
     public static void tickBarrier() {

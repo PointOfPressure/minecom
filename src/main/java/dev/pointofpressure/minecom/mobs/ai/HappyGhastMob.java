@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * ghast right-clicked bare mounts up to 4 players through Minestom's native
  * passenger API. The FIRST passenger steers while harnessed and not on a
  * still-timeout: strafe from left/right, pitch-projected forward (backward
- * halves and reverses it), jump adds +0.5 up — all scaled 3.9 x
+ * halves and reverses it), jump adds +0.5 up, all scaled 3.9 x
  * FLYING_SPEED(0.05) and integrated with vanilla's 0.91 flying friction;
  * yaw eases 8%/tick toward the rider's, pitch is the rider's halved. A
  * player standing on its 4x4 top turns it into a still platform (10gt
@@ -57,7 +57,7 @@ public final class HappyGhastMob {
     private Vec velocity = Vec.ZERO; // vanilla-style per-tick delta, friction-integrated
     private int stillTimeout;
     private long age;
-    // mount order, oldest first — 26.1.2's getPassengers() is an unordered Set,
+    // mount order, oldest first, 26.1.2's getPassengers() is an unordered Set,
     // but vanilla's getControllingPassenger is passengers.get(0) (mount order)
     private final java.util.List<Player> mountOrder = new java.util.ArrayList<>();
 

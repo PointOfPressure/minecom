@@ -30,7 +30,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Wolf and cat taming, sitting, collar dyeing, feeding, and wolf owner-defense AI.
  * Verified against decompiled TamableAnimal/Wolf/Cat (26.2): bone/fish taming is a
- * flat 1-in-3 roll per feed (Wolf.tryToTame / Cat.tryToTame — no growing "trust"
+ * flat 1-in-3 roll per feed (Wolf.tryToTame / Cat.tryToTame, no growing "trust"
  * meter, contrary to a common Bedrock-influenced assumption), a tame wolf's max
  * health jumps 8 -&gt; 40 (Wolf.applyTamingSideEffects), and feeding heals
  * {@code healingFactor * FOOD.nutrition()} (Wolf.feed / TamableAnimal.feed) with a
@@ -63,7 +63,7 @@ public final class Taming {
 
     /**
      * Registered after Combat.register (see Bootstrap) so both damage listeners below
-     * observe Combat's cancellation/mitigation decisions rather than racing them —
+     * observe Combat's cancellation/mitigation decisions rather than racing them -
      * deliberately kept as separate listeners instead of edits inside Combat.java's
      * dense, already-tested damage pipeline.
      */
@@ -196,7 +196,7 @@ public final class Taming {
     // ------------------------------------------------------------------ owner defense (wolves only)
 
     /**
-     * OwnerHurtByTargetGoal: called from Combat.damaged when a player takes a hit —
+     * OwnerHurtByTargetGoal: called from Combat.damaged when a player takes a hit -
      * every tamed wolf owned by that player within follow range retaliates against
      * the attacker.
      */
@@ -205,7 +205,7 @@ public final class Taming {
     }
 
     /**
-     * OwnerHurtTargetGoal: called from Combat.attack when a player lands a hit —
+     * OwnerHurtTargetGoal: called from Combat.attack when a player lands a hit -
      * every tamed wolf owned by that player within follow range piles on too.
      */
     public static void ownerAttacked(Player owner, LivingEntity target) {

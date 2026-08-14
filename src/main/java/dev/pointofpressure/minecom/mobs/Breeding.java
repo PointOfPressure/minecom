@@ -103,7 +103,7 @@ public final class Breeding {
 
     /**
      * Ticks left on this mob's post-breed cooldown, for RegionStore's mob-snapshot persistence
-     * — 0 if none. IN_LOVE (30s) isn't persisted alongside it: too short-lived to be worth the
+     *, 0 if none. IN_LOVE (30s) isn't persisted alongside it: too short-lived to be worth the
      * same treatment, matching this project's existing "item entities in flight" acceptable-loss
      * precedent (AUDIT.md).
      */

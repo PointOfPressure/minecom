@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * Chorus plants: the branching stem-and-flower growth scattered across the End
  * highlands. Faithful port of ChorusFlowerBlock.generatePlant/growTreeRecursive
- * (the worldgen entry — the organic post-placement randomTick regrowth is not
+ * (the worldgen entry, the organic post-placement randomTick regrowth is not
  * ported) plus ChorusPlantBlock.getStateWithConnections for the 6-way connection
  * blockstate. Placement itself (count 0-4 per chunk, in_square, MOTION_BLOCKING
  * heightmap, end_highlands only) is a standalone per-chunk pass on the live

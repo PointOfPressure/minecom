@@ -12,7 +12,7 @@ import java.util.Map;
  * The ten obsidian spikes ringing the central End island (EndSpikeFeature). Their
  * ring positions are fixed (radius 42, 10 evenly-spaced angles); which spike gets
  * which size/height, and whether it is iron-caged, comes from a world-seeded shuffle
- * of [0,10) — matching EndSpikeFeature.SpikeCacheLoader.
+ * of [0,10), matching EndSpikeFeature.SpikeCacheLoader.
  */
 public final class VEndSpikes {
 
@@ -47,7 +47,7 @@ public final class VEndSpikes {
     /** The End's world floor: {@code level.getMinY()} for the_end == 0 (EndSpikeFeature scans from here). */
     private static final int MIN_Y = 0;
 
-    /** Sink for placed blocks — lets {@link #placeBlocks} be verified without a live Instance. */
+    /** Sink for placed blocks, lets {@link #placeBlocks} be verified without a live Instance. */
     @FunctionalInterface
     public interface BlockSink { void set(int x, int y, int z, Block block); }
 
@@ -56,7 +56,7 @@ public final class VEndSpikes {
         for (Spike s : spikes(worldSeed)) {
             placeBlocks(s, end::setBlock);
             // the end crystal perched on the pillar (heals the dragon in the full fight);
-            // an entity, not a block — only spawned when we have a live instance.
+            // an entity, not a block, only spawned when we have a live instance.
             var crystal = new net.minestom.server.entity.Entity(net.minestom.server.entity.EntityType.END_CRYSTAL);
             crystal.setInstance(end, new net.minestom.server.coordinate.Pos(s.x + 0.5, s.height + 1, s.z + 0.5));
         }
@@ -65,7 +65,7 @@ public final class VEndSpikes {
 
     /**
      * The 5x5 obsidian spawn platform: {@code EndPlatformFeature.createEndPlatform} at origin
-     * {@code END_SPAWN_POINT.below() = (100,49,0)} — dz/dx in [-2,2], dy in [-1,3): dy=-1 is
+     * {@code END_SPAWN_POINT.below() = (100,49,0)}, dz/dx in [-2,2], dy in [-1,3): dy=-1 is
      * obsidian (y=48), dy 0..2 carved to air (y49-51). Ground truth measured from the vanilla
      * 26.2 region files (seed 20260708): obsidian exactly at y=48, x98-102, z-2..2. Vanilla
      * places it at dimension entry; it is present in every vanilla end region file, so

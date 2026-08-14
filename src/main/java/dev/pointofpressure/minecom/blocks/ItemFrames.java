@@ -25,7 +25,7 @@ import java.util.Set;
  * ItemFrame.interact/hurtServer (decompile-verified): right-clicking an empty frame with a held
  * item mounts it (consuming 1) and plays the add-item sound; right-clicking a frame that already
  * holds an item just cycles its display through the 8 real 45-degree rotation steps, regardless
- * of what's in the player's hand — an empty-handed click on a filled frame still rotates it.
+ * of what's in the player's hand, an empty-handed click on a filled frame still rotates it.
  * Attacking a frame that holds an item knocks the item back out into the world WITHOUT
  * destroying the frame; only attacking an already-empty frame breaks it, dropping the item_frame
  * item itself. Glow item frames are the identical mechanic under a second entity type (their
@@ -105,7 +105,7 @@ public final class ItemFrames {
         return FRAME_TYPES.contains(type);
     }
 
-    /** Spawn a bare (unfilled) frame of {@code type} at its exact hanging center — no click/consume side effects. */
+    /** Spawn a bare (unfilled) frame of {@code type} at its exact hanging center, no click/consume side effects. */
     public static Entity spawnAt(Instance instance, Pos center, Direction dir, EntityType type) {
         Entity frame = new Entity(type);
         frame.setNoGravity(true);

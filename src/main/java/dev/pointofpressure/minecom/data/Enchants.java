@@ -173,12 +173,12 @@ public final class Enchants {
         return VanillaData.itemHasTag(item.material(), def.primaryItems());
     }
 
-    /** tags/enchantment/in_enchanting_table.json — the pool the table draws offers from. */
+    /** tags/enchantment/in_enchanting_table.json, the pool the table draws offers from. */
     public static boolean inEnchantingTable(EnchantmentDef def) {
         return VanillaData.enchantmentTag("in_enchanting_table").contains("minecraft:" + def.path());
     }
 
-    /** tags/enchantment/curse.json — Grindstone.removeNonCursesFrom keeps these, Anvils/table skip refunding them. */
+    /** tags/enchantment/curse.json, Grindstone.removeNonCursesFrom keeps these, Anvils/table skip refunding them. */
     public static boolean isCurse(EnchantmentDef def) {
         return VanillaData.enchantmentTag("curse").contains("minecraft:" + def.path());
     }
@@ -207,13 +207,13 @@ public final class Enchants {
     // Java behavior, not bundled data.
     //
     // Deliberate simplification: the client-visible "clue" (Standard Galactic
-    // Alphabet hint icons, EnchantmentMenu.enchantClue/levelClue) is not sent — it's
+    // Alphabet hint icons, EnchantmentMenu.enchantClue/levelClue) is not sent, it's
     // a pure cosmetic preview recomputed identically from the same seed at click
     // time, so it has no gameplay effect and isn't observable by a headless test.
     // ENCHANTMENT_TABLE_SEED and the three level-requirement properties ARE sent
     // (real client UI needs them to show "8 / 16 / 24" and enable/disable buttons).
     // Max-stack-1 on the item slot (EnchantmentMenu's Slot override) also isn't
-    // enforced — same class of simplification Anvils.java already documents.
+    // enforced, same class of simplification Anvils.java already documents.
 
     public static final class EnchantInventory extends Inventory {
         EnchantInventory() {
@@ -316,7 +316,7 @@ public final class Enchants {
 
     /**
      * EnchantmentHelper.getEnchantmentCost, called once per slot against a CONTINUING
-     * random stream (not reseeded per slot — each call draws its own 2 nextInt values,
+     * random stream (not reseeded per slot, each call draws its own 2 nextInt values,
      * 6 total across the 3 slots). Package-visible: SelfTest asserts fixed-seed
      * determinism against this directly (no Instance/bookshelf lookup needed).
      */
@@ -431,7 +431,7 @@ public final class Enchants {
         return Optional.empty();
     }
 
-    /** EnchantmentMenu.clickMenuButton, ported: lapis cost == XP LEVELS deducted, buttonId+1 — NOT the displayed cost. */
+    /** EnchantmentMenu.clickMenuButton, ported: lapis cost == XP LEVELS deducted, buttonId+1, NOT the displayed cost. */
     private static void buttonClick(InventoryButtonClickEvent e) {
         if (!(e.getInventory() instanceof EnchantInventory inv)) return;
         Session session = SESSIONS.get(inv);

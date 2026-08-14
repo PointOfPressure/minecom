@@ -192,12 +192,12 @@ public final class VanillaMobs {
     }
 
     /**
-     * CaveSpider extends Spider (decompile-verified: no registerGoals override at all — same
+     * CaveSpider extends Spider (decompile-verified: no registerGoals override at all, same
      * leap/daylight-averse-attack/night-only-target AI, unchanged) with only two real
      * differences: createAttributes overrides MAX_HEALTH to 12 (vs Spider's 16, everything
-     * else — speed/followRange/attackDamage/armor — inherited as-is), and doHurtTarget adds
-     * a poison bite (Combat.java's attack() already carries this exact CAVE_SPIDER branch —
-     * 7s Normal/15s Hard/none Easy-Peaceful — added ahead of this factory existing, so wiring
+     * else, speed/followRange/attackDamage/armor, inherited as-is), and doHurtTarget adds
+     * a poison bite (Combat.java's attack() already carries this exact CAVE_SPIDER branch -
+     * 7s Normal/15s Hard/none Easy-Peaceful, added ahead of this factory existing, so wiring
      * this mob up is the only piece that was actually missing).
      */
     public static EntityCreature caveSpider(Instance instance, Pos pos) {
@@ -227,10 +227,10 @@ public final class VanillaMobs {
     /**
      * Endermite: registerGoals is real vanilla's plain Monster shape (melee 2, water-avoiding
      * stroll 3, look-at-player 7, random-look 8; targets hurt-by(alert others) 1, nearest-player
-     * 2 — decompile-verified, no daylight/leap quirks like the spiders above). The one real
+     * 2, decompile-verified, no daylight/leap quirks like the spiders above). The one real
      * mechanic beyond stock melee AI is MAX_LIFE=2400 ticks (120s): real vanilla only exempts
      * this despawn if isPersistenceRequired() (a name tag), which this project doesn't model
-     * (see AUDIT.md's "no name tags" note) — so it's unconditional here, matching the
+     * (see AUDIT.md's "no name tags" note), so it's unconditional here, matching the
      * wandering trader's own unconditional despawn-timer (further down this file).
      */
     public static EntityCreature endermite(Instance instance, Pos pos) {
@@ -269,7 +269,7 @@ public final class VanillaMobs {
         brain.addTargetGoal(2, new Goals.NearestAttackablePlayer(brain, true));
         // joined (unlike most mob factories' fire-and-forget setInstance): this one backs
         // InfestedBlocks.spawnInfestation, an ambush spawn a player expects to see the instant
-        // they break the block — Entity.setInstance returns a CompletableFuture, and callers
+        // they break the block, Entity.setInstance returns a CompletableFuture, and callers
         // checking world.getEntities() right after an un-joined call can occasionally race its
         // completion (confirmed via a flaky playtest check that still failed with zero
         // real-time wait between the break and the check, i.e. not the usual sleep-vs-real-tick
@@ -280,7 +280,7 @@ public final class VanillaMobs {
 
     /**
      * Silverfish.SilverfishWakeUpFriendsGoal: entity-attributed damage arms a
-     * one-shot countdown (adjustedTickDelay(20) ≈ 20 real ticks — vanilla's
+     * one-shot countdown (adjustedTickDelay(20) ≈ 20 real ticks, vanilla's
      * "friends arrive ~1s after the hit"; repeat hits while armed don't reset
      * it), then InfestedBlocks.wakeFriends runs the destroy-and-release scan.
      */
@@ -319,7 +319,7 @@ public final class VanillaMobs {
 
     /**
      * Silverfish.SilverfishMergeWithStoneGoal: while idle (no target,
-     * navigation done), roll a merge before falling back to plain strolling —
+     * navigation done), roll a merge before falling back to plain strolling -
      * vanilla rolls 1-in-reducedTickDelay(10)=5 per every-other-tick goal
      * evaluation; this brain evaluates every tick, so 1-in-10 keeps the same
      * rate. The candidate is the single block one random direction (of 6) away
@@ -431,7 +431,7 @@ public final class VanillaMobs {
         return mob;
     }
 
-    /** ZombifiedPiglin: zombie body, neutral — only the grudge targets, and it alerts the pack. */
+    /** ZombifiedPiglin: zombie body, neutral, only the grudge targets, and it alerts the pack. */
     public static EntityCreature zombifiedPiglin(Instance instance, Pos pos) {
         EntityCreature mob = new EntityCreature(EntityType.ZOMBIFIED_PIGLIN);
         mob.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.of(Material.GOLDEN_SWORD));
@@ -445,7 +445,7 @@ public final class VanillaMobs {
         return mob;
     }
 
-    /** Blaze: hovering fireball volleys — 3 shots, 6 ticks apart, every ~110 ticks (from Blaze.BlazeAttackGoal). */
+    /** Blaze: hovering fireball volleys, 3 shots, 6 ticks apart, every ~110 ticks (from Blaze.BlazeAttackGoal). */
     public static EntityCreature blaze(Instance instance, Pos pos) {
         EntityCreature mob = new EntityCreature(EntityType.BLAZE);
         VBrain brain = brain(mob, 0.23, 48, 6, 20, 0);
@@ -480,7 +480,7 @@ public final class VanillaMobs {
     }
 
     /**
-     * Breeze: an agile wind mob (30 HP, speed 0.63, follow 24 — Breeze.createAttributes)
+     * Breeze: an agile wind mob (30 HP, speed 0.63, follow 24, Breeze.createAttributes)
      * that hops around its target and shoots wind charges: a projectile whose burst
      * deals 1 direct-hit damage and launches everything within 3 blocks upward
      * (BreezeWindCharge.explode radius 3, knockback-only), also flipping wooden
@@ -546,7 +546,7 @@ public final class VanillaMobs {
     }
 
     /**
-     * BreezeWindCharge.explode: a radius-3 knockback-only burst — 1 damage to the
+     * BreezeWindCharge.explode: a radius-3 knockback-only burst, 1 damage to the
      * direct-hit entity, an upward launch for everything caught in it (the breeze
      * itself is immune), and a "trigger" interaction that flips buttons, doors,
      * trapdoors, and fence gates it engulfs.
@@ -596,7 +596,7 @@ public final class VanillaMobs {
 
     // ---------------------------------------------------------------- hostile variants
 
-    // armor tiers by slot (leather, copper, gold, chainmail, iron, diamond) — Mob.getEquipmentForSlot
+    // armor tiers by slot (leather, copper, gold, chainmail, iron, diamond), Mob.getEquipmentForSlot
     private static final Material[][] ARMOR = {
             {Material.LEATHER_HELMET, Material.COPPER_HELMET, Material.GOLDEN_HELMET, Material.CHAINMAIL_HELMET, Material.IRON_HELMET, Material.DIAMOND_HELMET},
             {Material.LEATHER_CHESTPLATE, Material.COPPER_CHESTPLATE, Material.GOLDEN_CHESTPLATE, Material.CHAINMAIL_CHESTPLATE, Material.IRON_CHESTPLATE, Material.DIAMOND_CHESTPLATE},
@@ -606,7 +606,7 @@ public final class VanillaMobs {
 
     /**
      * Mob.populateDefaultEquipmentSlots: 15% x regional-difficulty special multiplier
-     * to wear armor at all (so a fresh Normal world spawns none — vanilla behavior),
+     * to wear armor at all (so a fresh Normal world spawns none, vanilla behavior),
      * base tier leather/copper/gold + three 10.87% upgrade rolls, filling helmet down
      * with a 25% stop chance between pieces (10% on Hard).
      */
@@ -651,7 +651,7 @@ public final class VanillaMobs {
     }
 
     /**
-     * Zombie.getSpawnAsBabyOdds: 5% chance to spawn as a baby — smaller hitbox
+     * Zombie.getSpawnAsBabyOdds: 5% chance to spawn as a baby, smaller hitbox
      * (ZombieMeta handles the client-visible scaling), 1.5x movement speed
      * (Zombie.SPEED_MODIFIER_BABY: ADD_MULTIPLIED_BASE 0.5, i.e. base*(1+0.5)).
      */
@@ -738,12 +738,12 @@ public final class VanillaMobs {
     /**
      * Piglin: neutral (retaliates only), carries a golden sword. Flees nearby soul
      * fire sources (PiglinAi.avoidRepellent, decompile-verified:
-     * SetWalkTargetAwayFrom.pos(NEAREST_REPELLENT, speed 1.0, 8) — the
+     * SetWalkTargetAwayFrom.pos(NEAREST_REPELLENT, speed 1.0, 8), the
      * piglin_repellents item/block tag is soul_torch/soul_lantern/soul_campfire).
      * Not built via the shared melee() helper (unlike every other simple brute in
      * this codebase) because it needs its own VBrain reference for brain.moveTo();
      * ported as a manual scheduled block scan (every 20 ticks, matching this
-     * project's other periodic-environmental-check conventions — sunburn, enderman
+     * project's other periodic-environmental-check conventions, sunburn, enderman
      * water) rather than the full Brain-sensor/memory framework real vanilla uses,
      * the same kind of simplification already used for evoker/illusioner's
      * spellcasting.
@@ -784,9 +784,9 @@ public final class VanillaMobs {
     }
 
     /**
-     * Piglin brute: elite bastion guard (decompile-verified stats — createAttributes:
+     * Piglin brute: elite bastion guard (decompile-verified stats, createAttributes:
      * MAX_HEALTH 50, MOVEMENT_SPEED 0.35, ATTACK_DAMAGE 7, FOLLOW_RANGE 12), golden axe
-     * instead of a sword, and — unlike a regular piglin — always hostile on sight (real
+     * instead of a sword, and, unlike a regular piglin, always hostile on sight (real
      * vanilla: canHunt()=false, no gold-armor neutrality at all). This project's own
      * piglin() doesn't model gold-armor neutrality or hoglin-hunting either, so the two
      * mobs' AI shapes are already identical beyond the hostility flag and stats.
@@ -804,10 +804,10 @@ public final class VanillaMobs {
 
     /**
      * Zoglin: hoglin's nether-corrupted zombified form (decompile-verified createAttributes:
-     * MAX_HEALTH 40, MOVEMENT_SPEED 0.3, KNOCKBACK_RESISTANCE 0.6, ATTACK_DAMAGE 6 — same
+     * MAX_HEALTH 40, MOVEMENT_SPEED 0.3, KNOCKBACK_RESISTANCE 0.6, ATTACK_DAMAGE 6, same
      * numbers as hoglin() aside from the knockback resistance, since it's literally the same
      * base creature). Real vanilla is hostile to every nearby living entity except other
-     * zoglins/creepers, not just players — approximated here as player-hostile only, matching
+     * zoglins/creepers, not just players, approximated here as player-hostile only, matching
      * the same non-player-targeting simplification already accepted throughout this codebase
      * (e.g. iron golem's own village-defense targeting is a fixed hostile-mob whitelist, not
      * "attacks anything"). The 20%-chance baby variant (0.5 attack damage) is also not
@@ -821,9 +821,9 @@ public final class VanillaMobs {
 
     /**
      * Giant: legacy/essentially-unused mob (decompile-verified createAttributes: MAX_HEALTH
-     * 100, MOVEMENT_SPEED 0.5, ATTACK_DAMAGE 50 — CAMERA_DISTANCE is a client-only render-
+     * 100, MOVEMENT_SPEED 0.5, ATTACK_DAMAGE 50, CAMERA_DISTANCE is a client-only render-
      * culling attribute, not gameplay-relevant, so skipped). Real vanilla itself doesn't
-     * register any custom AI goals for it either (no natural spawn path exists — command/
+     * register any custom AI goals for it either (no natural spawn path exists, command/
      * summon only), so the standard melee() AI already used for every other simple brute
      * in this codebase is a reasonable match, not a simplification of anything real vanilla
      * actually does differently.
@@ -864,18 +864,18 @@ public final class VanillaMobs {
     /**
      * Witch: keeps its distance and lobs harming "splash potions" (modelled as ranged
      * magic hits). Also drinks real self-preservation potions mid-fight
-     * (Witch.aiStep, decompile-verified — checked as an if-else priority chain, one
+     * (Witch.aiStep, decompile-verified, checked as an if-else priority chain, one
      * roll per tick, first match wins): 15% water breathing while eye-submerged and
      * not already under it, 15% fire resistance while on fire and not already under
      * it, 5% healing while below max HP, 50% swiftness while it has a target &gt;11
      * blocks away and isn't already sped up. Not modelled: the "was just hit by fire
      * damage" half of the real fire-resistance condition (this project doesn't track
-     * last-damage-source TYPE generically, only the source entity) — only "currently
+     * last-damage-source TYPE generically, only the source entity), only "currently
      * on fire" is checked, the same simplification already used for zombie/skeleton
      * sunburn elsewhere. Reuses Potions.apply (originally player-only, widened to
      * LivingEntity) for the exact same vanilla potion durations rather than
      * duplicating them. Witch raid participation (healing OTHER raiders) isn't
-     * modelled — a bigger scope tied to Raid.java, out of scope here.
+     * modelled, a bigger scope tied to Raid.java, out of scope here.
      */
     public static EntityCreature witch(Instance instance, Pos pos) {
         EntityCreature mob = new EntityCreature(EntityType.WITCH);
@@ -959,7 +959,7 @@ public final class VanillaMobs {
             charge[0] = -40; // fired: cooldown
             var fireball = new net.minestom.server.entity.EntityProjectile(mob, EntityType.FIREBALL);
             // AbstractHurtingProjectile (decompile-verified): fireballs are gravity-immune,
-            // flying in a dead-straight line — unlike arrows/tridents. Without this the
+            // flying in a dead-straight line, unlike arrows/tridents. Without this the
             // fireball sinks under Minestom's default projectile gravity and can hit the
             // ground well short of its target instead of reaching it (found via debug
             // instrumentation while testing the fireball's own collision handling: a
@@ -979,10 +979,10 @@ public final class VanillaMobs {
      * Phantom: a flying insomnia mob that orbits above its target and periodically dives
      * in for a melee strike. Real vanilla's attack damage is {@code 6 + phantomSize}, where
      * size grows with consecutive sleepless nights tracked per-player (Phantom.java,
-     * decompiled) — bounded here to a flat size-0 phantom (6 damage), since this project
+     * decompiled), bounded here to a flat size-0 phantom (6 damage), since this project
      * doesn't track per-player sleepless-night counts. Unlike every other mob in this
      * roster, it doesn't use VBrain's ground-pathfinding goals at all (no ground to path
-     * over) — same "no-gravity, direct velocity control" pattern as ghast(), just with a
+     * over), same "no-gravity, direct velocity control" pattern as ghast(), just with a
      * scripted circle-then-dive state machine instead of a charge-and-fire cadence.
      */
     public static EntityCreature phantom(Instance instance, Pos pos) {
@@ -1035,7 +1035,7 @@ public final class VanillaMobs {
      * {@code doHurtTarget} (this project's 6 ATTACK_DAMAGE, routed through the shared
      * combat pipeline like every other mob). Breaking line of sight resets the charge to
      * zero, matching vanilla exactly. Bounded: no real underwater swim AI (this project has
-     * none at all — the same line already drawn for Aqua Affinity/Depth Strider), so it
+     * none at all, the same line already drawn for Aqua Affinity/Depth Strider), so it
      * moves via the standard ground-pathfinding VBrain goals instead of vanilla's aquatic
      * movement, and the beam has no client-visible charging animation.
      */
@@ -1049,11 +1049,11 @@ public final class VanillaMobs {
      * charge (`getAttackDuration()`=60, so 70 total ticks/~3.5s vs base Guardian's 90/~4.5s)
      * and a periodic area debuff: every 1200 ticks (60s), Mining Fatigue III for 6000 ticks
      * (5 min) to every player within 50 blocks (`customServerAiStep`, decompiled). Reuses
-     * the exact laser mechanic via the same shared {@code guardianCore} helper — the only
+     * the exact laser mechanic via the same shared {@code guardianCore} helper, the only
      * real difference between the two mobs is stats plus this one extra aura. Bounded: this
      * project has no server-enforced mining-speed system at all (the same reason Aqua
      * Affinity/Depth Strider were abandoned), so Mining Fatigue is applied as a real,
-     * queryable status effect but doesn't mechanically slow anything down — the same
+     * queryable status effect but doesn't mechanically slow anything down, the same
      * "effect applied, some downstream consequences unmodeled" line already drawn
      * elsewhere in this project.
      */
@@ -1109,7 +1109,7 @@ public final class VanillaMobs {
 
     /**
      * Shulker: entirely stationary (clings to whatever surface it spawns on, no locomotion
-     * at all — the one mob in this roster with zero movement AI, matching real vanilla),
+     * at all, the one mob in this roster with zero movement AI, matching real vanilla),
      * fires shulker bullets at anything in range. `Shulker$ShulkerAttackGoal` (decompiled):
      * fire cooldown resets to {@code 20 + random(10)*10} ticks (1-5.5s, 20-tick base) once
      * the target is within 400 (20²) blocks squared. `ShulkerBullet.onHitEntity`
@@ -1132,7 +1132,7 @@ public final class VanillaMobs {
             if (--cooldown[0] > 0) return;
             cooldown[0] = 20 + brain.random.nextInt(10) * 10;
             var bullet = new net.minestom.server.entity.EntityProjectile(mob, EntityType.SHULKER_BULLET);
-            // Real vanilla ShulkerBullet flies a straight/homing line unaffected by gravity —
+            // Real vanilla ShulkerBullet flies a straight/homing line unaffected by gravity -
             // unlike arrows/tridents (which genuinely do arc), it must not fall; at only 6
             // blocks/sec (much slower than arrow speeds) an un-flagged bullet had enough
             // flight time for gravity to visibly drop it below the target's hitbox.
@@ -1149,7 +1149,7 @@ public final class VanillaMobs {
     /**
      * Wither: 300 HP boss, flies, fires wither skulls at any target in range
      * (`WitherBoss.createAttributes`: 300 max health, 0.6 movement/flying speed, 4 armor;
-     * `WitherSkull.onHitEntity`, decompiled: the STANDARD black skull deals 8.0 damage —
+     * `WitherSkull.onHitEntity`, decompiled: the STANDARD black skull deals 8.0 damage -
      * only the rare 0.1%-chance "dangerous"/charged blue skull variant, fired only while
      * the wither is in its invulnerable spawn-shield phase, deals less raw damage but adds
      * Wither; that variant, the shield phase itself, and boss-bar/explosion-immunity are
@@ -1172,7 +1172,7 @@ public final class VanillaMobs {
             if (--cooldown[0] > 0) return;
             cooldown[0] = 20 + brain.random.nextInt(20);
             var skull = new net.minestom.server.entity.EntityProjectile(mob, EntityType.WITHER_SKULL);
-            // Real WitherSkull flies a straight guided line, unaffected by gravity — same
+            // Real WitherSkull flies a straight guided line, unaffected by gravity, same
             // fix already required for the shulker bullet, applied here from the start.
             skull.setNoGravity(true);
             Pos from = mob.getPosition().add(0, mob.getEyeHeight(), 0);
@@ -1185,17 +1185,17 @@ public final class VanillaMobs {
     }
 
     /**
-     * Iron Golem: village defender — 100 HP, full knockback immunity, attacks nearby
+     * Iron Golem: village defender, 100 HP, full knockback immunity, attacks nearby
      * hostile mobs unprompted (defends villagers, {@link Goals.NearestHostileMob}) and
      * retaliates if struck. {@code IronGolem.doHurtTarget} (decompiled): damage is a real
-     * variable range, not the flat attribute value every other mob in this roster uses —
+     * variable range, not the flat attribute value every other mob in this roster uses -
      * {@code attackDamage/2 + random(attackDamage)} with attackDamage=15 (so 7.5-22.5 per
      * hit), plus an UPWARD launch ({@code 0.4 * (1 - targetKnockbackResistance)}, added
-     * directly as vertical velocity) instead of horizontal knockback — the iconic "throws
+     * directly as vertical velocity) instead of horizontal knockback, the iconic "throws
      * you in the air" hit, handled as a dedicated `IRON_GOLEM` branch in
      * {@code Combat.attack()}'s mob-vs-target path rather than the generic flat-damage one.
      * Bounded: no population-threshold auto-spawn near villages (this project has no
-     * village-population-tracking system) — spawnable directly via {@code Mobs.spawn}/
+     * village-population-tracking system), spawnable directly via {@code Mobs.spawn}/
      * summon like every other mob in this session's roster additions.
      */
     public static EntityCreature ironGolem(Instance instance, Pos pos) {
@@ -1213,14 +1213,14 @@ public final class VanillaMobs {
     }
 
     /**
-     * Snow Golem: 4 HP (extremely fragile — real vanilla constant, not a placeholder),
+     * Snow Golem: 4 HP (extremely fragile, real vanilla constant, not a placeholder),
      * throws snowballs at hostile mobs within 10 blocks (`SnowGolem.createAttributes` +
      * `RangedAttackGoal(this, 1.25, 20, 10.0F)`, decompiled: 20-tick cooldown, 10-block
      * range). `Snowball.onHitEntity` (decompiled): 3 damage specifically to Blazes (their
-     * fire/ice weakness — a real, deliberate vanilla rule, not a bug), 0 damage to
+     * fire/ice weakness, a real, deliberate vanilla rule, not a bug), 0 damage to
      * everything else but still applies a push (a real "hit without damage" in vanilla).
      * Out of scope for this pass: player-thrown snowballs (right-clicking a snowball item)
-     * — this collision handling covers ANY snowball, golem-fired or otherwise, but nothing
+     *, this collision handling covers ANY snowball, golem-fired or otherwise, but nothing
      * currently spawns a player-thrown one.
      */
     public static EntityCreature snowGolem(Instance instance, Pos pos) {
@@ -1252,7 +1252,7 @@ public final class VanillaMobs {
 
     /**
      * Village villager: wander AI, jobless at spawn. Real vanilla villagers only gain a
-     * profession (and its trade table) by claiming a nearby job-site block — see
+     * profession (and its trade table) by claiming a nearby job-site block, see
      * {@link dev.pointofpressure.minecom.mobs.VillagerTrades#assignProfession}, which
      * {@link dev.pointofpressure.minecom.mobs.Villagers} calls at spawn and periodically
      * thereafter. A jobless villager still opens the trade GUI on interact (falling back
@@ -1329,16 +1329,16 @@ public final class VanillaMobs {
      * &lt;64 blocks, line of sight), then melee-hostile. Takes real drown-type damage
      * while standing in water or rain (decompile-verified: EnderMan.isSensitiveToWater()
      * returns true, and LivingEntity.aiStep applies 1 damage/tick whenever
-     * isSensitiveToWater() && isInWaterOrRain() — checked every tick like real vanilla
+     * isSensitiveToWater() && isInWaterOrRain(), checked every tick like real vanilla
      * (a WaterAvoidingRandomStroll goal can walk an enderman off a single wet tile in
      * well under a second, so a throttled/periodic check risks missing brief contact
      * entirely; only the actual damage APPLICATION is throttled, to once per second
-     * once wet, like every other periodic environmental tick in this codebase —
-     * sunburn, drowning — since Minestom's damage() has no built-in per-hit
+     * once wet, like every other periodic environmental tick in this codebase -
+     * sunburn, drowning, since Minestom's damage() has no built-in per-hit
      * invulnerability window to do that throttling for us the way vanilla's
      * hurtServer implicitly does). Blinks away
      * on any health loss (real vanilla's hurtServer rerolls teleport() on ~90% of
-     * non-projectile, non-mob-dealt hits — including its own water damage — so this
+     * non-projectile, non-mob-dealt hits, including its own water damage, so this
      * project's existing "teleport whenever health drops" hook already reproduces the
      * water-flee behavior once the real water damage exists, without needing a
      * separate hard-coded "standing on a water block" special case; that hard-coded
@@ -1346,11 +1346,11 @@ public final class VanillaMobs {
      * drives it). Also picks up and later places down ENDERMAN_HOLDABLE blocks
      * (EndermanTakeBlockGoal/EndermanLeaveBlockGoal, decompile-verified: 1/20 chance
      * per tick to take a block from a random nearby offset when not already carrying
-     * one, 1/2000 chance per tick to place the carried block back down elsewhere) —
+     * one, 1/2000 chance per tick to place the carried block back down elsewhere) -
      * Minestom's EndermanMeta already has native getCarriedBlock/setCarriedBlock for
      * the client-visible held-block display, so no custom state tracking was needed.
      * Not modelled: the pickup raycast's line-of-sight "reachable" check (real vanilla
-     * requires clear line of sight to the target block before taking it) — this
+     * requires clear line of sight to the target block before taking it), this
      * project's simplified version can occasionally reach through thin obstructions,
      * a narrow simplification given how rarely it would matter in practice. 40 HP,
      * fast, high reach.
@@ -1392,7 +1392,7 @@ public final class VanillaMobs {
      * chance to take a nearby ENDERMAN_HOLDABLE block when not carrying one, 1/2000 to place
      * the carried one back down). Public so tests can drive many rolls back-to-back in a tight
      * loop instead of racing real wall-clock ticks against a low-probability event (HANDOFF's
-     * flaky-scenarios determinism pass) — a plain method call, unlike tick()'s real-time sleep,
+     * flaky-scenarios determinism pass), a plain method call, unlike tick()'s real-time sleep,
      * so thousands of rolls cost microseconds and the enderman's position never drifts.
      */
     public static void endermanBlockInteraction(EntityCreature mob) {
@@ -1436,7 +1436,7 @@ public final class VanillaMobs {
      * analogue). Public: also called by Combat.projectileHit for EnderMan.hurtServer's
      * projectile-dodge branch (decompile-verified: an IS_PROJECTILE-tagged damage
      * source against an enderman skips normal damage entirely and just rerolls this
-     * teleport, up to 64 tries in real vanilla — attempting once here is a bounded
+     * teleport, up to 64 tries in real vanilla, attempting once here is a bounded
      * simplification of the retry count, not the outcome, since a single call already
      * has a 16-candidate-position internal retry of its own).
      */
@@ -1521,17 +1521,17 @@ public final class VanillaMobs {
 
     /**
      * Sulfur cube (26.2; decompiled net.minecraft.world.entity.monster.cubemob.
-     * SulfurCube): a PASSIVE cube mob — vanilla's addTargetingGoals() is empty,
+     * SulfurCube): a PASSIVE cube mob, vanilla's addTargetingGoals() is empty,
      * and contact damage/explosions come only from data-driven archetypes.
      * Natural spawn size is 2 (setSpawnSize's adult branch; size 1 = baby), with
      * the shared AbstractCubeMob attribute rules (HP size^2, speed 0.2+0.1*size)
      * and slime hop movement. Split-on-death matches real vanilla (maybeSplitSlime
-     * below — SulfurCube.getSplitCount/setUpSplitCube, decompile-verified): a
+     * below, SulfurCube.getSplitCount/setUpSplitCube, decompile-verified): a
      * dying size-2 cube splits into exactly 2 size-1 children, terminal there
      * (MIN_SIZE=1/MAX_SIZE=2, unlike slime/magma's 1/2/4/.../127 ladder). The
      * archetype system's data model + assignment + attribute stats now exist
      * ({@link dev.pointofpressure.minecom.mobs.SulfurCubes#equipBody}), but
-     * nothing calls it from gameplay yet — still deliberately not modeled
+     * nothing calls it from gameplay yet, still deliberately not modeled
      * (AUDIT.md, Tier follow-up): the swallow/give/bucket/shear player
      * interactions, the archetype-driven physics/gameplay consumption
      * (floating, fuse-priming, touch damage, knockback-scale reaction), and
@@ -1544,7 +1544,7 @@ public final class VanillaMobs {
     /**
      * Slime.finalizeSpawn's size roll: tier = rand(3), bumped one tier with
      * probability 0.5 x regional special multiplier (so Hard/late worlds skew
-     * large), size = 1 << tier — always 1, 2 or 4. Applies to every spawn path
+     * large), size = 1 << tier, always 1, 2 or 4. Applies to every spawn path
      * without explicit size (natural, /summon), matching vanilla.
      */
     static int rollSlimeSize(Instance instance, Pos pos) {
@@ -1559,7 +1559,7 @@ public final class VanillaMobs {
 
     /**
      * Shared slime/magma-cube body, ported from decompiled Slime/MagmaCube:
-     * setSize attributes (HP size^2, speed 0.2+0.1*size, attack size — magma
+     * setSize attributes (HP size^2, speed 0.2+0.1*size, attack size, magma
      * folds MagmaCube.getAttackDamage's +2 into the attribute, armor 3*size),
      * 0.52*size cube hitbox + SlimeMeta for the client, hop movement on
      * vanilla's 10+rand(20) jump delay (x4 for magma cubes, /3 while chasing),
@@ -1598,7 +1598,7 @@ public final class VanillaMobs {
                 // SulfurCube.tick's tickFuse: the sole owner/mutator of this mob's fuse state,
                 // always run on this mob's own per-mob TickThread (see SulfurCubes' class doc
                 // and docs/HANDOFF.md's "cross-thread race CONFIRMED" diagnosis). A detonation
-                // this tick removes the mob — bail before touching it further below.
+                // this tick removes the mob, bail before touching it further below.
                 dev.pointofpressure.minecom.mobs.SulfurCubes.tickFuse(mob);
                 if (mob.isRemoved() || mob.getInstance() == null) return;
             }
@@ -1639,10 +1639,10 @@ public final class VanillaMobs {
      * size on the parent's 2x2 quadrant grid (offsets +-parentWidth/4, +0.5 y,
      * random yaw). Slime/magma cube (Slime.getSplitCount/MagmaCube's inherited
      * default) roll 2+rand(3) children; sulfur cube (SulfurCube.getSplitCount,
-     * decompile-verified) always splits into exactly 2 — its size ladder is only
+     * decompile-verified) always splits into exactly 2, its size ladder is only
      * {1,2} (MIN_SIZE/MAX_SIZE), so this is also always its terminal split, unlike
      * slime/magma's 1/2/4/.../127 ladder which can cascade through several splits.
-     * Size-1 mobs die without splitting — the recursion's base case. Called from
+     * Size-1 mobs die without splitting, the recursion's base case. Called from
      * Combat.death.
      */
     public static void maybeSplitSlime(EntityCreature mob, Instance instance, Pos pos) {
@@ -1725,7 +1725,7 @@ public final class VanillaMobs {
      * set the target directly), FollowOwner, SitWhenOrdered outranking both so a sitting
      * wolf never chases. Wild wolves never hunt players or prey (Wolf's
      * NonTameRandomTargetGoal rabbit/sheep-hunting and NearestAttackableTargetGoal(Player,
-     * isAngryAt) are skipped — this project has no persistent-anger timer, so a wild wolf
+     * isAngryAt) are skipped, this project has no persistent-anger timer, so a wild wolf
      * only ever retaliates against whatever hit it, via the shared Goals.HurtByTarget).
      * 8 HP / 0.3 speed / 4 attack wild, 40 HP once tamed (Taming.tryTame).
      */
@@ -1747,7 +1747,7 @@ public final class VanillaMobs {
 
     /**
      * Cat.registerGoals, trimmed the same way: cats have no combat goals at all in
-     * vanilla (only rabbit/turtle prey-hunting while wild, both skipped — see the
+     * vanilla (only rabbit/turtle prey-hunting while wild, both skipped, see the
      * wolf factory's note on why prey-hunting isn't modeled). SitWhenOrdered still
      * outranks FollowOwner so sitting holds.
      */
@@ -1767,10 +1767,10 @@ public final class VanillaMobs {
      * AbstractHorse.registerGoals + each species' randomizeAttributes, decompile-
      * verified per class (Horse/AbstractChestedHorse/SkeletonHorse/ZombieHorse):
      * health/speed/jump-strength are independently rolled per spawn using each
-     * species' own formula (donkey/mule don't randomize speed/jump — chested types
+     * species' own formula (donkey/mule don't randomize speed/jump, chested types
      * stay flat at createBaseChestedHorseAttributes' 0.175/0.5). Goals trimmed to
      * what {@code mobs.Riding} models: RunAroundLikeCrazy (taming-by-riding), Panic,
-     * wander/look — no BreedGoal/FollowParentGoal (breeding is Breeding.java's
+     * wander/look, no BreedGoal/FollowParentGoal (breeding is Breeding.java's
      * generic pairing, extended separately for horse-family crosses), no
      * RandomStandGoal (rearing animation, a client visual). Riding.tick runs off
      * each mob's own 1-tick scheduler task, same shape as HappyGhastMob.
@@ -1909,14 +1909,14 @@ public final class VanillaMobs {
         return mob;
     }
 
-    /** Ravager: raid siege beast — 100 HP, 12 melee damage, heavily knockback-resistant (Ravager.createAttributes). */
+    /** Ravager: raid siege beast, 100 HP, 12 melee damage, heavily knockback-resistant (Ravager.createAttributes). */
     public static EntityCreature ravager(Instance instance, Pos pos) {
         EntityCreature mob = melee(EntityType.RAVAGER, instance, pos, 0.3, 16, 12, 100, 0, true);
         mob.getAttribute(Attribute.KNOCKBACK_RESISTANCE).setBaseValue(0.75);
         return mob;
     }
 
-    /** Evoker: illager spellcaster — lobs a line of evoker fangs and periodically summons vexes, 24 HP. */
+    /** Evoker: illager spellcaster, lobs a line of evoker fangs and periodically summons vexes, 24 HP. */
     public static EntityCreature evoker(Instance instance, Pos pos) {
         EntityCreature mob = new EntityCreature(EntityType.EVOKER);
         VBrain brain = brain(mob, 0.5, 16, 0, 24, 0);
@@ -1953,21 +1953,21 @@ public final class VanillaMobs {
      * Illusioner: illager spellcaster (decompile-verified against Illusioner.java). Real bow
      * attack (RangedBowAttackGoal(0.5, 20, 15) ported directly via the same Goals.BowAttack
      * already used for skeleton), a periodic self-invisibility spell (every 340 ticks,
-     * skipped if already invisible — real vanilla's IllusionerMirrorSpellGoal), and a
+     * skipped if already invisible, real vanilla's IllusionerMirrorSpellGoal), and a
      * Hard-only blindness spell on its current target (every 180 ticks, only once per new
-     * target — real vanilla's IllusionerBlindnessSpellGoal gates on
+     * target, real vanilla's IllusionerBlindnessSpellGoal gates on
      * getCurrentDifficultyAt(pos).isHarderThan(NORMAL); this project's difficulty is
      * world-level not regional, matching the same simplification already used for cave
      * spider's poison duration). Not modeled: the client-side mirror-clone illusion
      * rendering (purely visual) and raid-specific villager/iron-golem targeting priority
      * (this project's Raid.java is already a bounded approximation per docs/AUDIT.md).
      * The blindness cooldown only resets on an actual successful cast, not on every
-     * expiry, so a momentarily-unavailable target doesn't waste the whole 9s window —
+     * expiry, so a momentarily-unavailable target doesn't waste the whole 9s window -
      * verified via debug instrumentation during development. A separate, pre-existing
      * issue surfaced during that same verification: Goals.NearestAttackablePlayer with
      * mustSee=true can permanently drop its target after ~60 ticks without line of sight
      * and never re-poll canUse() to reacquire it, even with both mob and target
-     * stationary and unobstructed — this affects the shared goal-selector machinery used
+     * stationary and unobstructed, this affects the shared goal-selector machinery used
      * by many mobs, not just this one, and needs its own dedicated investigation rather
      * than a guessed fix bundled into this feature.
      */
@@ -1993,7 +1993,7 @@ public final class VanillaMobs {
                             net.minestom.server.potion.PotionEffect.INVISIBILITY, 0, 1200));
                 }
             }
-            // The cooldown only resets on an actual cast, not on every expiry — real vanilla's
+            // The cooldown only resets on an actual cast, not on every expiry, real vanilla's
             // SpellcasterUseSpellGoal.canUse() is polled continuously by the goal selector, so
             // a momentarily-absent target (e.g. not yet acquired right at the 180-tick mark)
             // just means it tries again next tick, not that the whole 9s window is wasted.
@@ -2085,12 +2085,12 @@ public final class VanillaMobs {
      * Zombie/Skeleton aiStep: burn in direct daylight (1 fire damage per second).
      * Decompile-verified against Mob.class's burnUndead()/isSunBurnTick(): a worn
      * helmet fully blocks the burn (real vanilla instead chips 0-1 durability off
-     * the helmet per tick and only starts igniting once it breaks — this project
+     * the helmet per tick and only starts igniting once it breaks, this project
      * doesn't track mob-armor durability loss over time anywhere else either, so a
      * worn helmet is treated as permanent sun protection, a documented
      * simplification). Also skipped while standing in water or rain
      * (isInWaterOrRain(), also decompile-verified, this time from isSunBurnTick()
-     * directly) — previously sunburn ignored weather/water entirely.
+     * directly), previously sunburn ignored weather/water entirely.
      */
     private static void sunburn(EntityCreature mob, Instance instance) {
         mob.scheduler().buildTask(() -> {

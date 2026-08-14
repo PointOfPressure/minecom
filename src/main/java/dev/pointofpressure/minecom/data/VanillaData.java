@@ -115,7 +115,7 @@ public final class VanillaData {
         return m != null && itemTag(tag).contains(m.key().asString());
     }
 
-    /** item_repairable.json[material] — the item tag its raw repair material must belong to, or null. */
+    /** item_repairable.json[material], the item tag its raw repair material must belong to, or null. */
     public static String itemRepairTag(Material m) {
         if (m == null) return null;
         var v = itemRepairable.get(m.key().asString());

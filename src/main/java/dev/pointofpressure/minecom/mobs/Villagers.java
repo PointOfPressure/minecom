@@ -33,7 +33,7 @@ public final class Villagers {
             int baseX = cx << 4, baseZ = cz << 4;
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
-                    // village bells sit near the surface — scan a tight band around the heightmap
+                    // village bells sit near the surface, scan a tight band around the heightmap
                     int surface;
                     try { surface = chunk.worldSurfaceHeightmap().getHeight(x, z); }
                     catch (Exception ex) { surface = 80; }
@@ -108,7 +108,7 @@ public final class Villagers {
     /**
      * Find a nearby eligible villager pair and produce one offspring. Both the real
      * willingness halves are enforced: each parent needs 12 food points on hand
-     * (Villager.canBreed: foodLevel + inventory food, from picked-up or farmed food —
+     * (Villager.canBreed: foodLevel + inventory food, from picked-up or farmed food -
      * see {@link VillagerFood}), and there must be a spare bed in the village.
      * Breeding digests 12 food points from each parent (eatAndDigestFood).
      */
@@ -227,10 +227,10 @@ public final class Villagers {
     /**
      * Village golem-spawn cadence: Villager.gossip fires spawnGolemIfNeeded when two nearby
      * villagers exchange gossip (throttled to {@link #GOSSIP_COOLDOWN}). This sweep models
-     * that trigger — each villager whose gossip cooldown has elapsed attempts a spawn.
+     * that trigger, each villager whose gossip cooldown has elapsed attempts a spawn.
      *
      * <p>Simplification (AUDIT.md): the trigger is a periodic gossip-cadence sweep rather than
-     * the mission-scoped "20% chance per attempt", which is not in the 26.2 decompile — the
+     * the mission-scoped "20% chance per attempt", which is not in the 26.2 decompile, the
      * real trigger is deterministic once conditions are met (Villager.spawnGolemIfNeeded has
      * no roll), gated only by the gossip cooldown modelled here.
      */
@@ -249,7 +249,7 @@ public final class Villagers {
      * {@link #VILLAGERS_NEEDED_TO_AGREE} villagers within {@link #GOLEM_TALK_RADIUS} agree,
      * summon one iron golem at a valid nearby spot (unless a golem is already within
      * {@link #GOLEM_SEARCH_RADIUS}, which instead marks everyone as having detected it).
-     * Returns true iff a golem spawned. Deterministic — mirrors vanilla, no random roll.
+     * Returns true iff a golem spawned. Deterministic, mirrors vanilla, no random roll.
      */
     public static boolean spawnGolemIfNeeded(Entity villager, Instance instance, long gameTime) {
         if (!wantsToSpawnGolem(villager, gameTime)) return false;
@@ -278,7 +278,7 @@ public final class Villagers {
     /**
      * Villager.wantsToSpawnGolem: the villager slept recently and has no golem detected
      * nearby. Simplification (AUDIT.md): these villagers have no sleep AI, so "slept recently"
-     * (Villager.golemSpawnConditionsMet, LAST_SLEPT within 24000) is treated as always true —
+     * (Villager.golemSpawnConditionsMet, LAST_SLEPT within 24000) is treated as always true -
      * the gate reduces to the golem-detected memory, which is fully modelled.
      */
     private static boolean wantsToSpawnGolem(Entity villager, long gameTime) {

@@ -38,7 +38,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * explicit state machine (EMERGING/DIGGING/ROARING/SNIFFING/SONIC_BOOM +
  * the IDLE/INVESTIGATE/FIGHT default) with vanilla durations, cooldowns,
  * anger arithmetic and target arbitration; navigation and hurt tracking run
- * through the shared {@link VBrain} (no goals — the state machine drives
+ * through the shared {@link VBrain} (no goals, the state machine drives
  * moveTo directly).
  * Simplifications (see AUDIT.md): digging/emerging invulnerability is total
  * (vanilla exempts BYPASSES_INVULNERABILITY damage), the sonic-boom particle

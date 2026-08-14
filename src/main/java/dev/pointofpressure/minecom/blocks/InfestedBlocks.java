@@ -19,12 +19,12 @@ import java.util.concurrent.ThreadLocalRandom;
  * InfestedBlock / InfestedRotatedPillarBlock / Silverfish (26.1.2). Seven
  * host&lt;-&gt;infested pairs (exhaustive for 26.1.2); breaking one without silk
  * touch spawns one silverfish at the block center (silk touch takes the host
- * item through the normal loot path — the bundled infested_* tables carry the
- * match_tool gate — and suppresses the spawn); a hurt silverfish's wake-up
+ * item through the normal loot path, the bundled infested_* tables carry the
+ * match_tool gate, and suppresses the spawn); a hurt silverfish's wake-up
  * scan (X/Z ±10, Y ±5, per-axis outward order) destroys infested blocks to
  * release fresh silverfish, stopping with 50% chance per block found.
  * Simplifications (AUDIT.md): no mobGriefing gamerule exists in this project
- * (griefing behavior is unconditional — enderman precedent), so vanilla's
+ * (griefing behavior is unconditional, enderman precedent), so vanilla's
  * griefing-off "revert to host, no spawn" branch isn't modeled; explosions
  * don't release silverfish (Explosions.java has no per-block spawnAfterBreak
  * hook); no spawn-poof particles (client visual).
@@ -103,7 +103,7 @@ public final class InfestedBlocks {
     /**
      * SilverfishWakeUpFriendsGoal.tick's scan, fired ~20gt after a silverfish
      * takes entity damage: destroy infested blocks around it (vanilla
-     * destroyBlock with an empty tool — the silk-gated loot table drops
+     * destroyBlock with an empty tool, the silk-gated loot table drops
      * nothing) and release a fresh silverfish from each, stopping the scan
      * with 50% probability per block found.
      */
@@ -124,7 +124,7 @@ public final class InfestedBlocks {
         }
     }
 
-    /** 0, 1, -1, 2, -2, ..., radius, -radius — vanilla's per-axis scan order. Public for SelfTest. */
+    /** 0, 1, -1, 2, -2, ..., radius, -radius, vanilla's per-axis scan order. Public for SelfTest. */
     public static int[] expandingOrder(int radius) {
         int[] order = new int[radius * 2 + 1];
         int i = 0;

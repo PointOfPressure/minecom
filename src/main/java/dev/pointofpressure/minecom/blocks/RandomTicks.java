@@ -22,7 +22,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * player rolls randomTickSpeed (3) random positions; a block found there runs
  * its registered handler. Empty sections skip via the palette count, matching
  * vanilla's isRandomlyTicking section gate in spirit (vanilla tracks ticking
- * blocks per section; we check for any blocks at all — AUDIT.md).
+ * blocks per section; we check for any blocks at all, AUDIT.md).
  * Handlers ported here: grass/mycelium spread + death (SpreadingSnowyBlock),
  * ice + snow-layer melt at block light &gt; 11 (IceBlock/SnowLayerBlock),
  * sugar cane + cactus growth (age 15 column growth, cactus flowers), farmland
@@ -32,11 +32,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * (1/5 bud growth per face), bamboo column growth (1/3 roll, 16-block
  * cap, leaf-crown cascade, stage-based growth stop), and vine spread
  * (1/4 roll, corner-wrapping horizontal extension, upward/downward face
- * copying, 9x3x9 density cap — growth only, no neighbor-update-driven
+ * copying, 9x3x9 density cap, growth only, no neighbor-update-driven
  * detach), crop growth (CropBlock: light gate, 3x3 farmland-moisture
  * growth-speed scan, same-type-neighbor halving), and sapling growth
  * (SaplingBlock: light gate, 1/7 roll, a two-stage climb shared with bone
- * meal — stage 0 just advances to stage 1, only a stage-1 sapling actually
+ * meal, stage 0 just advances to stage 1, only a stage-1 sapling actually
  * grows a tree). Light is the project's
  * behavioural model (VNaturalSpawner precedent): sky-exposed = at/above
  * surface, 15 by day / 4 at night, plus real Minestom block light. Snow
@@ -148,9 +148,9 @@ public final class RandomTicks {
      * BambooStalkBlock.randomTick (decompile-verified): only while STAGE 0 ("still growing").
      * 1/3 roll per random tick, needs the block directly above to be air lit &gt;= 9; grows one
      * segment if the existing column (counting downward from this block) is under the 16 cap.
-     * Covers an already-generated/grown bamboo column continuing to grow taller — the separate
+     * Covers an already-generated/grown bamboo column continuing to grow taller, the separate
      * bamboo_sapling -&gt; bamboo maturation isn't modelled here (a different block/mechanic,
-     * not yet decompiled — AUDIT.md).
+     * not yet decompiled, AUDIT.md).
      */
     private static void growBamboo(Instance in, Point pos, Block block) {
         if (!"0".equals(block.getProperty("stage"))) return;
@@ -201,7 +201,7 @@ public final class RandomTicks {
     private static final String[] VINE_HORIZONTAL = {"north", "south", "east", "west"};
 
     /**
-     * VineBlock.randomTick (decompile-verified), the growth half only — the neighbor-update-
+     * VineBlock.randomTick (decompile-verified), the growth half only, the neighbor-update-
      * driven detach/survival check (canSurvive/updateShape) isn't ported, matching this
      * project's "grow via random tick, no generic support-removal system" scope (AUDIT.md).
      * Gated on the spread_vines gamerule (GameRules store), like vanilla's randomTick
@@ -213,7 +213,7 @@ public final class RandomTicks {
      * by copying a random subset of this block's own faces onto the block above, or fall
      * through to growing downward the same way. Density-capped at 5 vines in a 9x3x9 box
      * (canSpread) before any spread attempt. World min/max Y bounds aren't checked (no
-     * established height-bounds accessor elsewhere in this codebase — AUDIT.md).
+     * established height-bounds accessor elsewhere in this codebase, AUDIT.md).
      */
     private static void spreadVine(Instance in, Point pos, Block block) {
         if (!dev.pointofpressure.minecom.GameRules.getBool("spread_vines")) return;
@@ -468,7 +468,7 @@ public final class RandomTicks {
      * halved if the crop has same-type neighbors on both axes (west/east AND north/south) or if
      * only a diagonal same-type neighbor exists, then a
      * {@code nextInt((int)(25.0F/growthSpeed)+1)==0} roll advances age by one. Replaces
-     * Farming.java's old flat 100-tick/20%-roll sweep (AUDIT.md) — applies to any
+     * Farming.java's old flat 100-tick/20%-roll sweep (AUDIT.md), applies to any
      * wheat/carrots/potatoes/beetroots block, not just Farming.CROPS-tracked ones (a fidelity
      * improvement: real vanilla growth isn't restricted to player-planted crops).
      */
@@ -520,7 +520,7 @@ public final class RandomTicks {
     /**
      * SaplingBlock.randomTick/advanceTree (decompile-verified): light gate (raw brightness
      * directly above the sapling &gt;= 9), then a 1/7 roll. A stage-0 sapling that passes just
-     * cycles to stage 1 — growing the actual tree needs a SECOND successful roll on a stage-1
+     * cycles to stage 1, growing the actual tree needs a SECOND successful roll on a stage-1
      * sapling (Farming.advanceTree, shared with bone meal). Replaces Farming's old one-shot
      * 60-120-second scheduled-delay approximation that grew straight to a tree on placement,
      * ignoring both the light gate and the two-stage climb.
@@ -541,7 +541,7 @@ public final class RandomTicks {
         int dz = face == 4 ? 1 : face == 5 ? -1 : 0;
         Point target = pos.add(dx, dy, dz);
         // a bud right at the edge of a loaded/pregenerated area can face a neighbor
-        // chunk nothing has ever loaded — same class of gap as docs/AUDIT.md's
+        // chunk nothing has ever loaded, same class of gap as docs/AUDIT.md's
         // Portals.tryLight fix; unloaded means "nothing to grow into" here.
         if (!in.isChunkLoaded(target.blockX() >> 4, target.blockZ() >> 4)) return;
         Block at = in.getBlock(target);
@@ -571,7 +571,7 @@ public final class RandomTicks {
 
     /**
      * ChangeOverTimeBlock.changeOverTime + getNextState: a 0.05688889 roll,
-     * then a Manhattan-4 neighbor scan — any less-weathered copper neighbor
+     * then a Manhattan-4 neighbor scan, any less-weathered copper neighbor
      * vetoes; otherwise chance = ((older+1)/(older+same+1))^2, x0.75 while
      * unaffected. Properties carry over (stairs keep facing etc.).
      */
@@ -645,7 +645,7 @@ public final class RandomTicks {
     }
 
     /**
-     * WeatheringCopper.PREVIOUS_BY_BLOCK (the NEXT_BY_BLOCK bimap's inverse) — the exact
+     * WeatheringCopper.PREVIOUS_BY_BLOCK (the NEXT_BY_BLOCK bimap's inverse), the exact
      * mirror of nextOxidation above: peel one exposed_/weathered_/oxidized_ prefix back off,
      * restoring the copper_block/copper irregular base-name swap. Null at the unweathered
      * base (nothing to scrape further) or for waxed/non-copper keys. Public for AxeItem's

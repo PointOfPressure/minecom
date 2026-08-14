@@ -10,8 +10,8 @@ import net.minestom.server.item.component.AttributeList;
 import net.minestom.server.sound.SoundEvent;
 
 /**
- * Item stats read from the items' official data components — attack damage and
- * armor come from ATTRIBUTE_MODIFIERS, durability from MAX_DAMAGE/DAMAGE —
+ * Item stats read from the items' official data components, attack damage and
+ * armor come from ATTRIBUTE_MODIFIERS, durability from MAX_DAMAGE/DAMAGE -
  * no hardcoded stat tables.
  */
 public final class Items {
@@ -24,7 +24,7 @@ public final class Items {
 
     /** Player base attack_speed (4.0, Player.createAttributes' unmodified default) plus the
      *  item's additive attack_speed modifiers (weapons carry a negative one, e.g. -2.4 for
-     *  swords, -3.0 for axes) — feeds Player.getCurrentItemAttackStrengthDelay's
+     *  swords, -3.0 for axes), feeds Player.getCurrentItemAttackStrengthDelay's
      *  {@code 20.0 / attackSpeed} tick delay for the attack-cooldown charge model. */
     public static float attackSpeed(ItemStack stack) {
         return 4f + (float) attributeTotal(stack, Attribute.ATTACK_SPEED);

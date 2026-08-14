@@ -11,7 +11,7 @@ import net.minestom.server.item.Material;
 import net.minestom.server.sound.SoundEvent;
 
 /**
- * Spyglass, decompile-verified against {@code SpyglassItem} (26.2, freshly decompiled —
+ * Spyglass, decompile-verified against {@code SpyglassItem} (26.2, freshly decompiled -
  * {@code vanilla-src/net/minecraft/world/item/SpyglassItem.java}). Real vanilla's spyglass is
  * almost entirely client-visual: the zoom FOV/scope, the third-person zoom overlay, and the
  * "held to your eye" pose are all client-only rendering this project targets real vanilla
@@ -21,25 +21,25 @@ import net.minestom.server.sound.SoundEvent;
  * special-cases {@code Material.GOAT_HORN} (see {@code GoatHorns.java}'s class doc): it fires
  * {@code PlayerBeginItemUseEvent} with the correct {@code ItemAnimation.SPYGLASS} and real
  * vanilla's 1200-tick (60s) {@code USE_DURATION} automatically, so nothing here needs to touch
- * use-duration wiring at all — confirmed by reading the engine source, not assumed.
+ * use-duration wiring at all, confirmed by reading the engine source, not assumed.
  *
  * <p>What real vanilla's {@code SpyglassItem} does that the engine does NOT do for us: play
  * {@code item.spyglass.use} the instant the item is raised (inline inside {@code use()}, before
- * the use animation even starts — the same "sound fires on the use event itself, not gated on
+ * the use animation even starts, the same "sound fires on the use event itself, not gated on
  * the animation" timing {@code GoatHorns.java} documents for its own tune) and
- * {@code item.spyglass.stop_using} whenever scoping stops — whether that's a player releasing
+ * {@code item.spyglass.stop_using} whenever scoping stops, whether that's a player releasing
  * right-click early ({@code releaseUsing}) or (only reachable by literally holding it for the
- * full 60 seconds) the use duration running out on its own ({@code finishUsingItem} — both real
+ * full 60 seconds) the use duration running out on its own ({@code finishUsingItem}, both real
  * vanilla methods call the same private {@code stopUsing}). Both real vanilla calls are plain
  * {@code Player.playSound(SoundEvent, volume, pitch)}, which (decompile-verified against
  * {@code Entity.playSound}/{@code Player.playSound}/{@code ServerLevel.playSeededSound}, all
  * freshly decompiled) routes through {@code Level.playSound(Entity except, ...)} with the
- * ACTING PLAYER as the excluded entity — real vanilla broadcasts these two sounds to every
+ * ACTING PLAYER as the excluded entity, real vanilla broadcasts these two sounds to every
  * OTHER nearby player, never back to the player who raised/lowered the spyglass themselves.
  * {@link Instance#playSoundExcept} is Minestom's exact equivalent of that exclusion.
  *
  * <p>Not modeled (AUDIT.md's "no spyglass" entry, now closed): none of the client-visual pieces
- * above, since there is no server-side state to drive them — a real vanilla client already
+ * above, since there is no server-side state to drive them, a real vanilla client already
  * renders its own zoom/scope/pose the instant it sees the SPYGLASS use animation start, with no
  * further server involvement.
  */

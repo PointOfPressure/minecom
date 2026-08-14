@@ -20,7 +20,7 @@ import java.util.TreeMap;
  * Vanilla jigsaw assembly (JigsawPlacement.addPieces + Placer.tryPlacingChildren),
  * reimplemented from the algorithm. Given the world seed and a start chunk it
  * reproduces the exact ordered piece list (template, position, rotation, bbox)
- * that vanilla writes to a structure start — verified bit-for-bit against the
+ * that vanilla writes to a structure start, verified bit-for-bit against the
  * reference world's `structures/starts`. Only the RIGID projection path is used
  * by the overworld structures modelled here.
  */
@@ -215,7 +215,7 @@ public final class VJigsaw {
         return Rot.VALUES[r.nextInt(4)];
     }
 
-    /** Util.shuffle(list, random) — in place. */
+    /** Util.shuffle(list, random), in place. */
     private static <T> void shuffle(List<T> list, VSurface.LegacyRandom r) {
         for (int i = list.size(); i > 1; i--) {
             int swapTo = r.nextInt(i);

@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Vanilla structure placement — layer 1: the deterministic "which chunk holds
+ * Vanilla structure placement, layer 1: the deterministic "which chunk holds
  * which structure set" grid. Exact port of StructurePlacement /
  * RandomSpreadStructurePlacement / ConcentricRingsStructurePlacement, driven by
  * the same WorldgenRandom(LegacyRandomSource) seeding as vanilla. Biome
@@ -172,7 +172,7 @@ public final class VStructures {
         int cx = sourceX >> 4;
         int cz = sourceZ >> 4;
         VSurface.LegacyRandom r = new VSurface.LegacyRandom(((long) (cx ^ cz << 4)) ^ seed);
-        r.next(32); // vanilla: random.nextInt() — a full unbounded 32-bit draw
+        r.next(32); // vanilla: random.nextInt(), a full unbounded 32-bit draw
         return r.nextInt((int) (1.0F / probability)) == 0;
     }
 

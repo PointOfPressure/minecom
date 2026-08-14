@@ -85,7 +85,7 @@ public final class Boats {
             if (!BOAT_TYPES.contains(type)) return;
             // AbstractChestBoat.interact (decompile-verified): riding wins UNLESS the
             // player is sneaking or the boat already has a rider, in which case it opens
-            // the 27-slot container instead — the same "empty-handed mount, sneak to open
+            // the 27-slot container instead, the same "empty-handed mount, sneak to open
             // the storage" pattern real vanilla uses for horses-with-chests/chest minecarts.
             if (CHEST_BOAT_TYPES.contains(type)
                     && (event.getPlayer().isSneaking() || event.getTarget().hasPassenger())) {
@@ -162,7 +162,7 @@ public final class Boats {
         }
     }
 
-    /** Water or a bubble-column cell — vanilla's getFluidState treats both as water. */
+    /** Water or a bubble-column cell, vanilla's getFluidState treats both as water. */
     private static boolean waterLike(Block b) {
         return b.compare(Block.WATER) || b.key().value().equals("bubble_column");
     }
@@ -176,7 +176,7 @@ public final class Boats {
                 || waterLike(instance.getBlock(bx, (int) Math.floor(p.y() + 0.3), bz));
         if (!inWater) return;   // over land/air: Minestom gravity carries it down to water
         // a drag-down bubble column pulls the hull under instead of floating it
-        // (AbstractBoat's sink path — gravity + BubbleColumns' 60gt timer take over);
+        // (AbstractBoat's sink path, gravity + BubbleColumns' 60gt timer take over);
         // push-up columns float the boat normally so it keeps top-cell contact
         // until BubbleColumns' launch fires
         if (feet.key().value().equals("bubble_column") && "true".equals(feet.getProperty("drag"))) {

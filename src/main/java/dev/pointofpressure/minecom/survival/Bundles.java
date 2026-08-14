@@ -18,17 +18,17 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Bundles, decompile-verified against {@code BundleItem}/{@code BundleContents} (26.2,
- * freshly decompiled — no cached copy existed before this pass). Vanilla's
+ * freshly decompiled, no cached copy existed before this pass). Vanilla's
  * {@code overrideStackedOnOther}/{@code overrideOtherStackedOnMe} hooks let a bundle item
  * intercept the generic inventory-click pipeline no matter which menu it's in (player
  * inventory, a chest, a furnace...); this project has no equivalent per-item click-override
  * hook, so the same outcome is reproduced with one global
  * {@link InventoryPreClickEvent} listener that checks whether the cursor or the clicked slot
  * holds a bundle and, if so, cancels the default click and runs the insert/remove logic
- * itself — the same "cancel + hand-roll" shape {@code blocks.Crafting} already uses for its
+ * itself, the same "cancel + hand-roll" shape {@code blocks.Crafting} already uses for its
  * result slot.
  *
- * <p>Capacity rides {@code DataComponents.BUNDLE_CONTENTS} — Minestom's own native component
+ * <p>Capacity rides {@code DataComponents.BUNDLE_CONTENTS}, Minestom's own native component
  * (a plain {@code List<ItemStack>}), so the client already renders the bundle's fullness bar
  * and contents tooltip from it with zero extra wiring, same precedent as Banners'
  * {@code BANNER_PATTERNS}/Maps' map-id tags. Persistence is free too: {@code Persist.java}'s
@@ -38,24 +38,24 @@ import java.util.concurrent.ThreadLocalRandom;
  * <p>Weight math: real vanilla tracks capacity as an {@code org.apache.commons.lang3.Fraction}
  * out of 1.0, one item's weight being {@code 1/maxStackSize} (or, for a nested bundle,
  * {@code 1/16 + that bundle's own weight}). Since every stack size in this game is 1, 16, or
- * 64 — all divisors of 64 — the exact same math is reproduced with plain {@code int} "weight
+ * 64, all divisors of 64, the exact same math is reproduced with plain {@code int} "weight
  * units out of 64" instead of a fraction type, avoiding a new dependency for a value nothing
  * else in this project consumes as a true fraction (not a simplification of the vanilla
  * formula, just an exact integer re-encoding of it).
  *
  * <p>Simplifications (AUDIT): the sub-item click-to-select-before-removing UI (vanilla's
  * {@code toggleSelectedItem}, which needs the client to report which icon inside the bundle's
- * own grid tooltip was clicked — a level of click-target precision Minestom's inventory-click
+ * own grid tooltip was clicked, a level of click-target precision Minestom's inventory-click
  * protocol doesn't expose) is not modeled; {@code removeTop} always pops the same entry
  * vanilla's own un-selected fallback does (index 0, the most-recently-inserted stack), which
  * is a real vanilla behavior, not an approximation of one. Holding right-click to continuously
  * spill contents (vanilla's {@code onUseTick}, a per-tick drop while the 200-tick "use"
  * animation is held) collapses to a single tap-to-pop-one-entry on {@link PlayerUseItemEvent}
- * — this project has no per-tick "item still being used" callback the way it has
+ *, this project has no per-tick "item still being used" callback the way it has
  * begin/finish/cancel hooks (see {@code Crossbow.java}), and one bundle already holds a whole
  * merged stack per entry, so a single tap already empties a meaningful chunk. Beehive-with-bees
  * items force-filling a bundle to weight 1.0 (vanilla's one hardcoded exception to the
- * per-max-stack-size formula) is not modeled — this project has no beehive-holds-bees item
+ * per-max-stack-size formula) is not modeled, this project has no beehive-holds-bees item
  * component to check against.
  */
 public final class Bundles {
@@ -210,7 +210,7 @@ public final class Bundles {
     private static void useInAir(PlayerUseItemEvent e) {
         ItemStack stack = e.getItemStack();
         if (!isBundle(stack)) return;
-        e.setCancelled(true); // no held-use animation modeled — single tap, see class doc
+        e.setCancelled(true); // no held-use animation modeled, single tap, see class doc
 
         List<ItemStack> contents = contentsOf(stack);
         if (contents.isEmpty()) return;

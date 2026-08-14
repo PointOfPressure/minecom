@@ -40,29 +40,29 @@ import java.util.concurrent.ThreadLocalRandom;
  * hasNectar, matching BeehiveBlockEntity.Occupant/BeeData); a bee stored WITH nectar needs
  * {@code MIN_OCCUPATION_TICKS_NECTAR}=2400 ticks before it's eligible for release (nectarless:
  * {@code MIN_OCCUPATION_TICKS_NECTARLESS}=600), checked every tick via
- * {@code ticksInHive++ > minTicksInHive} (BeehiveBlockEntity.BeeData.tick — deterministic, no
+ * {@code ticksInHive++ > minTicksInHive} (BeehiveBlockEntity.BeeData.tick, deterministic, no
  * roll). On release, a nectar-carrying bee delivers honey: {@code honey_level} advances by 2
  * with a 1% roll else 1, capped at 5 (BeehiveBlockEntity.releaseOccupant), and a fresh bee
  * entity is respawned just outside the hive's facing direction. isFireNearby (3x3x3 scan) and
  * playerDestroy both emergency-evacuate every occupant (BeehiveBlockEntity.
  * emptyAllLivingFromHive / BeehiveBlock.playerDestroy) and, unless the hive is
- * campfire-sedated (CampfireBlock.isSmokeyPos — up to 5 blocks straight down, stopping early
+ * campfire-sedated (CampfireBlock.isSmokeyPos, up to 5 blocks straight down, stopping early
  * at a smoke-blocking solid block), anger every bee within an 8x6x8 box onto a random nearby
  * player (BeehiveBlock.angerNearbyBees). Harvesting (BeehiveBlock.useItemOn) only triggers at
  * honey_level 5: shears drop 3 honeycomb (the real HARVEST_BEEHIVE loot table's fixed,
- * non-randomized count — not itself bundled by this project's data extractor, a gameplay-loot
+ * non-randomized count, not itself bundled by this project's data extractor, a gameplay-loot
  * table rather than a block-loot one, so the constant is hardcoded directly) and cost 1
  * durability; a glass bottle becomes a honey bottle. Either resets honey_level to 0 and, if
  * NOT sedated, evacuates + angers occupants exactly like fire/breaking (sedated: honey resets
  * with occupants left undisturbed).
  *
  * Simplifications (AUDIT): a released bee is a fresh entity (no full NBT round-trip of the
- * bee that entered — this project doesn't serialize arbitrary entity NBT into block state),
+ * bee that entered, this project doesn't serialize arbitrary entity NBT into block state),
  * front-blocked release retry/eviction and the shared "one flower memory per hive" nicety are
  * skipped, TNT/creeper/wither explosion loot-table bypass is skipped (this project has no
  * silk-touch-vs-explosion loot distinction here), and a hive placed via item retains no
  * honey_level/bee NBT copy (BeehiveBlock.playerWillDestroy's "pick up hive with bees" special
- * case — this project always drops the plain loot instead).
+ * case, this project always drops the plain loot instead).
  */
 public final class Beehives {
     private Beehives() {}
@@ -175,7 +175,7 @@ public final class Beehives {
 
     /** BeehiveBlockEntity.tickOccupants + BeehiveBlockEntity.serverTick, called every tick. */
     /** Test hook: run one internal tick cycle without the real per-tick scheduler delay
-     * (CLAUDE.md rule: no wall-clock waits in PlayTest — occupancy needs 600-2400 ticks). */
+     * (CONVENTIONS.md rule: no wall-clock waits in PlayTest, occupancy needs 600-2400 ticks). */
     public static void tickForTest() {
         tick();
     }

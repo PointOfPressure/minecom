@@ -15,7 +15,7 @@ import java.util.List;
  * Vanilla multi-noise biome source: samples the six climate density functions
  * at quart resolution, quantizes to vanilla's fixed-point space, and searches
  * the overworld parameter list (7593 entries, dumped verbatim from the
- * official jar) with an exact port of Climate.RTree — the tree build order,
+ * official jar) with an exact port of Climate.RTree, the tree build order,
  * pruning traversal and warm-start ThreadLocal all affect which biome wins
  * exact-tie boundary points, so brute-force argmin is NOT equivalent.
  */
@@ -148,21 +148,21 @@ public final class VBiome {
                         || Double.doubleToLongBits(erosion.compute(x, y, z)) != Double.doubleToLongBits(e0)
                         || Double.doubleToLongBits(weirdness.compute(x, y, z)) != Double.doubleToLongBits(w0)) {
                     throw new IllegalStateException("VBiome column cache: climate function is y-dependent at ("
-                            + x + "," + y + "," + z + ") — worldgen data changed; remove the column cache");
+                            + x + "," + y + "," + z + "), worldgen data changed; remove the column cache");
                 }
                 if (r0 != null) {
                     double recomposed = depthGradient.compute(x, y, z) + depthRest.compute(x, y, z);
                     if (Double.doubleToLongBits(depthRest.compute(x, y, z)) != Double.doubleToLongBits(r0)
                             || Double.doubleToLongBits(recomposed) != Double.doubleToLongBits(depth.compute(x, y, z))) {
                         throw new IllegalStateException("VBiome column cache: depth decomposition mismatch at ("
-                                + x + "," + y + "," + z + ") — worldgen data changed; remove the column cache");
+                                + x + "," + y + "," + z + "), worldgen data changed; remove the column cache");
                     }
                 }
             }
         }
     }
 
-    /** Murmur3 fmix64 — bijective, so packed column keys stay unique but hash well. */
+    /** Murmur3 fmix64, bijective, so packed column keys stay unique but hash well. */
     private static long mixColumnKey(long k) {
         k ^= k >>> 33;
         k *= 0xFF51AFD7ED558CCDL;
@@ -190,8 +190,8 @@ public final class VBiome {
      * Biome id at quart coords (block >> 2): Climate.Sampler.sample + RTree search.
      *
      * The five y-independent climate params (and depth's y-independent half, when the data's
-     * depth graph decomposes) are cached per column — verified bit-identical to direct
-     * evaluation at construction time — so a column's y-sweep pays the full climate graphs
+     * depth graph decomposes) are cached per column, verified bit-identical to direct
+     * evaluation at construction time, so a column's y-sweep pays the full climate graphs
      * once instead of per quart. The RTree search still runs once per call, preserving the
      * warm-start sequence exactly (it decides exact-tie boundary points).
      */

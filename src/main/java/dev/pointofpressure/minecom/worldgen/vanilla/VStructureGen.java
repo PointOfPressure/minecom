@@ -9,7 +9,7 @@ import java.util.List;
  * Places assembled jigsaw pieces into the world: for each piece, iterate its
  * template blocks in vanilla order, apply the built-in block_ignore +
  * jigsaw_replacement processors, then the piece's processor list, then rotate the
- * final state — matching StructureTemplate.placeInWorld + processBlockInfos. Pieces
+ * final state, matching StructureTemplate.placeInWorld + processBlockInfos. Pieces
  * are placed in assembly order so later pieces overwrite earlier ones.
  */
 public final class VStructureGen {
@@ -89,14 +89,14 @@ public final class VStructureGen {
                 dev.pointofpressure.minecom.blocks.TrialChambers.registerTemplateBlockEntity(wx, wy, wz, name, b.nbt);
             }
             // classic minecraft:spawner block entities embedded in a .nbt template (none bundled
-            // today — this project's dungeons/mineshafts/fortresses/strongholds are all
+            // today, this project's dungeons/mineshafts/fortresses/strongholds are all
             // procedural, matching real vanilla; kept here so a future template-based structure
             // gets this for free, see ClassicSpawners.registerTemplateBlockEntity's javadoc)
             if (b.nbt != null && name.equals("minecraft:spawner")) {
                 dev.pointofpressure.minecom.blocks.ClassicSpawners.registerTemplateBlockEntity(wx, wy, wz, name, b.nbt);
             }
             // structure-authored container loot (RandomizableContainer's LootTable NBT field,
-            // rolled on first open — see Containers.registerLoot/rollPendingLoot)
+            // rolled on first open, see Containers.registerLoot/rollPendingLoot)
             VStructureManager.registerContainerLoot(name, b.nbt, wx, wy, wz);
         }
     }

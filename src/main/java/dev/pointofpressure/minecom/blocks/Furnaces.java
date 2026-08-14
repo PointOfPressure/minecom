@@ -27,17 +27,17 @@ import java.util.function.BiConsumer;
  * Furnaces (+ blast furnace + smoker): real smelting/blasting/smoking recipes and
  * fuel burn times, per-position state, lit block states, and progress-bar window
  * properties. Slots: 0 input, 1 fuel, 2 output. Blast furnace/smoker previously
- * didn't exist as functional blocks at all in this codebase — only the literal
+ * didn't exist as functional blocks at all in this codebase, only the literal
  * "furnace" block key was ever recognized anywhere (interact routing, tick, hopper
  * push/pull, comparator signal). Real vanilla's blasting/smoking recipe JSON already
  * bakes in the correct halved cookingtime per recipe (confirmed via Recipes.java),
  * so getting them working is just recognizing the block types and picking the right
- * recipe map — no separate "2x speed" multiplier needed anywhere.
+ * recipe map, no separate "2x speed" multiplier needed anywhere.
  */
 public final class Furnaces {
     private Furnaces() {}
 
-    /** "furnace" | "blast_furnace" | "smoker" — which recipe map/UI/block-state to use. */
+    /** "furnace" | "blast_furnace" | "smoker", which recipe map/UI/block-state to use. */
     private static InventoryType invTypeFor(String kind) {
         return switch (kind) {
             case "blast_furnace" -> InventoryType.BLAST_FURNACE;

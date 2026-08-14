@@ -9,11 +9,11 @@ import java.util.Set;
 /**
  * Ocean monument room-graph generation (real vanilla `OceanMonumentPieces.MonumentBuilding.
  * generateRoomGraph` + its `MonumentRoomFitter` chain). Reimplemented from the algorithm, not
- * copied. This is the FIRST increment of ocean monument support — it produces the real room
+ * copied. This is the FIRST increment of ocean monument support, it produces the real room
  * layout (a 5x3x5 grid maze-CLOSING algorithm, the opposite of a maze-carving walk: it starts
  * fully connected and randomly severs doorways while a connectivity check keeps every room
  * reachable from the source) and assigns each room its real shape ({@link Shape}), but does NOT
- * yet render any blocks — {@link dev.pointofpressure.minecom.worldgen.NetherGen fortress} and
+ * yet render any blocks, {@link dev.pointofpressure.minecom.worldgen.NetherGen fortress} and
  * {@link VStrongholdGen stronghold} both preceded their own geometry ports with a verified
  * algorithm-only stage; this follows the same precedent. Geometry/decoration is a follow-up
  * increment (see the project memory for the full room-type list and outer-shell constants
@@ -306,7 +306,7 @@ public final class VMonumentGen {
 
     /**
      * The building's own outer-shell geometry ({@code MonumentBuilding.postProcess}'s direct
-     * body — wings, entrance archs/wall, roof, lower/middle/upper walls, corner pillars, and the
+     * body, wings, entrance archs/wall, roof, lower/middle/upper walls, corner pillars, and the
      * 5-layer stepped water moat). Room-content dispatch (the ~15 room-type piece classes) is a
      * follow-up increment; none of these shell methods draw any RNG-dependent geometry (`random`
      * is threaded through but unused in every one of them, confirmed from the decompile), so
@@ -332,7 +332,7 @@ public final class VMonumentGen {
     private static final Block FILL_BLOCK = Block.WATER;
     private static final Set<Block> FILL_KEEP = Set.of(Block.ICE, Block.PACKED_ICE, Block.BLUE_ICE, Block.WATER);
 
-    /** StructurePiece.makeBoundingBox, identical formula to VStrongholdGen's (own copy — see project convention note). */
+    /** StructurePiece.makeBoundingBox, identical formula to VStrongholdGen's (own copy, see project convention note). */
     private static int[] makeBoundingBox(int x, int y, int z, VTemplate.Dir dir, int width, int height, int depth) {
         boolean axisZ = dir == VTemplate.Dir.NORTH || dir == VTemplate.Dir.SOUTH;
         return axisZ
@@ -467,7 +467,7 @@ public final class VMonumentGen {
         }
     }
 
-    /** Pure perf pre-check (no behavioral effect — individual place() calls already clip). */
+    /** Pure perf pre-check (no behavioral effect, individual place() calls already clip). */
     private static boolean chunkIntersects(Building b, int[] clip, int x0, int z0, int x1, int z1) {
         int wx0 = worldX(b, x0, z0), wz0 = worldZ(b, x0, z0);
         int wx1 = worldX(b, x1, z1), wz1 = worldZ(b, x1, z1);
@@ -476,7 +476,7 @@ public final class VMonumentGen {
         return hi_x >= clip[0] && lo_x <= clip[2] && hi_z >= clip[1] && lo_z <= clip[3];
     }
 
-    /** MonumentBuilding.postProcess's own direct body (shell only — room-content dispatch is a follow-up increment). */
+    /** MonumentBuilding.postProcess's own direct body (shell only, room-content dispatch is a follow-up increment). */
     public static void renderShell(Building b, Sink sink, int seaLevel, int chunkX, int chunkZ) {
         int cMinX = chunkX << 4, cMinZ = chunkZ << 4;
         int[] clip = {cMinX, cMinZ, cMinX + 15, cMinZ + 15};
@@ -570,7 +570,7 @@ public final class VMonumentGen {
         public final Building box;
         public final Shape shape;
         public final int mainDesign;
-        public final RoomDefinition def; // null for ROOF (unrendered — real vanilla never gives it a piece either)
+        public final RoomDefinition def; // null for ROOF (unrendered, real vanilla never gives it a piece either)
         RoomPiece(Building box, Shape shape, int mainDesign, RoomDefinition def) {
             this.box = box; this.shape = shape; this.mainDesign = mainDesign; this.def = def;
         }
@@ -588,7 +588,7 @@ public final class VMonumentGen {
     /**
      * MonumentBuilding's childPieces resolution: room-grid pieces get their raw box moved by the
      * building's getWorldPos(9,0,22) offset; the two wings + penthouse are computed via
-     * getWorldPos directly (already final world coords, no extra offset — real vanilla builds
+     * getWorldPos directly (already final world coords, no extra offset, real vanilla builds
      * them AFTER the offset-move loop already ran, confirmed from the decompile's exact
      * statement order).
      */

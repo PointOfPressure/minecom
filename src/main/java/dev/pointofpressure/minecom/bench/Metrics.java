@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * POST /metrics/reset} clears the tick-sample window so a bench run's
  * numbers cover exactly its own scenario, not whatever ran before it.
  * Deliberately coarse: a per-system tick breakdown is P1's consolidation
- * pass (the 38-task collapse), not this one — see MASTERPLAN §4 P0/P1.
+ * pass (the 38-task collapse), not this one, see MASTERPLAN §4 P0/P1.
  */
 public final class Metrics {
     private Metrics() {}
@@ -60,7 +60,7 @@ public final class Metrics {
             server.start();
             LOGGER.info("Bench /metrics endpoint on :{}", port);
         } catch (IOException e) {
-            LOGGER.warn("Could not start /metrics endpoint on :{} ({}) — bench scraping unavailable this run",
+            LOGGER.warn("Could not start /metrics endpoint on :{} ({}), bench scraping unavailable this run",
                     port, e.toString());
         }
     }

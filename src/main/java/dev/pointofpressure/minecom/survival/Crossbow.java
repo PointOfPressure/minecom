@@ -29,10 +29,10 @@ import net.minestom.server.tag.Tag;
  * no charged_projectiles component) and drive load-completion off
  * {@code PlayerBeginItemUseEvent#setItemUseDuration} + {@code PlayerFinishItemUseEvent}
  * (fires automatically once the set duration elapses while still held) /
- * {@code PlayerCancelItemUseEvent} (early release — no-op, matches vanilla).
+ * {@code PlayerCancelItemUseEvent} (early release, no-op, matches vanilla).
  * Multishot/Piercing are crossbow-only enchants (bow's Power/Punch/Flame are NOT
  * crossbow-enchantable per data/minecraft/enchantment/*.json supported_items).
- * Tipped/spectral arrows load the same as a plain one (Bow.isArrowFamily) — since the
+ * Tipped/spectral arrows load the same as a plain one (Bow.isArrowFamily), since the
  * real arrow is consumed at load() time but fired at shoot() time (possibly ticks
  * later), its material/potion identity rides the crossbow ItemStack's own tags
  * (CHARGED_SPECTRAL/CHARGED_POTION) in between; multishot's extra copies all carry
@@ -46,7 +46,7 @@ public final class Crossbow {
     public static final Tag<Integer> CHARGE_COUNT = Tag.Integer("minecom:crossbow_charge_count");
     /** Remaining pierce hits on a fired arrow (Piercing enchant); read by Combat.projectileHit. */
     public static final Tag<Integer> PIERCE = Tag.Integer("minecom:arrow_pierce");
-    /** Which arrow-family material got loaded (and its potion, if tipped) — captured at
+    /** Which arrow-family material got loaded (and its potion, if tipped), captured at
      *  load() time since that's when the real arrow is consumed, and read back at
      *  shoot() time (which may run ticks later) to build the right projectile. */
     private static final Tag<Boolean> CHARGED_SPECTRAL = Tag.Boolean("minecom:crossbow_charged_spectral");
@@ -115,12 +115,12 @@ public final class Crossbow {
         Vec dir = player.getPosition().direction();
         // CrossbowItem.ARROW_POWER = 3.15 (vanilla shoot() units); Bow.java's established
         // conversion to Minestom velocity units is *32 at BowItem's full-draw power*3.0,
-        // i.e. a 32/3.0 scale factor — applied here to the crossbow's fixed power.
+        // i.e. a 32/3.0 scale factor, applied here to the crossbow's fixed power.
         float speed = 3.15f * (32f / 3.0f);
         float damage = 6f; // crossbow always fires at the bow's full-draw equivalent (power=1.0 -> 2+4*1)
 
         float maxAngleDeg = count > 1 ? 10f : 0f; // multishot.json: projectile_spread +10 per level (max_level 1)
-        // multishot triples the SINGLE loaded arrow (real vanilla doesn't consume 3) — every
+        // multishot triples the SINGLE loaded arrow (real vanilla doesn't consume 3), every
         // shot below carries the same loaded potion/spectral identity.
         EntityType arrowType = spectral ? EntityType.SPECTRAL_ARROW : EntityType.ARROW;
         for (int i = 0; i < count; i++) {
@@ -164,7 +164,7 @@ public final class Crossbow {
     /**
      * Finds and removes 1 arrow-family item, returning the stack it came from (a single
      * copy, pre-decrement) or AIR if none. Offhand first (decompile-verified against
-     * ProjectileWeaponItem.getHeldProjectile, same as Bow.java) — previously only ever
+     * ProjectileWeaponItem.getHeldProjectile, same as Bow.java), previously only ever
      * scanned the general inventory, so an arrow held in the offhand was neither
      * detected by hasArrow() nor consumed by this.
      */

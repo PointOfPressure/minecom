@@ -18,7 +18,7 @@ import java.util.Map;
  * potted_&lt;content&gt; variant (the real {@code POTTED_BY_CONTENT} map, reproduced here as
  * {@link #PLANT_TO_POTTED} from the 37-entry list registered against {@code Blocks.java}) and
  * "un-planting" swaps it straight back to the empty {@code flower_pot}, handing the plant item
- * back to the player — so this needs no {@code StateAdapter}, persistence rides the world's own
+ * back to the player, so this needs no {@code StateAdapter}, persistence rides the world's own
  * block storage for free, same as any other blockstate-only feature.
  * <p>
  * Both directions are handled from a single {@link PlayerBlockInteractEvent} listener rather
@@ -26,13 +26,13 @@ import java.util.Map;
  * {@code PlayerBlockInteractEvent}" split used elsewhere in this file's siblings (decorated pot,
  * chiseled bookshelf): EVERY one of the 37 pottable plant items is itself a real placeable block
  * (sapling/flower/fungus/etc.), so {@code BlockPlacementListener} (decompile-verified,
- * vanilla-src not needed — this is Minestom's own dispatcher) never reaches
+ * vanilla-src not needed, this is Minestom's own dispatcher) never reaches
  * {@code PlayerUseItemOnBlockEvent} for them at all: a block-material item skips straight from
  * the block-interact event to normal block PLACEMENT once interact doesn't consume it. Real
  * vanilla's own dispatch is item-first-with-block-fallback ({@code useItemOn} tried before
  * {@code useWithoutItem}); Minestom's is interact-first-with-item-fallback
  * ({@code PlayerBlockInteractEvent} always fires first, and can call
- * {@code setBlockingItemUse(true)} to suppress everything after it) — reproducing vanilla's
+ * {@code setBlockingItemUse(true)} to suppress everything after it), reproducing vanilla's
  * exact outcome table therefore means doing both checks in the one event that's guaranteed to
  * fire, reading the held item off {@code player.getItemInHand(hand)} directly rather than
  * relying on a second event that would never arrive for a block-shaped plant.
@@ -47,7 +47,7 @@ import java.util.Map;
  * <p>
  * Not modeled: {@code POTTED_OPEN_EYEBLOSSOM}/{@code POTTED_CLOSED_EYEBLOSSOM}'s random-tick
  * day/night auto-toggle (a biome {@code EnvironmentAttributes.EYEBLOSSOM_OPEN} cosmetic swap,
- * unrelated to planting/unplanting) — the pot can still be planted/unplanted with either
+ * unrelated to planting/unplanting), the pot can still be planted/unplanted with either
  * eyeblossom state, it just never flips on its own the way the free-standing plant does.
  */
 public final class FlowerPots {
@@ -80,7 +80,7 @@ public final class FlowerPots {
         }
 
         // filled pot: a matching (or any other) pottable item held is a pure no-op, real
-        // vanilla's useItemOn CONSUME branch — only a non-plant hand actually extracts.
+        // vanilla's useItemOn CONSUME branch, only a non-plant hand actually extracts.
         e.setBlockingItemUse(true);
         if (potted != null) return;
         instance.setBlock(pos, Block.FLOWER_POT);

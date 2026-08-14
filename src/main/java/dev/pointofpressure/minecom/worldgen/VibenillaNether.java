@@ -13,7 +13,7 @@ import java.util.zip.ZipFile;
 
 /**
  * Offline-only bridge to the adopted vibenilla Nether generator
- * (rocks.minestom:worldgen, Apache-2.0, pinned @ ffaafa1 — see NOTICE,
+ * (rocks.minestom:worldgen, Apache-2.0, pinned @ ffaafa1, see NOTICE,
  * docs/AUDIT.md, docs/TIER4-NETHER-DESIGN.md "ADOPT").
  *
  * <p>Used by the region-diff harness ({@link GenRegions} "nether_vibenilla"

@@ -1,6 +1,6 @@
 # Scenario (c), MASTERPLAN §4 P0: redstone-heavy world (doors/farms/clocks).
 # bots=0 by default: the spec's "modest player presence" variant is blocked
-# by the rust-mc-bot connection bug (docs/HANDOFF.md, 2026-07-15) — a bots=0
+# by the rust-mc-bot connection bug (docs/HANDOFF.md, 2026-07-15), a bots=0
 # run still produces a real, honest number (server-only redstone engine
 # load), just not the player-driven view-distance/chunk-streaming overlay.
 # Bump `bots` once that's fixed.

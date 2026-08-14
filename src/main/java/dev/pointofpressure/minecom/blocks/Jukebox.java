@@ -28,8 +28,8 @@ import java.util.function.BiConsumer;
  * Jukebox: real per-disc song table (JukeboxSongs.bootstrap, 21 discs) driving playback length
  * and comparator output. The inserted disc + whether it's actively playing are tracked
  * separately (JukeboxSongPlayer.tick real behavior: a finished song stops emitting the
- * direct-15 signal and playing particles/sound, but the disc itself stays inserted — and
- * keeps producing its analog comparator output — until physically ejected).
+ * direct-15 signal and playing particles/sound, but the disc itself stays inserted, and
+ * keeps producing its analog comparator output, until physically ejected).
  */
 public final class Jukebox {
     private Jukebox() {}

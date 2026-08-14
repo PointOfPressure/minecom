@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Minecarts on rails. A minecart item used on a rail spawns a minecart (or one of its
  * storage/power variants); right-clicking a plain minecart seats the player; each tick
- * every cart follows the rail under it — straight and curved track redirect its
+ * every cart follows the rail under it, straight and curved track redirect its
  * velocity, powered rails accelerate (or brake) it, and it coasts with friction. Chest
  * minecarts open a 27-slot inventory, hopper minecarts vacuum nearby dropped items,
  * furnace minecarts self-propel while fuelled with coal, and TNT minecarts explode when
@@ -95,7 +95,7 @@ public final class Minecarts {
 
     /**
      * A chest/hopper minecart's own Container inventory (real vanilla:
-     * AbstractMinecartContainer implements Container the same as a block entity) —
+     * AbstractMinecartContainer implements Container the same as a block entity) -
      * public so Hoppers.java can push into / pull from one sitting on a rail next to
      * a stationary hopper, the same as any other container.
      */
@@ -184,7 +184,7 @@ public final class Minecarts {
         } else if (cart.getEntityType() == EntityType.HOPPER_MINECART) {
             vacuum(instance, cart, p);
             // MinecartHopper implements the Hopper interface the same as a stationary
-            // hopper block — it also sucks from a container directly above its own
+            // hopper block, it also sucks from a container directly above its own
             // position, not just loose item entities (vacuum() above). Previously this
             // codebase only modelled the loose-item-vacuum half.
             dev.pointofpressure.minecom.redstone.Hoppers.pull(p, cartInventory(cart));
@@ -205,7 +205,7 @@ public final class Minecarts {
         double ny = isAscending(shape) ? rampY(shape, nx, nz, rx, rz, ry) : ry + 0.1;
 
         // cart-to-cart collision: a cart cannot ride through another cart occupying its
-        // destination — it queues up behind instead, matching vanilla's soft-collision
+        // destination, it queues up behind instead, matching vanilla's soft-collision
         // feel on shared track. Bounded: no lateral push/bounce, just a hard stop/slow.
         Entity blocking = findBlockingCart(instance, cart, nx, ny, nz);
         if (blocking != null) {

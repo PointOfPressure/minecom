@@ -21,26 +21,26 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Thrown ender pearls, decompile-verified against {@code EnderpearlItem}/
- * {@code ThrownEnderpearl} (26.2, freshly decompiled — no cached copy existed before this
+ * {@code ThrownEnderpearl} (26.2, freshly decompiled, no cached copy existed before this
  * pass). Thrown at 1.5 shoot units (this project's established {@code 32/3} shoot-unit
  * conversion, same idiom as {@link ThrownPotions}' 0.5); lands on the first block or entity it
- * touches — fluids don't block flight in the decompile (no water-specific gate exists at all,
+ * touches, fluids don't block flight in the decompile (no water-specific gate exists at all,
  * contrary to a common player myth that landing in water suppresses the teleport). On landing,
  * if the thrower is still alive and in the same instance the pearl is in (see
  * {@link #isAllowedToTeleport} for the not-sleeping guard this project can't check yet): they
- * teleport to the landing spot (keeping their own look direction — real vanilla's
+ * teleport to the landing spot (keeping their own look direction, real vanilla's
  * {@code TeleportTransition} unions {@code ROTATION}/{@code DELTA} as relative, only position
  * is absolute), take 5 {@code DamageType.ENDER_PEARL} damage, and roll a 5% chance (outside
- * Peaceful — this project has no {@code doMobSpawning}-style gamerule store, so vanilla's
+ * Peaceful, this project has no {@code doMobSpawning}-style gamerule store, so vanilla's
  * {@code isSpawningMonsters()} collapses to that one check) to spawn an endermite at the
- * landing spot. The damage bypassing armor and knockback needs no special-casing here — both
+ * landing spot. The damage bypassing armor and knockback needs no special-casing here, both
  * are bundled data tags ({@code bypasses_armor}/{@code no_knockback} already include
  * {@code minecraft:ender_pearl}) that {@code Combat}'s existing generic mitigation pipeline
  * already reads.
  *
  * <p>Not modeled: the zero-damage "hurt" call real vanilla fires on a direct entity hit (purely
  * an animation/invulnerability-timer nicety with no other gameplay effect), the 32 landing
- * particles (client visual), stasis-chamber chunk-ticket behavior (not scoped in AUDIT.md —
+ * particles (client visual), stasis-chamber chunk-ticket behavior (not scoped in AUDIT.md -
  * this project's chunk loading has no equivalent to vanilla's per-pearl force-load ticket
  * system, {@code ServerPlayer.registerAndUpdateEnderPearlTicket}), and cross-dimension throws
  * (a projectile's instance can't change mid-flight here the way a portal crossing could in
@@ -107,7 +107,7 @@ public final class EnderPearls {
     /** ThrownEnderpearl.isAllowedToTeleportOwner, minus the cross-dimension/portal branch (see
      *  class javadoc) and the not-sleeping guard: this project's Beds.java doesn't track a
      *  sleeping pose/state at all (its sleep mechanic is a skip-night timer, not a player-state
-     *  machine), so there's nothing to check against — not silently dropped, just genuinely
+     *  machine), so there's nothing to check against, not silently dropped, just genuinely
      *  inapplicable until a sleeping-state exists. */
     private static boolean isAllowedToTeleport(Player owner, Instance pearlInstance) {
         return owner.getInstance() == pearlInstance && !owner.isDead();

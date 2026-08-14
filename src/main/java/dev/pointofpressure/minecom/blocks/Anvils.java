@@ -34,11 +34,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * <ul>
  * <li><b>Raw-material repair</b> (e.g. iron ingots on an iron pickaxe): each material
  * item restores up to 1/4 max durability, price +1 per item consumed (item_repairable.json,
- * from the jar's item-component datagen report — Repairable.java), stops once full or
+ * from the jar's item-component datagen report, Repairable.java), stops once full or
  * out of materials.
  * <li><b>Same-item combine</b>: durabilities add with a 12% bonus; enchantments merge
  * (equal levels bump one, higher level wins, capped at the enchantment's OWN real max
- * level — not a flat 5); price is anvil_cost (data-driven, per enchantment.json) times
+ * level, not a flat 5); price is anvil_cost (data-driven, per enchantment.json) times
  * the merged level, halved (min 1) when the addition is an enchanted book; incompatible
  * enchantments (exclusive_set clashes) are dropped with a +1 price penalty each rather
  * than blocking the whole combine, UNLESS every merged enchantment was incompatible.
@@ -46,16 +46,16 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * Both branches add a rename (+1 price if the name differs from the current custom
  * name) and the "prior work penalty" tax: each item carries a REPAIR_COST component
- * added as a flat tax on top of price (but ONLY if price&gt;0 — a no-op click, e.g. two
+ * added as a flat tax on top of price (but ONLY if price&gt;0, a no-op click, e.g. two
  * pristine unenchanted items, costs and does nothing even if heavily taxed), and the
  * result's own REPAIR_COST becomes old*2+1 (0, 1, 3, 7, 15, 31, ...) unless the click
- * was rename-only. Total cost &gt;=40 refuses outside creative ("Too Expensive!") —
+ * was rename-only. Total cost &gt;=40 refuses outside creative ("Too Expensive!") -
  * EXCEPT a rename-only edit, which is capped at a displayed 39 and never blocked.
  * Renaming uses Minestom's real (if undocumented outside listener/AnvilListener.java)
  * `PlayerAnvilInputEvent`, fired per keystroke from the client's anvil text field.
  *
  * <p>Deliberate simplifications: anvil block damage-on-use (12% chance per take to
- * crack toward chipped_anvil -&gt; damaged_anvil -&gt; destroyed) is not modeled — the anvil
+ * crack toward chipped_anvil -&gt; damaged_anvil -&gt; destroyed) is not modeled, the anvil
  * itself never degrades. The rename-cost comparison uses the item's stored custom name
  * only (vanilla compares against the resolved default display name too, an edge case
  * only reachable by literally typing the item's own translated name). Books are
@@ -197,7 +197,7 @@ public final class Anvils {
             boolean damageable = max != null && max > 0;
 
             if (damageable && repairTag != null && VanillaData.itemHasTag(addition.material(), repairTag)) {
-                // raw-material repair (e.g. iron ingots on an iron pickaxe) — mutually exclusive
+                // raw-material repair (e.g. iron ingots on an iron pickaxe), mutually exclusive
                 // with same-item combine; takes priority whenever addition matches the tag.
                 int damage = damageOf(result);
                 int repairAmount = Math.min(damage, max / 4);
@@ -338,7 +338,7 @@ public final class Anvils {
 
     // ------------------------------------------------------------------ test/back-compat helpers
 
-    /** Same-item combine only (no rename, non-creative) — the pure function PlayTest exercises. */
+    /** Same-item combine only (no rename, non-creative), the pure function PlayTest exercises. */
     public static ItemStack combine(ItemStack base, ItemStack addition) {
         return compute(base, addition, null, false).item();
     }
